@@ -1,0 +1,92 @@
+# Mẫu Custom Semgrep Rule chuẩn (kèm metadata OWASP/CWE đầy đủ)
+# Kiểm thử trước khi đưa vào CI bằng lệnh:
+#   semgrep --test --metrics=off --config templates/semgrep_custom_rule_template.yml <file_test.js>
+
+rules:
+  - id: custom-nodejs-jwt-decode-without-verify
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: >-
+      Phát hiện gọi jwt.decode() trực tiếp mà không xác minh chữ ký.
+      Hàm jwt.decode() chỉ giải mã Base64 và không đảm bảo tính toàn vẹn của token.
+      Hãy thay bằng jwt.verify(token, secretOrPublicKey, { algorithms: ["RS256"] }).
+    metadata:
+      category: security
+      technology:
+        - nodejs
+        - jwt
+      cwe:
+        - "CWE-347: Improper Verification of Cryptographic Signature"
+      owasp:
+        - "A07:2025 - Authentication Failures"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: $JWT.decode($TOKEN, ...)
+          - pattern: jwt.decode($TOKEN, ...)
+      - pattern-not-inside: |
+          $JWT.verify($TOKEN, ...)
+          ...
+
+  - id: custom-nodejs-insecure-jwt-secret-fallback
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: >-
+      Phát hiện cấu hình Fail-Open khi gán giá trị secret mặc định cho JWT từ biến môi trường.
+      Nếu production thiếu biến môi trường, ứng dụng sẽ ký token bằng chuỗi cố định dễ đoán.
+      Hãy kiểm tra bắt buộc biến môi trường tồn tại khi khởi động ứng dụng (Fail-Closed).
+    metadata:
+      category: security
+      technology:
+        - nodejs
+      cwe:
+        - "CWE-798: Use of Hard-coded Credentials"
+      owasp:
+        - "A02:2025 - Security Misconfiguration"
+        - "A07:2025 - Authentication Failures"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+    pattern-either:
+      - pattern: const $SECRET = process.env.JWT_SECRET || "..."
+      - pattern: const $SECRET = process.env.JWT_SECRET ?? "..."
+      - pattern: let $SECRET = process.env.JWT_SECRET || "..."
+      - pattern: let $SECRET = process.env.JWT_SECRET ?? "..."
+
+  - id: custom-nodejs-raw-sql-template-injection
+    mode: taint
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: >-
+      Dữ liệu đầu vào từ request được nối trực tiếp vào câu truy vấn SQL bằng template literal.
+      Hãy chuyển sang Parameterized Query (ví dụ db.query("SELECT ... WHERE id = $1", [id])).
+    metadata:
+      category: security
+      technology:
+        - nodejs
+        - express
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp:
+        - "A05:2025 - Injection"
+      confidence: HIGH
+      impact: HIGH
+      likelihood: HIGH
+    pattern-sources:
+      - pattern: req.params.$X
+      - pattern: req.query.$X
+      - pattern: req.body.$X
+    pattern-sanitizers:
+      - pattern: Number($X)
+      - pattern: parseInt($X, 10)
+    pattern-sinks:
+      - pattern: $DB.query(`...${$SINK}...`, ...)
+      - pattern: $DB.execute(`...${$SINK}...`, ...)

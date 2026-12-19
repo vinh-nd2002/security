@@ -1,0 +1,113 @@
+# Mẫu DevSecOps Pipeline cho dự án Node.js + Docker + IaC trên GitHub Actions
+# Lưu ý trước khi đưa vào production:
+# 1. Thay thế toàn bộ tag phiên bản (@vX) bằng full 40-char commit SHA để chống supply chain tampering.
+# 2. Giai đoạn Pha 1 (Audit): đặt continue-on-error: true để đo baseline và lọc False Positive trước khi bật Hard Gate.
+
+name: DevSecOps Security Pipeline
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "0 18 * * *"
+
+# Nguyên tắc Least Privilege ở top-level workflow
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history for diff scan
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast-semgrep:
+    name: SAST (Semgrep OSS + Custom Rules)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep and export SARIF
+        run: |
+          python3 -m pip install --quiet semgrep
+          semgrep scan \
+            --config p/owasp-top-ten \
+            --config p/javascript \
+            --config p/nodejs \
+            --metrics=off \
+            --sarif \
+            --output semgrep.sarif \
+            --severity ERROR \
+            --error
+
+      - name: Upload Semgrep SARIF to GitHub Security
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep-sast
+
+  sca-iac-sbom-trivy:
+    name: SCA, IaC và SBOM (Trivy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Filesystem và Config Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,misconfig,secret"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+          format: "sarif"
+          output: "trivy-fs.sarif"
+          exit-code: "1"
+
+      - name: Generate CycloneDX SBOM
+        if: always()
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "cyclonedx"
+          output: "sbom-cyclonedx.json"
+
+      - name: Upload Trivy SARIF to GitHub Security
+        if: always() && hashFiles('trivy-fs.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-sca-iac
+
+      - name: Upload SBOM artifact
+        if: always() && hashFiles('sbom-cyclonedx.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom-cyclonedx.json
+          retention-days: 30
