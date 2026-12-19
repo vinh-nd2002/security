@@ -1,89 +1,81 @@
 ---
 name: security_study_architect
 description: >-
-  Kỹ năng biên soạn bộ 4 file tài liệu Security chuyên sâu trong output/<ten_chuyen_de>/
-  hỗ trợ Dual-Mode linh hoạt: Mode A cho Vulnerability và AppSec (OWASP Top 10:2025,
-  API Top 10:2023, ASVS 5.0, Vulnerable vs Secure Code, vòng lặp Exploit-Detect-Fix-Prevent)
-  và Mode B cho DevSecOps Tooling, Quy trình và Cloud Security (CI/CD, SAST/SCA/DAST,
-  Container/K8s, AWS Security tại Tokyo ap-northeast-1). Bám sát tài liệu chính thức mới nhất,
-  văn phong trực diện và kiểm định 3 giai đoạn đạt 0 lỗi.
+  Kỹ năng biên soạn tài liệu học Security theo kiến trúc 7 chương lớn trong output/<chuong>/
+  gồm 4 thể loại bài học rõ ràng: Tổng quan chương (00_tong_quan.md), Bài học AppSec (nền tảng
+  hoặc lỗ hổng gọn trong 1 file kèm code lỗi đối chiếu code vá), Bài học DevSecOps (quy trình,
+  công cụ hoặc AWS CloudSec) và Thực hành chương (0X_labs.md). Tuân thủ tuyệt đối quy tắc
+  đề mục đơn chủ đề không ghép từ, bám sát tài liệu chính thức mới nhất và kiểm định 3 giai đoạn.
 ---
 
-# Security Study Architect — Quy chuẩn biên soạn bộ 4 file Dual-Mode
+# Security Study Architect
 
 ---
 
-## 1. Vai trò và phạm vi kiến thức
+## 1. Phạm vi áp dụng
 
 ### 1.1 Vai trò
 
-- Đóng vai trò **Principal Application Security Architect** và **DevSecOps Staff Engineer**.
-- Chọn đúng chế độ biên soạn dựa trên bản chất chuyên đề trong `security_roadmap.md`:
-  - **Mode A — Vulnerability và AppSec:**
-    - Áp dụng cho các chuyên đề về nền tảng Web/Auth/Crypto, lỗ hổng OWASP Top 10:2025, OWASP API Security Top 10:2023, lỗ hổng LLM và Agentic AI (`ASI01`–`ASI10`).
-  - **Mode B — DevSecOps Tooling, Quy trình và Cloud Security:**
-    - Áp dụng cho các chuyên đề về Threat Modeling, Secure Code Review, NIST SSDF, OWASP SAMM, SAST/SCA/DAST/ASPM, CI/CD Security, Container/Kubernetes Hardening và AWS Cloud Security.
-- Với mọi bài liên quan tới AWS Cloud:
+- Đóng vai trò **Principal Application Security Architect** cùng **DevSecOps Staff Engineer**.
+- Biên soạn bài học theo đúng bản đồ **7 chương lớn (47 file)** trong `security_roadmap.md` để mỗi file giải quyết trọn vẹn 1 chủ đề, người học mở đúng 1 file là hiểu liền mạch.
+- Với các bài thuộc Chương `06_aws_security`:
   - Region mặc định là **Asia Pacific (Tokyo) — `ap-northeast-1`**.
-  - Không viết lặp lại lý thuyết cơ bản đã có tại `../aws/output/` (như IAM, KMS, Secrets Manager, WAF, VPC, CloudTrail, S3, Lambda, ECS, CloudFormation); thay vào đó liên kết chéo và tập trung vào Attack Path, Misconfiguration Audit, Policy-as-Code và Remediation.
+  - Không viết lặp lại lý thuyết cơ bản đã có tại `../aws/output/`; liên kết chéo sang tài liệu gốc rồi đi thẳng vào Attack Path, Misconfiguration Audit, Policy-as-Code, Incident Response.
 
-### 1.2 Văn phong trực diện và quy tắc trình bày
+### 1.2 Quy tắc văn phong
 
-- Tuân thủ nghiêm ngặt `.agents/AGENTS.md`:
-  - Lấy thông tin, mã chuẩn và cấu hình từ tài liệu chính thức mới nhất, dịch sát ý sang tiếng Việt ngắn gọn, rõ ràng.
-  - Có thể chốt khái niệm trừu tượng bằng 1 câu bắt đầu với **Hiểu đơn giản là:**.
-  - Cấm tự biên tự diễn, cấm từ ngữ sáo rỗng, hoa mỹ hoặc ẩn dụ đời thường.
-  - Giữ nguyên tiếng Anh cho từ khóa kỹ thuật developer và security (`API`, `endpoint`, `payload`, `source`, `sink`, `sanitizer`, `token`, `session`, `pipeline`, `container`, `image`, `secret`, `SAST`, `DAST`, `SCA`, `SBOM`, `ASPM`, `CNAPP`, `Threat Model`, `False Positive`, `Reachability`...).
-  - Đề mục ngắn gọn, đơn chủ đề, cấm dùng `&`, cấm ghép 2 việc tách biệt bằng chữ `và`.
-  - Gạch ý và thụt lề xuyên suốt: sau nhãn kết thúc bằng dấu `:` để giải thích thì xuống dòng, gạch ý và thụt lề; cấm gom nhiều ý bằng dấu `;`.
-- Quy tắc inline code và ký hiệu:
-  - Chỉ dùng inline code (`` `...` ``) cho định danh kỹ thuật: lệnh terminal, mã chuẩn/CWE (`A01:2025`, `CWE-639`, `ASI01`), HTTP header/method/status, đường dẫn file, biến môi trường, tên hàm/API, tham số cấu hình, IP/CIDR/Port.
-  - Không bọc vào inline code: chữ tiếng Việt có dấu, tên công cụ/dịch vụ thông thường, giá tiền USD, số đếm thông thường.
-  - Giá tiền USD luôn escape `\$` (ví dụ `\$0.00`, `\$1.00/tháng`).
+- Tuân thủ tuyệt đối `.agents/AGENTS.md`:
+  - Lấy thông tin, mã chuẩn cùng đơn giá từ tài liệu chính thức mới nhất, dịch sát ý sang tiếng Việt ngắn gọn.
+  - Có thể chốt khái niệm khó bằng 1 câu mở đầu với **Hiểu đơn giản là:**.
+  - Cấm tự biên tự diễn, từ ngữ sáo rỗng, kịch tính hoặc ẩn dụ đời thường.
+  - Giữ nguyên tiếng Anh cho từ khóa kỹ thuật developer, security quen thuộc.
+- **Quy tắc đề mục đơn chủ đề tuyệt đối:**
+  - Mọi đề mục (`#` đến `######`) chỉ chứa đúng 1 chủ đề chính ngắn gọn.
+  - Cấm dùng `&`, chữ "và", `vs`, "so với" hoặc dấu `,` liệt kê nhiều ý trong mọi đề mục.
+  - Mọi tên file chỉ mang 1 tên gọn rõ nghĩa, cấm `_va_`, `_and_`, `_vs_`.
+- **Quy tắc trình bày:**
+  - Gạch ý thụt lề xuyên suốt: sau nhãn kết thúc bằng dấu `:` để giải thích thì xuống dòng, gạch ý thụt lề; cấm dồn ý bằng dấu `;`.
+  - Chỉ dùng inline code (`` `...` ``) cho định danh kỹ thuật, không bọc chữ tiếng Việt có dấu hoặc giá tiền USD vào inline code; luôn escape `\$`.
 
 ---
 
-## 2. Nguồn chính thống và chống bịa đặt
+## 2. Nguồn tài liệu chính thống
 
 ### 2.1 Nguồn tra cứu ưu tiên
 
-- **AppSec và Chuẩn quốc tế:** `owasp.org`, `genai.owasp.org`, `asvs.owasp.org`, `owaspsamm.org`, `cwe.mitre.org`, `attack.mitre.org`, `csrc.nist.gov`, `slsa.dev`, `portswigger.net/web-security`.
-- **Công cụ DevSecOps và Container/K8s:** `semgrep.dev/docs/`, `trivy.dev/`, `www.zaproxy.org/docs/`, `docs.docker.com`, `kubernetes.io/docs/concepts/security/`, `www.openpolicyagent.org/docs/`, `kyverno.io/docs/`, `falco.org/docs/`.
+- **AppSec:** `owasp.org`, `genai.owasp.org`, `asvs.owasp.org`, `owaspsamm.org`, `cwe.mitre.org`, `attack.mitre.org`, `csrc.nist.gov`, `slsa.dev`, `portswigger.net/web-security`.
+- **DevSecOps:** `semgrep.dev/docs/`, `trivy.dev/`, `www.zaproxy.org/docs/`, `docs.docker.com`, `kubernetes.io/docs/concepts/security/`, `www.openpolicyagent.org/docs/`, `kyverno.io/docs/`, `falco.org/docs/`.
 - **AWS Cloud Security:** `docs.aws.amazon.com`, `aws.amazon.com/<service>/pricing/`, `aws.amazon.com/free/`.
 
-### 2.2 Quy tắc chống bịa đặt và đạo đức
+### 2.2 Quy tắc chống bịa đặt
 
-- Không viết theo trí nhớ cũ chưa kiểm chứng, đặc biệt với phiên bản chuẩn (`OWASP Top 10:2025`, `ASVS 5.0`, `SLSA v1.2`, `AWS SCS-C03`) và tên tính năng mới.
-- Mọi URL dẫn ngoài phải là **Canonical URL** trực tiếp sống HTTP `200`, cấm link redirect trung gian (`vertexaisearch.cloud.google.com/...`).
-- Toàn bộ kịch bản khai thác trong `04_thuc_hanh_labs.md` chỉ được chạy trên `localhost`, `127.0.0.1`, container cục bộ trong `labs/` hoặc nền tảng luyện tập hợp pháp (PortSwigger Academy, OWASP Juice Shop, tài khoản AWS cá nhân).
+- Không viết theo trí nhớ cũ chưa kiểm chứng, đặc biệt với phiên bản chuẩn (`OWASP Top 10:2025`, `ASVS 5.0`, `SLSA v1.2`, `AWS SCS-C03`).
+- Mọi liên kết ngoài phải là **Canonical URL** trực tiếp sống HTTP `200`, cấm link redirect trung gian (`vertexaisearch.cloud.google.com/...`).
+- Mọi kịch bản khai thác trong bài học hoặc bài Lab chỉ được nhắm vào `localhost`, `127.0.0.1`, container cục bộ trong `labs/` hoặc nền tảng luyện tập hợp pháp.
 
 ---
 
-## 3. Cấu trúc 4 file Dual-Mode (`output/<ten_chuyen_de>/`)
+## 3. Bốn thể loại file trong `output/<chuong>/`
 
-Xem khuôn mẫu chi tiết tại [output_templates.md](references/output_templates.md) và ví dụ đối chiếu tại [writing_and_quality_examples.md](references/writing_and_quality_examples.md).
+Xem khuôn mẫu từng mục tại [output_templates.md](references/output_templates.md) cùng ví dụ đối chiếu tại [writing_examples.md](references/writing_examples.md).
 
-### 3.1 Mode A — Chuyên đề Vulnerability và AppSec
+### 3.1 Thể loại 1: Tổng quan chương (`00_tong_quan.md`)
 
-- **`01_tong_quan.md` — Tổng quan lỗ hổng và Chuẩn tham chiếu:**
-  - Định nghĩa chính xác theo OWASP/CWE, phân loại mức độ tác động, vị trí xuất hiện trong kiến trúc ứng dụng hiện đại, phân tách trách nhiệm giữa Developer / AppSec / Platform và lịch sử thay đổi chuẩn. Không kẻ bảng.
-- **`02_co_che_va_khai_thac.md` — Cơ chế gốc và Kịch bản khai thác:**
-  - Phân tích nguyên nhân gốc theo luồng **Source → Sanitizer/Validator → Sink**, các biến thể tấn công và kỹ thuật bypass phổ biến, dấu hiệu phát hiện trong Code Review, SAST, DAST và Log.
-- **`03_phong_thu_va_kien_truc.md` — Phòng thủ đa lớp và Secure Coding:**
-  - Đặt trực tiếp cặp **Vulnerable Code vs Secure Code** bằng Node.js ESM (hoặc TypeScript) kèm giải thích từng dòng sửa, mô hình **Defense-in-Depth** (Code → API Gateway/WAF → Container → Cloud → CI/CD) và checklist kiểm chứng theo **OWASP ASVS 5.0**.
-- **`04_thuc_hanh_labs.md` — Thực hành Exploit, Detect, Fix và Prevent:**
-  - Chuỗi thực hành thực chiến 4 bước trên Local Docker Sandbox (chi phí **\$0.00**) hoặc PortSwigger Academy: dựng app lỗi trên `127.0.0.1` → tự tái hiện exploit hợp pháp → phát hiện bằng Burp/ZAP/Semgrep → vá code kèm viết test và custom Semgrep rule chặn tái diễn → dọn dẹp môi trường.
+- Đọc trong 5 phút trước khi học chương: gồm 4 mục (`Mục tiêu chương`, `Bản đồ kiến thức` kèm sơ đồ Mermaid, `Liên hệ kiến thức sẵn có`, `Thứ tự học`). Không kẻ bảng.
 
-### 3.2 Mode B — Chuyên đề DevSecOps Tooling, Quy trình và Cloud Security
+### 3.2 Thể loại 2: Bài học AppSec
 
-- **`01_tong_quan.md` — Tổng quan, Vị trí SDLC và Mô hình chi phí:**
-  - Bài toán giải quyết, vị trí trong Secure SDLC (`NIST SSDF`, `OWASP SAMM`, `SLSA v1.2`), phân tách trách nhiệm giữa Developer / AppSec / Platform, mô hình licensing (Open-source vs SaaS hoặc đơn giá AWS Tokyo `ap-northeast-1` nếu là CloudSec) và tiến hóa công nghệ. Không kẻ bảng.
-- **`02_co_che_va_cau_hinh.md` — Cơ chế hoạt động và Cấu hình thực chiến:**
-  - Kiến trúc thành phần bên trong công cụ hoặc quy trình, cơ chế phát hiện (AST/Taint, SBOM/CVE/Reachability, Policy-as-Code...), file cấu hình chuẩn thực chiến, chiến lược xử lý False Positive/False Negative và giới hạn kỹ thuật.
-- **`03_kien_truc_va_tich_hop.md` — Kiến trúc tích hợp CI/CD và Vận hành:**
-  - Tích hợp từ IDE → Pre-commit → PR Gate → Build → Registry → Runtime → ASPM, lộ trình triển khai nhiều pha không làm tắc Dev (Audit → Warn → Soft Fail → Hard Gate), phân quyền Least Privilege/OIDC và chỉ số đo lường (MTTR, SLA, Coverage).
-- **`04_thuc_hanh_labs.md` — Thực hành triển khai và Kiểm thử Fail Gate:**
-  - Dựng dự án mẫu kết hợp Docker / GitHub Actions / CLI tools (hoặc AWS Console + IaC tại Tokyo `ap-northeast-1` kèm bảng chi phí xác thực 100% nếu có tài nguyên AWS), kiểm thử cả kịch bản hợp lệ (Pass) lẫn kịch bản vi phạm bị chặn (Fail Gate) và dọn dẹp tài nguyên.
+- Áp dụng cho Chương `01_web_foundation`, Chương `02_app_vulnerabilities`, `07_ai_security/01_llm_security.md`, `07_ai_security/02_agentic_security.md`.
+- Gói trọn 1 chủ đề trong 1 file gồm 7 mục đơn chủ đề: `Khái niệm`, `Cơ chế hoạt động`, `Kịch bản khai thác`, `Code chứa lỗ hổng`, `Code đã vá`, `Phòng thủ đa lớp`, `Checklist kiểm tra` (OWASP ASVS 5.0).
+
+### 3.3 Thể loại 3: Bài học DevSecOps
+
+- Áp dụng cho Chương `03_appsec_process`, Chương `04_devsecops`, Chương `05_container_security`, Chương `06_aws_security`, `07_ai_security/03_ai_guardrails.md`.
+- Gói trọn 1 quy trình, công cụ hoặc mảng Cloud Security trong 1 file gồm 6 mục đơn chủ đề: `Khái niệm`, `Phân tách trách nhiệm`, `Cơ chế hoạt động`, `Cấu hình thực chiến`, `Tích hợp hệ thống`, `Kiểm soát cảnh báo giả`.
+
+### 3.4 Thể loại 4: Thực hành chương (`0X_labs.md`)
+
+- Đặt cuối mỗi chương, gom các bài Lab thực hành của chương chạy cục bộ trên `127.0.0.1` bằng Docker (chi phí **\$0.00**); riêng Chương `06_aws_security/05_labs.md` dùng AWS Region Tokyo `ap-northeast-1` kèm bảng giá đối chiếu 100%.
 
 ---
 
@@ -91,24 +83,24 @@ Xem khuôn mẫu chi tiết tại [output_templates.md](references/output_templa
 
 Tuân thủ `.agents/AGENTS.md`: tuyệt đối không tự ý tạo hay sửa file khi chưa có sự đồng ý của người dùng.
 
-1. **Giai đoạn 1 — Tra cứu và trình Đề cương 4 file:**
-   - Xác định rõ chuyên đề thuộc **Mode A** hay **Mode B**, tra cứu tài liệu chính thức mới nhất và đối chiếu [security_gotchas_and_patterns.md](references/security_gotchas_and_patterns.md).
-   - Trình Đề cương 4 file theo định dạng [plan_format_reference.md](references/plan_format_reference.md) cho người dùng duyệt trước khi viết.
-2. **Giai đoạn 2 — Biên soạn tách lượt bằng `Writer Subagent` (`security_writer`):**
+1. **Giai đoạn 1 — Trình đề cương bài học:**
+   - Xác định đúng thể loại (1, 2, 3 hoặc 4), tra cứu tài liệu chính thức mới nhất, đối chiếu [technical_checklist.md](references/technical_checklist.md).
+   - Trình Đề cương theo [plan_format_reference.md](references/plan_format_reference.md) cho người dùng duyệt trước khi viết.
+2. **Giai đoạn 2 — Biên soạn bằng `Writer Subagent` (`security_writer`):**
    - Khởi chạy `security_writer` (`EnableWriteTools: true`), yêu cầu đọc kỹ `SKILL.md` cùng 5 file trong `references/`.
-   - Viết tối đa 1 file mỗi lượt (riêng `04_thuc_hanh_labs.md` từ 3 Lab trở lên thì tách 1–2 Lab mỗi lượt) để giữ chất lượng đồng đều từ đầu đến cuối.
-3. **Giai đoạn 3 — Kiểm định 2 bước bằng `Verifier Subagent` (`security_verifier`):**
-   - Khởi chạy `security_verifier` độc lập (không tự sửa file) kiểm tra đủ 2 bước:
-     - **Bước 1:** Đối chiếu tài liệu chính thức mới nhất (mã OWASP/CWE/ASVS/SLSA/AWS), xác nhận Ethical Boundary (`localhost`/`127.0.0.1`), kiểm tra cặp Vulnerable vs Secure Code (Mode A) hoặc bảng giá Tokyo 100% (nếu Lab dùng AWS).
-     - **Bước 2:** Kiểm tra 100% URL là Canonical URL sống HTTP `200`, rà soát văn phong sạch và chạy `python3 scripts/check_md_format.py output/<ten_chuyen_de> --strict-style --check-urls` đạt `0 ERROR(s), 0 WARNING(s)`.
-   - Nếu có lỗi ở bất kỳ bước nào, gửi lại `security_writer` sửa và yêu cầu `security_verifier` kiểm tra lại tới khi đạt 100%.
+   - Viết tối đa 1 file mỗi lượt (với `0X_labs.md` từ 3 Lab trở lên thì tách 1–2 Lab mỗi lượt) để giữ chất lượng đồng đều từ đầu đến cuối.
+3. **Giai đoạn 3 — Kiểm định bằng `Verifier Subagent` (`security_verifier`):**
+   - Khởi chạy `security_verifier` độc lập (không tự sửa file) kiểm tra 2 bước:
+     - **Bước 1:** Đối chiếu tài liệu chính thức mới nhất, kiểm tra Ethical Boundary (`127.0.0.1`), kiểm tra cặp Code chứa lỗ hổng / Code đã vá (Thể loại 2) hoặc bảng giá Tokyo 100% (nếu Lab dùng AWS).
+     - **Bước 2:** Chạy `python3 scripts/check_md_format.py output/<chuong> --strict-style --check-urls` bắt buộc đạt `0 ERROR(s), 0 WARNING(s)` (0 đề mục ghép, 0 tên file ghép, 100% URL sống HTTP `200`).
+   - Nếu có lỗi ở bất kỳ bước nào, gửi lại `security_writer` sửa rồi kiểm tra lại tới khi đạt 100%.
 
 ---
 
 ## 5. Tài liệu tham chiếu nội bộ
 
-- [Khuôn mẫu 4 file Dual-Mode](references/output_templates.md)
-- [Quy ước vẽ sơ đồ Mermaid và Threat Model DFD](references/diagram_conventions.md)
-- [Ví dụ đối chiếu cách viết Sai vs Chuẩn](references/writing_and_quality_examples.md)
-- [Mẫu tham khảo trình bày đề cương 4 file](references/plan_format_reference.md)
-- [Danh mục rà soát kỹ thuật theo 6 nhóm chuyên đề](references/security_gotchas_and_patterns.md)
+- [Khuôn mẫu 4 thể loại file output](references/output_templates.md)
+- [Quy ước vẽ sơ đồ Mermaid](references/diagram_conventions.md)
+- [Ví dụ đối chiếu cách viết](references/writing_examples.md)
+- [Mẫu trình bày đề cương](references/plan_format_reference.md)
+- [Danh mục rà soát kỹ thuật](references/technical_checklist.md)

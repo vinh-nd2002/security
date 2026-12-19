@@ -1,4 +1,4 @@
-# Threat Model: {Tên hệ thống hoặc Tính năng}
+# Threat Model: {Tên hệ thống}
 
 - **Phiên bản:** v1.0
 - **Loại phân tích:** Baseline Threat Model / Incremental Diff Threat Model
@@ -9,22 +9,22 @@
 
 ---
 
-## 1. Tài sản cần bảo vệ (Assets) và Giả định (Assumptions)
+## 1. Tài sản cần bảo vệ
 
 - **Tài sản trọng yếu (Crown Jewels):**
   - {Ví dụ: Dữ liệu PII khách hàng trong Aurora PostgreSQL.}
   - {Ví dụ: Token thanh toán, API key bên thứ ba lưu trong AWS Secrets Manager.}
-  - {Ví dụ: Quyền quản trị AWS Production và tính toàn vẹn CI/CD pipeline.}
+  - {Ví dụ: Quyền quản trị AWS Production, tính toàn vẹn CI/CD pipeline.}
 - **Mô hình kẻ tấn công (Attacker Model):**
   - **External Unauthenticated Attacker:** Truy cập từ Internet qua API/Web công khai.
-  - **Malicious Authenticated User:** Có tài khoản hợp lệ, tìm cách vượt quyền đọc/sửa dữ liệu tenant hoặc user khác.
-  - **Compromised Dependency hoặc Webhook:** Gói thư viện độc hại hoặc payload giả mạo từ bên thứ ba.
+  - **Malicious Authenticated User:** Có tài khoản hợp lệ, cố vượt quyền đọc/sửa dữ liệu tenant hoặc user khác.
+  - **Compromised Dependency:** Gói thư viện độc hại hoặc webhook giả mạo từ bên thứ ba.
 - **Giả định ngoài phạm vi:**
-  - {Ghi rõ các thành phần đã được kiểm soát bởi hệ thống khác để tránh dàn trải.}
+  - {Ghi rõ các thành phần đã được hệ thống khác kiểm soát để tránh dàn trải.}
 
 ---
 
-## 2. Sơ đồ luồng dữ liệu (Data Flow Diagram)
+## 2. Sơ đồ luồng dữ liệu
 
 ```mermaid
 flowchart LR
@@ -61,21 +61,21 @@ flowchart LR
 
 ---
 
-## 3. Phân tích mối đe dọa theo STRIDE-A
+## 3. Phân tích STRIDE-A
 
-| ID | Hạng mục STRIDE-A | Thành phần và Luồng | Kịch bản tấn công cụ thể | Mức rủi ro | Biện pháp giảm thiểu (Mitigation) | Chuẩn tham chiếu | Trạng thái | Chủ sở hữu |
+| ID | Hạng mục | Thành phần | Kịch bản tấn công cụ thể | Mức rủi ro | Biện pháp giảm thiểu | Chuẩn tham chiếu | Trạng thái | Chủ sở hữu |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TM-01** | Information Disclosure | `GET /api/orders/:id` | User B đổi `:id` sang đơn hàng của User A để đọc thông tin cá nhân | **High** | Ép `AND user_id = $2` từ JWT đã xác minh ở tầng DB query | `A01:2025`, `API1:2023`, `ASVS 5.0` | Thiếu | Backend |
+| **TM-01** | Information Disclosure | `GET /api/orders/:id` | User B đổi `:id` sang đơn hàng User A để đọc thông tin cá nhân | **High** | Ép `AND user_id = $2` từ JWT đã xác minh ở tầng DB query | `A01:2025`, `API1:2023`, `ASVS 5.0` | Thiếu | Backend |
 | **TM-02** | Elevation of Privilege | `PUT /api/profile` | Client chèn thêm `"role": "admin"` vào JSON body ghi đè quyền | **High** | Validate `req.body` bằng Zod schema allowlist trước khi ghi DB | `API3:2023`, `CWE-915` | Cần xác minh | Backend |
 | **TM-03** | Tampering | GitHub Actions → AWS | PR độc hại khai thác `pull_request_target` đánh cắp quyền deploy | **Critical** | Cấm checkout PR dưới `pull_request_target`, pin action SHA, dùng AWS OIDC khóa theo `sub` | `A03:2025`, `SLSA v1.2` | Đã có | DevSecOps |
 
 ---
 
-## 4. Tiêu chí kiểm chứng an toàn (Security Acceptance Criteria)
+## 4. Tiêu chí kiểm chứng an toàn
 
-- [ ] **AC-01 (TM-01):** Integration test xác nhận User B gọi `GET /api/orders/<orderA>` nhận mã `404` và không có dữ liệu đơn hàng trong response.
+- [ ] **AC-01 (TM-01):** Integration test xác nhận User B gọi `GET /api/orders/<orderA>` nhận mã `404` không chứa dữ liệu đơn hàng.
 - [ ] **AC-02 (TM-02):** Unit test xác nhận gửi thêm trường `role: "admin"` trong `PUT /api/profile` bị loại bỏ hoặc trả `400 Bad Request`.
-- [ ] **AC-03 (TM-03):** File `.github/workflows/*.yml` vượt qua kiểm tra `checkov` và checklist CI/CD hardening không còn static AWS key.
+- [ ] **AC-03 (TM-03):** File `.github/workflows/*.yml` đạt kiểm tra `checkov` cùng checklist CI/CD hardening không còn static AWS key.
 
 ---
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Kiểm tra cú pháp Markdown, Mermaid, LaTeX, JSON, YAML, Ethical Boundary, URL sống và chuẩn Dual-Mode Security.
+"""Kiểm tra cú pháp Markdown, Mermaid, LaTeX, JSON, YAML, Ethical Boundary, đề mục đơn chủ đề, tên file sạch và URL sống.
 
 Cách dùng:
-    python3 scripts/check_md_format.py output/05_broken_access_control_idor_bfla
+    python3 scripts/check_md_format.py output/01_web_foundation
     python3 scripts/check_md_format.py . --strict-style --check-urls
     python3 scripts/check_md_format.py . --strict-style --summary-only
 """
@@ -48,6 +48,8 @@ USD_CODE_RE = re.compile(r"^~?\\?\$\s*\d[\d,]*(?:\.\d+)?(?:\s*/\s*[\w-]+)?$")
 CURRENCY_PAIR_RE = re.compile(r"(?<!\\)\$\d[\d,]*(?:\.\d+)?[^$\n]{1,120}(?<!\\)\$\d[\d,]*(?:\.\d+)?")
 LAB_TIME_RE = re.compile(r"(?:thời gian[^\n]{0,40}(?:phút|giờ)|ước tính[^\n]{0,30}(?:phút|giờ))", re.I)
 ATTACK_CMD_RE = re.compile(r"\b(?:curl|sqlmap|ffuf|nuclei|nikto|nmap|zap-baseline\.py|zap-api-scan\.py)\b", re.I)
+HEADING_COMPOUND_RE = re.compile(r"(?:\bvà\b|\bvs\.?\b|\bso với\b|&|,)", re.I)
+FILENAME_COMPOUND_RE = re.compile(r"(?:_va_|_and_|_vs_)", re.I)
 SAFE_LAB_HOSTS = {
     "localhost",
     "127.0.0.1",
@@ -323,9 +325,31 @@ def validate_labs(fp: Path, lines: List[str]) -> List[Issue]:
     return issues
 
 
+def validate_filename(fp: Path) -> List[Issue]:
+    issues: List[Issue] = []
+    if FILENAME_COMPOUND_RE.search(fp.name):
+        add(
+            issues,
+            fp,
+            1,
+            "FILENAME_COMPOUND",
+            f"Tên file '{fp.name}' chứa từ ghép '_va_' / '_and_' / '_vs_'. Đặt tên đơn chủ đề rõ ràng.",
+        )
+    if FILENAME_COMPOUND_RE.search(fp.parent.name):
+        add(
+            issues,
+            fp,
+            1,
+            "FILENAME_COMPOUND",
+            f"Tên thư mục '{fp.parent.name}' chứa từ ghép '_va_' / '_and_' / '_vs_'. Đặt tên đơn chủ đề rõ ràng.",
+        )
+    return issues
+
+
 def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tuple[int, str]]]:
     issues: List[Issue] = []
     urls: List[Tuple[int, str]] = []
+    issues.extend(validate_filename(fp))
     lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
 
     if fp.suffix.lower() in (".yml", ".yaml"):
@@ -336,9 +360,9 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
     is_skill = "/.agents/skills/" in posix
     full = ("/output/" in posix) or strict
     name = fp.name
-    is_01 = name == "01_tong_quan.md"
-    is_03_mode_a = name == "03_phong_thu_va_kien_truc.md" and "/output/" in posix
-    is_labs = name == "04_thuc_hanh_labs.md"
+    is_overview = name in ("00_tong_quan.md", "01_tong_quan.md")
+    is_labs = name.endswith("_labs.md")
+    is_vuln_lesson = "/output/02_app_vulnerabilities/" in posix and not is_overview and not is_labs
 
     in_fence = in_math = in_table = in_alert = prev_alert_end = False
     fence_ticks = fence_ln = math_ln = blank_run = table_cols = 0
@@ -414,8 +438,15 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
 
         if re.match(r"^#{1,6}\s+", s):
             prev_alert_end = False
-            if full and not is_skill and " & " in s:
-                add(issues, fp, ln, "HEADING_AMPERSAND", "Đề mục không được dùng ký tự '&'.", snippet=s)
+            if full and HEADING_COMPOUND_RE.search(s):
+                add(
+                    issues,
+                    fp,
+                    ln,
+                    "HEADING_COMPOUND",
+                    "Đề mục chứa ký tự hoặc từ ghép bị cấm ('&', 'và', 'vs', 'so với', ','). Tách mỗi đề mục đúng 1 chủ đề.",
+                    snippet=s,
+                )
 
         if not is_skill and any(c in ASCII_BOX for c in raw):
             add(issues, fp, ln, "MD_ASCII_BOX_CHAR", "Cấm ký tự vẽ khung ASCII/Unicode.", snippet=s)
@@ -447,8 +478,8 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
         issues.extend(validate_inline_math(fp, ln, masked, raw))
 
         if s.startswith("|") and s.endswith("|") and s.count("|") >= 2:
-            if is_01 and not is_skill:
-                add(issues, fp, ln, "FILE01_NO_TABLE", "01_tong_quan.md không kẻ bảng (dùng gạch ý thụt lề).", snippet=s)
+            if is_overview and not is_skill:
+                add(issues, fp, ln, "FILE00_NO_TABLE", "File tổng quan chương (00_tong_quan.md) không kẻ bảng (dùng gạch ý thụt lề).", snippet=s)
             for ct in spans:
                 if "|" in ct and r"\|" not in ct:
                     add(issues, fp, ln, "MD_TABLE_PIPE_IN_CODE", f"Inline code `{ct}` trong bảng chứa '|' chưa escape.")
@@ -486,8 +517,8 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
         add(issues, fp, math_ln, "MATH_UNCLOSED_DISPLAY", "Khối $$ chưa được đóng trước cuối file.")
     if is_labs and not is_skill:
         issues.extend(validate_labs(fp, lines))
-    if is_03_mode_a and has_code_blocks < 2:
-        add(issues, fp, 1, "MODE_A_MISSING_CODE_PAIR", "File Mode A 03_phong_thu_va_kien_truc.md cần cặp Vulnerable Code và Secure Code.", sev="WARN")
+    if is_vuln_lesson and has_code_blocks < 2:
+        add(issues, fp, 1, "APPSEC_MISSING_CODE_PAIR", "Bài học lỗ hổng AppSec cần đủ 2 khối code (Code chứa lỗ hổng và Code đã vá).", sev="WARN")
     return issues, urls
 
 
@@ -559,7 +590,7 @@ def collect_files(targets: Iterable[str], include_yaml: bool = True) -> List[Pat
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Kiểm tra cú pháp Markdown, Mermaid, LaTeX, JSON, YAML, Ethical Boundary và URL sống.")
+    parser = argparse.ArgumentParser(description="Kiểm tra cú pháp Markdown, Mermaid, LaTeX, JSON, YAML, đề mục đơn chủ đề, tên file và URL sống.")
     parser.add_argument("targets", nargs="+", help="File .md/.yml hoặc thư mục cần kiểm tra.")
     parser.add_argument("--strict-style", action="store_true", help="Bật kiểm tra đầy đủ cho cả file ngoài output/.")
     parser.add_argument("--check-urls", action="store_true", help="Kiểm tra trực tuyến HTTP status và AWS silent redirect.")

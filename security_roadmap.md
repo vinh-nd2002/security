@@ -1,147 +1,139 @@
-# Lộ trình 36 chuyên đề Security trọng tâm thực chiến
+# Lộ trình học Security theo 7 chương
 
-> File này dùng để theo dõi tiến độ (`- [ ]` → `- [x]`) khi biên soạn bộ **4 file chuẩn hóa** trong `output/<ten_chuyen_de>/`, dựng bài thực hành trong `labs/<ten_lab>/` và áp dụng vòng lặp **Learn-by-Auditing** với 9 Skills trong `.agents/skills/`.
-
----
-
-## Thứ tự ưu tiên học trước (Top 12 xương sống AppSec và DevSecOps)
-
-1. `01_http_cookie_cors_csp` → 2. `02_auth_session_jwt_oauth2` → 3. `03_applied_cryptography_tls_secrets` → 4. `05_broken_access_control_idor_bfla` → 5. `06_ssrf_and_cloud_metadata` → 6. `07_injection_sqli_nosqli_cmdi` → 7. `08_xss_csrf_client_side` → 8. `15_threat_modeling_stride` → 9. `16_secure_code_review_asvs` → 10. `19_secret_scanning_gitleaks` → 11. `20_sast_semgrep_custom_rules` → 12. `21_sca_sbom_supply_chain_slsa`
+> File này lưu bản đồ học tập đầy đủ (**7 chương lớn / 47 file độc lập**) đặt tại `output/<chuong>/<bai_hoc>.md`.
+> Đánh dấu tiến độ từ `- [ ]` sang `- [x]` khi hoàn thành từng file. Mở đúng 1 file là học trọn vẹn 1 chủ đề, không xé vụn thành nhiều file rời rạc.
 
 ---
 
-## Tầng 1: Nền tảng Web, Xác thực, Mật mã và Hệ thống
+## Top 10 bài ưu tiên học trước
 
-- [ ] **01. `01_http_cookie_cors_csp` *(Mode A)* — HTTP, Cookie, SOP, CORS và CSP**
-  - *Trọng tâm:* Cấu trúc HTTP/HTTPS, security headers (`CSP`, `HSTS`, `X-Frame-Options`, `Referrer-Policy`), thuộc tính Cookie (`HttpOnly`, `Secure`, `SameSite`), Same-Origin Policy và cấu hình CORS an toàn.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `security_lab_sandbox`.
-- [ ] **02. `02_auth_session_jwt_oauth2` *(Mode A)* — Session, JWT, OAuth 2.0 và OIDC**
-  - *Trọng tâm:* Session fixation/hijacking, ký và xác minh JWT (algorithm confusion, `none`, weak secret, `kid`/`jku`), OAuth 2.0 Authorization Code + PKCE, OIDC, MFA/Passkeys và liên kết [Cognito](../aws/output/cognito/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `security_mentor_drill`.
-- [ ] **03. `03_applied_cryptography_tls_secrets` *(Mode A)* — Mật mã ứng dụng, TLS và Quản lý Secret**
-  - *Trọng tâm:* Hashing mật khẩu (`Argon2id`, `bcrypt`), `AES-GCM`, chữ ký số `RSA`/`ECDSA`, `HMAC`, TLS 1.3, Envelope Encryption và liên kết [AWS KMS](../aws/output/kms/01_tong_quan.md) cùng [Secrets Manager](../aws/output/secrets_manager/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `aws_cloudsec_audit`.
-- [ ] **04. `04_linux_network_container_basics` *(Mode B)* — Nền tảng bảo mật Linux, Mạng và Container**
-  - *Trọng tâm:* Quyền file/process Linux, capabilities, namespaces, cgroups, TCP/IP, DNS, reverse proxy và ranh giới mạng trong [Amazon VPC](../aws/output/vpc/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `security_lab_sandbox`.
+1. `01_web_foundation/01_http.md` → 2. `01_web_foundation/02_authentication.md` → 3. `01_web_foundation/03_browser_security.md` → 4. `02_app_vulnerabilities/01_access_control.md` → 5. `02_app_vulnerabilities/02_ssrf.md` → 6. `02_app_vulnerabilities/03_injection.md` → 7. `03_appsec_process/01_threat_modeling.md` → 8. `03_appsec_process/02_secure_code_review.md` → 9. `04_devsecops/01_secret_scanning.md` → 10. `04_devsecops/02_sast.md`
 
 ---
 
-## Tầng 2: OWASP Top 10:2025 và OWASP API Security Top 10:2023
+## Chương 1: Nền tảng Web (`output/01_web_foundation/`)
 
-- [ ] **05. `05_broken_access_control_idor_bfla` *(Mode A)* — Broken Access Control, IDOR, BOLA và BFLA**
-  - *Trọng tâm:* `OWASP A01:2025`, `API1:2023`, `API5:2023`, kiểm tra ownership cấp đối tượng, vượt quyền ngang và dọc, thiết kế RBAC/ABAC tập trung ở middleware và data layer.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `security_lab_sandbox`, `security_mentor_drill`.
-- [ ] **06. `06_ssrf_and_cloud_metadata` *(Mode A)* — Server-Side Request Forgery và Cloud Metadata**
-  - *Trọng tâm:* `OWASP A01:2025`, `API7:2023`, SSRF kinh điển và Blind SSRF, DNS rebinding, bảo vệ AWS EC2 `IMDSv2`, egress filtering và allowlist domain/IP.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `aws_cloudsec_audit`.
-- [ ] **07. `07_injection_sqli_nosqli_cmdi` *(Mode A)* — SQL, NoSQL, Command và Template Injection**
-  - *Trọng tâm:* `OWASP A05:2025`, Parameterized Queries, ORM an toàn, chặn operator injection trong MongoDB/NoSQL, loại bỏ shell interpolation trong Node.js (`execFile` thay `exec`) và phòng chống SSTI.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `devsecops_toolchain` (viết Semgrep taint rule).
-- [ ] **08. `08_xss_csrf_client_side` *(Mode A)* — XSS, CSRF, Clickjacking và Prototype Pollution**
-  - *Trọng tâm:* Reflected/Stored/DOM XSS, context-aware output encoding, Trusted Types, CSP nonce, chống CSRF bằng `SameSite` kết hợp CSRF token, và Prototype Pollution đặc thù JavaScript/Node.js.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `security_lab_sandbox`.
-- [ ] **09. `09_auth_session_flaws` *(Mode A)* — Lỗ hổng xác thực, Brute-force và Account Takeover**
-  - *Trọng tâm:* `OWASP A07:2025`, `API2:2023`, credential stuffing, password reset poisoning, MFA bypass, rate limiting và bảo vệ tài khoản bằng [AWS WAF](../aws/output/waf/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `aws_cloudsec_audit`.
-- [ ] **10. `10_api_bopla_business_logic` *(Mode A)* — Mass Assignment, Race Condition và Lỗi Logic nghiệp vụ**
-  - *Trọng tâm:* `OWASP A06:2025`, `API3:2023`, `API4:2023`, `API6:2023`, schema validation (Zod/Joi), chống ghi đè field nhạy cảm, khóa chống Race Condition (coupon/thanh toán) và giới hạn tài nguyên API.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `threat_modeling_stride`.
-- [ ] **11. `11_file_upload_path_deserialization` *(Mode A)* — File Upload, Path Traversal và Deserialization**
-  - *Trọng tâm:* `OWASP A08:2025`, kiểm tra magic bytes, tách lưu trữ sang [Amazon S3](../aws/output/s3/01_tong_quan.md) qua Presigned URL, canonical path validation, XXE và tránh deserialization dữ liệu không tin cậy.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `security_lab_sandbox`.
-- [ ] **12. `12_misconfiguration_exception_handling` *(Mode A)* — Security Misconfiguration và Xử lý Ngoại lệ**
-  - *Trọng tâm:* `OWASP A02:2025`, `A10:2025`, `API8:2023`, `API9:2023`, phát hiện fail-open, insecure defaults, lộ stack trace, debug endpoint bỏ quên và quản lý API inventory.
-  - *Skill tác chiến kèm theo:* `secure_code_audit` (mô hình `insecure-defaults` và `sharp-edges`).
-- [ ] **13. `13_security_logging_alerting` *(Mode B)* — Security Logging, Audit Trail và Alerting**
-  - *Trọng tâm:* `OWASP A09:2025`, structured logging không rò rỉ PII/token, chống log injection, correlation ID, theo dõi sự kiện bảo mật và liên kết [CloudWatch](../aws/output/cloudwatch/01_tong_quan.md) cùng [CloudTrail](../aws/output/cloudtrail/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `aws_cloudsec_audit`, `devsecops_toolchain`.
-- [ ] **14. `14_web_proxy_burp_zap` *(Mode B)* — Kiểm thử Web và API thực chiến bằng Burp Suite và OWASP ZAP**
-  - *Trọng tâm:* Cấu hình HTTP/HTTPS proxy cục bộ, Intercept, Repeater, Intruder/ffuf, phân tích API bằng mitmproxy và Spectral, quét tự động OWASP ZAP và luyện PortSwigger Academy.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `security_lab_sandbox`.
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Bản đồ kiến thức tầng Web/App, luồng 1 HTTP request từ Browser qua Reverse Proxy tới Backend/Database.
+- [ ] **`01_http.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* Cấu trúc HTTP/HTTPS, Request/Response, Methods, Security Headers (`HSTS`, `X-Content-Type-Options`, `Referrer-Policy`), TLS 1.3.
+- [ ] **`02_authentication.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* Cookie (`HttpOnly`, `Secure`, `SameSite`), Session, JWT, OAuth 2.0 (Authorization Code + PKCE), OIDC, MFA/Passkeys; liên kết [Cognito](../aws/output/cognito/01_tong_quan.md).
+- [ ] **`03_browser_security.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* Same-Origin Policy (SOP), cơ chế CORS, Content Security Policy (CSP), cơ chế cô lập phía trình duyệt.
+- [ ] **`04_cryptography.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* Băm mật khẩu (`Argon2id`, `bcrypt`), `AES-256-GCM`, `RSA`/`ECDSA`, `HMAC`, Envelope Encryption; liên kết [AWS KMS](../aws/output/kms/01_tong_quan.md) cùng [Secrets Manager](../aws/output/secrets_manager/01_tong_quan.md).
+- [ ] **`05_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* Quan sát HTTP/Cookie/JWT/CORS bằng `curl` cùng Burp Suite Community trên ứng dụng Node.js cục bộ (`127.0.0.1`).
 
 ---
 
-## Tầng 3: Quy trình Secure SDLC, Threat Modeling và Secure Code Review
+## Chương 2: Lỗ hổng ứng dụng (`output/02_app_vulnerabilities/`)
 
-- [ ] **15. `15_threat_modeling_stride` *(Mode B)* — Threat Modeling thực chiến theo DFD và STRIDE-A**
-  - *Trọng tâm:* Vẽ Data Flow Diagram, xác định Assets và Trust Boundaries, phân tích STRIDE-A, viết Abuse Cases, ưu tiên rủi ro và cập nhật Threat Model theo từng tính năng mới.
-  - *Skill tác chiến kèm theo:* `threat_modeling_stride`.
-- [ ] **16. `16_secure_code_review_asvs` *(Mode B)* — Secure Code Review, Differential Review và OWASP ASVS 5.0**
-  - *Trọng tâm:* Lập bản đồ Entry Points, truy vết Source → Sink, review PR vi sai theo rủi ro, phân tích biến thể (Variant Analysis), phản biện loại False Positive và đối chiếu OWASP ASVS 5.0.
-  - *Skill tác chiến kèm theo:* `secure_code_audit`, `security_mentor_drill`.
-- [ ] **17. `17_nist_ssdf_owasp_samm` *(Mode B)* — Khung quản trị NIST SSDF và OWASP SAMM**
-  - *Trọng tâm:* Đánh giá độ trưởng thành AppSec theo OWASP SAMM v2.2.0, áp dụng NIST SP 800-218 v1.1 cùng SP 800-218A và xây dựng chương trình Security Champions trong đội ngũ Dev.
-  - *Skill tác chiến kèm theo:* `threat_modeling_stride`, `vuln_triage_aspm`.
-- [ ] **18. `18_vuln_triage_cvss_remediation` *(Mode B)* — Vulnerability Triage, CVSS 4.0, EPSS và Remediation**
-  - *Trọng tâm:* Xếp hạng ưu tiên theo CVSS 4.0 + EPSS + CISA KEV + Reachability, quản lý SLA vá lỗi, viết báo cáo lỗ hổng thuyết phục Dev và xác minh sau vá (post-patch validation).
-  - *Skill tác chiến kèm theo:* `vuln_triage_aspm`, `secure_code_audit`.
-
----
-
-## Tầng 4: DevSecOps, Bảo mật CI/CD và Chuỗi cung ứng phần mềm
-
-- [ ] **19. `19_secret_scanning_gitleaks` *(Mode B)* — Chặn lộ Secret bằng Gitleaks và TruffleHog**
-  - *Trọng tâm:* Chặn secret từ pre-commit local, push protection, quét lịch sử git, quy trình revoke và rotate khẩn cấp khi lộ AWS key hoặc token.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `aws_cloudsec_audit`.
-- [ ] **20. `20_sast_semgrep_custom_rules` *(Mode B)* — SAST, Taint Analysis và Viết Custom Rule Semgrep**
-  - *Trọng tâm:* Cơ chế AST và Taint Mode của Semgrep và CodeQL, tích hợp SARIF vào PR, giảm False Positive và viết custom Semgrep rules chặn lặp lại lỗi đặc thù của công ty.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `secure_code_audit`.
-- [ ] **21. `21_sca_sbom_supply_chain_slsa` *(Mode B)* — SCA, Reachability, SBOM, Slopsquatting và SLSA v1.2**
-  - *Trọng tâm:* `OWASP A03:2025`, quét dependency bằng Trivy/Grype, phân tích Reachability, chống Slopsquatting (package AI bịa ra), sinh SBOM CycloneDX/SPDX bằng Syft, ký artifact bằng Cosign theo SLSA v1.2.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `vuln_triage_aspm`.
-- [ ] **22. `22_cicd_github_actions_security` *(Mode B)* — Bảo mật CI/CD Pipeline và Agentic Workflows**
-  - *Trọng tâm:* Chặn `pull_request_target` injection, pin action theo commit SHA, thay static AWS keys bằng OIDC Federation, bảo vệ runner và kiểm toán AI Agent workflows trong GitHub Actions (kết nối [CodeBuild](../aws/output/codebuild/01_tong_quan.md) và [CodePipeline](../aws/output/codepipeline/01_tong_quan.md)).
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `aws_cloudsec_audit`.
-- [ ] **23. `23_dast_nuclei_zap_automation` *(Mode B)* — Tự động hóa DAST bằng OWASP ZAP, Nuclei và Spectral**
-  - *Trọng tâm:* Linting OpenAPI bằng Spectral, chạy ZAP Baseline/API Scan và Nuclei templates trong staging pipeline, xử lý auth token tự động và giới hạn thời gian quét.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`.
-- [ ] **24. `24_aspm_defectdojo_metrics` *(Mode B)* — ASPM tập trung với DefectDojo và Đo lường AppSec**
-  - *Trọng tâm:* Gom dữ liệu SARIF/JSON từ Gitleaks, Semgrep, Trivy, Checkov, ZAP về DefectDojo, khử trùng lặp, theo dõi MTTR và xây dựng lộ trình rollout Audit → Warn → Block.
-  - *Skill tác chiến kèm theo:* `vuln_triage_aspm`, `devsecops_toolchain`.
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Bản đồ **OWASP Top 10:2025**, **OWASP API Security Top 10:2023**, tư duy truy vết `Source → Sanitizer → Sink`.
+- [ ] **`01_access_control.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A01:2025`, `API1:2023` (IDOR / BOLA), `API5:2023` (BFLA), vượt quyền ngang/dọc, kiểm tra ownership ở tầng truy vấn, RBAC/ABAC.
+- [ ] **`02_ssrf.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A01:2025`, `API7:2023`, `CWE-918`, Classic/Blind SSRF, DNS Rebinding, bảo vệ AWS EC2 `IMDSv2`, chặn dải IP nội bộ.
+- [ ] **`03_injection.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A05:2025`, SQL Injection, NoSQL Injection, Command Injection, Server-Side Template Injection (SSTI), Parameterized Queries.
+- [ ] **`04_client_side_attacks.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* Reflected/Stored/DOM XSS, CSRF, Clickjacking, Prototype Pollution đặc thù JavaScript/Node.js.
+- [ ] **`05_authentication_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A07:2025`, `API2:2023`, JWT algorithm confusion, Brute-force, Credential Stuffing, Session Hijacking, OAuth misconfiguration; liên kết [AWS WAF](../aws/output/waf/01_tong_quan.md).
+- [ ] **`06_api_logic_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A06:2025`, `API3:2023` (Mass Assignment / BOPLA), `API4:2023` (Resource Exhaustion), `API6:2023` (Business Flow Abuse), Race Condition (TOCTOU).
+- [ ] **`07_file_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A08:2025`, File Upload không an toàn, Path Traversal, XXE, Insecure Deserialization; liên kết [Amazon S3](../aws/output/s3/01_tong_quan.md).
+- [ ] **`08_misconfiguration.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `A02:2025` (Security Misconfiguration), `A09:2025` (Security Logging), `A10:2025` (Exception Handling Fail-Open), API Inventory (`API9:2023`); liên kết [CloudWatch](../aws/output/cloudwatch/01_tong_quan.md).
+- [ ] **`09_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* Chuỗi Local Docker Lab (Node.js `app-vulnerable` đối chiếu `app-fixed` trên `127.0.0.1`) cho BOLA, SSRF, Injection, XSS, Mass Assignment kèm luyện PortSwigger Academy.
 
 ---
 
-## Tầng 5: Container, Kubernetes và AWS Cloud Security
+## Chương 3: Quy trình AppSec (`output/03_appsec_process/`)
 
-- [ ] **25. `25_docker_container_hardening` *(Mode B)* — Hardening Dockerfile và Container Image**
-  - *Trọng tâm:* Multi-stage build, Distroless/Wolfi base image, non-root user, read-only rootfs, drop capabilities, lint bằng Hadolint, quét image bằng Trivy và liên kết [Amazon ECS](../aws/output/ecs/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`.
-- [ ] **26. `26_iac_security_terraform_opa` *(Mode B)* — Bảo mật IaC bằng Checkov, Trivy và Policy-as-Code**
-  - *Trọng tâm:* Quét Terraform, [CloudFormation](../aws/output/cloudformation/01_tong_quan.md) và Kubernetes YAML trước khi deploy; viết chính sách ngăn chặn bằng Open Policy Agent (Rego) và CloudFormation Guard.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `aws_cloudsec_audit`.
-- [ ] **27. `27_kubernetes_security_eks` *(Mode B)* — Bảo mật Kubernetes, RBAC, NetworkPolicy và Kyverno**
-  - *Trọng tâm:* EKS Pod Identity / IRSA, Kubernetes RBAC tối thiểu, Pod Security Standards, Network Policies, Secrets encryption và Admission Controller với Kyverno/OPA Gatekeeper (hướng thi `CKS`).
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `aws_cloudsec_audit`.
-- [ ] **28. `28_runtime_security_falco` *(Mode B)* — Giám sát Runtime Security với Falco và eBPF**
-  - *Trọng tâm:* Phát hiện shell spawn trái phép, đọc file nhạy cảm, kết nối outbound bất thường trong container và liên kết GuardDuty Runtime Monitoring.
-  - *Skill tác chiến kèm theo:* `devsecops_toolchain`, `aws_cloudsec_audit`.
-- [ ] **29. `29_aws_iam_attack_paths_analyzer` *(Mode B)* — Kiểm toán AWS IAM, Privilege Escalation và Access Analyzer**
-  - *Trọng tâm:* Liên kết [AWS IAM](../aws/output/iam/01_tong_quan.md); phân tích các đường leo thang đặc quyền IAM (`PassRole`, `AttachRolePolicy`, `CreatePolicyVersion`), Permissions Boundary và phát hiện quyền thừa bằng IAM Access Analyzer.
-  - *Skill tác chiến kèm theo:* `aws_cloudsec_audit`.
-- [ ] **30. `30_aws_multi_account_governance` *(Mode B)* — Kiến trúc AWS Multi-Account, SCP và Bảo vệ Dữ liệu**
-  - *Trọng tâm:* Thiết kế AWS Organizations OU (Security/Log Archive/Workloads), Service Control Policies (SCP), Resource Control Policies (RCP), [VPC Endpoints](../aws/output/vpc_endpoint/01_tong_quan.md), [KMS](../aws/output/kms/01_tong_quan.md) và [S3](../aws/output/s3/01_tong_quan.md) chống rò rỉ dữ liệu.
-  - *Skill tác chiến kèm theo:* `aws_cloudsec_audit`.
-- [ ] **31. `31_aws_security_hub_guardduty_inspector` *(Mode B)* — AWS Security Hub, GuardDuty, Inspector và Macie**
-  - *Trọng tâm:* Kiến trúc lớp tương quan rủi ro hợp nhất của AWS Security Hub và Security Hub CSPM, phát hiện mối đe dọa trên GuardDuty, quét lỗ hổng ECR/EC2/Lambda trên Inspector và tự động phản ứng bằng [EventBridge](../aws/output/eventbridge/01_tong_quan.md) cùng [Lambda](../aws/output/lambda/01_tong_quan.md).
-  - *Skill tác chiến kèm theo:* `aws_cloudsec_audit`.
-- [ ] **32. `32_aws_incident_response_scs_c03` *(Mode B)* — Ứng phó sự cố trên AWS và Tổng ôn SCS-C03**
-  - *Trọng tâm:* Playbook cách ly EC2/IAM bị xâm nhập, phân tích CloudTrail/VPC Flow Logs, AWS Security Incident Response và hệ thống hóa kiến thức chuẩn đề thi **`AWS SCS-C03`**.
-  - *Skill tác chiến kèm theo:* `aws_cloudsec_audit`, `security_mentor_drill`.
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Vòng đời Secure SDLC, công việc thực tế hàng ngày của AppSec Engineer trong đội phát triển.
+- [ ] **`01_threat_modeling.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Vẽ Data Flow Diagram (DFD), xác định Assets/Trust Boundaries, phân tích STRIDE-A, cập nhật theo từng tính năng mới (dùng kèm skill `threat_modeling_stride`).
+- [ ] **`02_secure_code_review.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Lập bản đồ Entry Points, Differential PR Review, Variant Analysis, phản biện loại False Positive, Sharp Edges, Insecure Defaults, kiểm chứng theo **OWASP ASVS 5.0** (dùng kèm skill `secure_code_audit`).
+- [ ] **`03_vulnerability_triage.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Xếp hạng ưu tiên lỗ hổng bằng CVSS 4.0, EPSS, CISA KEV, Reachability, SLA vá lỗi, viết báo cáo thuyết phục Dev (dùng kèm skill `vulnerability_triage`).
+- [ ] **`04_security_governance.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Khung **NIST SSDF (`SP 800-218 v1.1` / `SP 800-218A`)**, mô hình **OWASP SAMM v2.2.0**, xây dựng đội ngũ Security Champions.
+- [ ] **`05_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* Tự lập 1 bản Threat Model hoàn chỉnh, thực hành Differential PR Review trên repo mẫu có ẩn lỗi, phân loại danh sách cảnh báo mẫu.
 
 ---
 
-## Tầng 6: AI và Agentic Application Security
+## Chương 4: Công cụ DevSecOps (`output/04_devsecops/`)
 
-- [ ] **33. `33_owasp_llm_top_10` *(Mode A)* — Bảo mật ứng dụng LLM và Hệ thống RAG**
-  - *Trọng tâm:* Direct và Indirect Prompt Injection, Sensitive Information Disclosure, RAG permission leakage, Improper Output Handling và Data Poisoning theo OWASP GenAI Security Project.
-  - *Skill tác chiến kèm theo:* `ai_agentic_security`, `security_lab_sandbox`.
-- [ ] **34. `34_owasp_agentic_top_10_2026` *(Mode A)* — Bảo mật AI Agent và MCP Server (`ASI01`–`ASI10`)**
-  - *Trọng tâm:* Agent Goal Hijack, Tool Misuse, Identity and Privilege Abuse, Memory Poisoning, RCE từ code sandbox, Human-in-the-loop và kiểm soát bảo mật MCP server.
-  - *Skill tác chiến kèm theo:* `ai_agentic_security`, `threat_modeling_stride`.
-- [ ] **35. `35_ai_generated_code_skill_supply_chain` *(Mode B)* — Quản trị AI-Generated Code và Bảo mật Agent Skills (`AST10`)**
-  - *Trọng tâm:* Kiểm soát rủi ro code do AI coding assistant sinh ra, chặn Slopsquatting, kiểm tra an toàn file `SKILL.md` bằng `audit_skill_safety.py`, Cisco Skill Scanner và Snyk Agent Scan.
-  - *Skill tác chiến kèm theo:* `ai_agentic_security`, `devsecops_toolchain`.
-- [ ] **36. `36_bedrock_guardrails_promptfoo` *(Mode B)* — Kiểm thử Red Teaming AI bằng Promptfoo và AWS Bedrock Guardrails**
-  - *Trọng tâm:* Cấu hình AWS Bedrock Guardrails kết hợp [AWS WAF](../aws/output/waf/01_tong_quan.md) (Bedrock AgentCore Gateway) và chạy kiểm thử hồi quy Promptfoo tự động trong CI/CD.
-  - *Skill tác chiến kèm theo:* `ai_agentic_security`, `aws_cloudsec_audit`.
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Bản đồ DevSecOps Pipeline từ Local tới Production, chiến lược triển khai an toàn (Audit → Warn → Selective Hard Gate).
+- [ ] **`01_secret_scanning.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Chặn lộ API key/mật khẩu từ pre-commit local tới CI bằng Gitleaks, TruffleHog, quy trình revoke/rotate khẩn cấp.
+- [ ] **`02_sast.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Cơ chế AST/Taint Analysis của Semgrep, CodeQL, xuất báo cáo SARIF lên Pull Request, viết Custom Semgrep Rules chặn lỗi đặc thù công ty.
+- [ ] **`03_supply_chain.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* `A03:2025`, SCA bằng Trivy/Grype, Reachability, chống Slopsquatting (gói AI bịa ra), sinh SBOM CycloneDX bằng Syft, ký artifact Cosign theo **SLSA v1.2**.
+- [ ] **`04_dast.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Kiểm thử động Web/API bằng Burp Suite, OWASP ZAP, Nuclei, lint OpenAPI spec bằng Spectral trên môi trường local/staging hợp pháp.
+- [ ] **`05_cicd_hardening.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Bảo mật GitHub Actions, GitLab CI, chặn `pull_request_target` injection, pin action theo Commit SHA, AWS OIDC Federation, kiểm toán Agentic Workflows; liên kết [CodeBuild](../aws/output/codebuild/01_tong_quan.md) cùng [CodePipeline](../aws/output/codepipeline/01_tong_quan.md).
+- [ ] **`06_aspm.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Gom kết quả SAST/SCA/DAST/IaC về DefectDojo hoặc GitHub Security tab, khử trùng lặp, theo dõi chỉ số MTTR.
+- [ ] **`07_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* Dựng trọn bộ DevSecOps Pipeline mẫu bằng `templates/devsecops_github_actions.yml`, tự viết Custom Semgrep Rule có test `ruleid:`/`ok:`, kiểm chứng Pass/Fail Gate.
+
+---
+
+## Chương 5: Bảo mật Container (`output/05_container_security/`)
+
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Bề mặt tấn công vòng đời Cloud-Native từ Dockerfile, IaC, Container Registry tới Cluster Runtime; liên kết [Amazon ECS](../aws/output/ecs/01_tong_quan.md).
+- [ ] **`01_docker_hardening.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Multi-stage build, Distroless base image, non-root user, read-only rootfs, drop Linux capabilities, lint bằng Hadolint, quét image bằng Trivy.
+- [ ] **`02_iac_security.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Quét Terraform, [CloudFormation](../aws/output/cloudformation/01_tong_quan.md) cùng Kubernetes YAML bằng Checkov, Trivy Config, viết Policy-as-Code bằng Open Policy Agent (Rego).
+- [ ] **`03_kubernetes_security.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* EKS Pod Identity / IRSA, Kubernetes RBAC tối thiểu, Pod Security Standards, NetworkPolicy, Admission Control bằng Kyverno (hướng thi `CKS`).
+- [ ] **`04_runtime_security.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Giám sát hành vi container theo thời gian thực qua eBPF bằng Falco, phát hiện shell spawn hoặc đọc file nhạy cảm trái phép.
+- [ ] **`05_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* So sánh `Dockerfile` lỗi với bản hardening, quét file Terraform lỗi bằng Checkov/Trivy, viết 1 policy OPA/Kyverno chặn container chạy `root`.
+
+---
+
+## Chương 6: Bảo mật AWS (`output/06_aws_security/`)
+
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Mô hình trách nhiệm chia sẻ trên AWS, bản đồ liên kết chéo sang kho `../aws/output/`, cấu trúc đề thi **`AWS SCS-C03`** (hiện hành thay `SCS-C02`).
+- [ ] **`01_iam_security.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Liên kết [AWS IAM](../aws/output/iam/01_tong_quan.md); đường leo thang đặc quyền IAM (`PassRole`, `AttachRolePolicy`, `CreatePolicyVersion`), Permissions Boundary, IAM Access Analyzer.
+- [ ] **`02_multi_account.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Liên kết [AWS Organizations](../aws/output/organizations/01_tong_quan.md), [AWS Config](../aws/output/aws_config/01_tong_quan.md) cùng [VPC Endpoints](../aws/output/vpc_endpoint/01_tong_quan.md); thiết kế SCP, RCP, Data Perimeter chống rò rỉ dữ liệu.
+- [ ] **`03_threat_detection.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Lớp tương quan rủi ro hợp nhất của AWS Security Hub, Security Hub CSPM, Amazon GuardDuty (gồm Runtime Monitoring), Amazon Inspector, Amazon Macie; liên kết [CloudTrail](../aws/output/cloudtrail/01_tong_quan.md) cùng [EventBridge](../aws/output/eventbridge/01_tong_quan.md).
+- [ ] **`04_incident_response.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Playbook ứng phó lộ IAM Access Key hoặc xâm nhập EC2/ECS, cô lập mạng, điều tra CloudTrail/VPC Flow Logs, AWS Security Incident Response.
+- [ ] **`05_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* Kiểm toán IAM Policy mẫu, rà soát cấu hình AWS tại Region **Tokyo (`ap-northeast-1`)** kèm bảng chi phí đối chiếu 100%, tự động hóa cảnh báo Security Hub qua EventBridge/Lambda.
+
+---
+
+## Chương 7: Bảo mật AI (`output/07_ai_security/`)
+
+- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+  - *Trọng tâm:* Bề mặt tấn công mới của ứng dụng tích hợp LLM, RAG, AI Agent, MCP Server cùng quy chuẩn **OWASP LLM**, **OWASP Agentic 2026 (`ASI01`–`ASI10`)** và **`AST10`**.
+- [ ] **`01_llm_security.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* Direct/Indirect Prompt Injection, Sensitive Information Disclosure, rò rỉ quyền truy cập tài liệu trong RAG, Improper Output Handling.
+- [ ] **`02_agentic_security.md`** *(Thể loại 2 — Bài học AppSec)*
+  - *Trọng tâm:* `ASI01`–`ASI10`, Tool Misuse, Identity Privilege Abuse, Memory Poisoning, cô lập thực thi code, bảo mật MCP Server, Skill Supply Chain Vetting (`AST10`).
+- [ ] **`03_ai_guardrails.md`** *(Thể loại 3 — Bài học DevSecOps)*
+  - *Trọng tâm:* Cấu hình AWS Bedrock Guardrails, bảo vệ Bedrock AgentCore Gateway bằng [AWS WAF](../aws/output/waf/01_tong_quan.md), kiểm thử Red Teaming tự động bằng Promptfoo trong CI/CD, quản trị AI-generated code.
+- [ ] **`04_labs.md`** *(Thể loại 4 — Thực hành chương)*
+  - *Trọng tâm:* Chạy bài test Promptfoo cục bộ kiểm thử chống Prompt Injection, dùng `scripts/audit_skill_safety.py` kiểm tra an toàn third-party `SKILL.md`.

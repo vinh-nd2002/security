@@ -67,7 +67,7 @@ jobs:
           category: semgrep-sast
 
   sca-iac-sbom-trivy:
-    name: SCA, IaC và SBOM (Trivy)
+    name: Trivy Supply Chain Scan
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -76,7 +76,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy Filesystem và Config Scan
+      - name: Run Trivy Filesystem Scan
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: "fs"
