@@ -13,17 +13,17 @@
 
 ## Chương 1: Nền tảng Web (`output/01_web_foundation/`)
 
-- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+- [x] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
   - *Trọng tâm:* Bản đồ kiến thức tầng Web/App, luồng 1 HTTP request từ Browser qua Reverse Proxy tới Backend/Database.
-- [ ] **`01_http.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`01_http.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* Cấu trúc HTTP/HTTPS, Request/Response, Methods, Security Headers (`HSTS`, `X-Content-Type-Options`, `Referrer-Policy`), TLS 1.3.
-- [ ] **`02_authentication.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`02_authentication.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* Cookie (`HttpOnly`, `Secure`, `SameSite`), Session, JWT, OAuth 2.0 (Authorization Code + PKCE), OIDC, MFA/Passkeys; liên kết [Cognito](../aws/output/cognito/01_tong_quan.md).
-- [ ] **`03_browser_security.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`03_browser_security.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* Same-Origin Policy (SOP), cơ chế CORS, Content Security Policy (CSP), cơ chế cô lập phía trình duyệt.
-- [ ] **`04_cryptography.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`04_cryptography.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* Băm mật khẩu (`Argon2id`, `bcrypt`), `AES-256-GCM`, `RSA`/`ECDSA`, `HMAC`, Envelope Encryption; liên kết [AWS KMS](../aws/output/kms/01_tong_quan.md) cùng [Secrets Manager](../aws/output/secrets_manager/01_tong_quan.md).
-- [ ] **`05_labs.md`** *(Thể loại 4 — Thực hành chương)*
+- [x] **`05_labs.md`** *(Thể loại 4 — Thực hành chương)*
   - *Trọng tâm:* Quan sát HTTP/Cookie/JWT/CORS bằng `curl` cùng Burp Suite Community trên ứng dụng Node.js cục bộ (`127.0.0.1`).
 
 ---
