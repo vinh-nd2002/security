@@ -18,8 +18,14 @@
 
 - **Bám sát tài liệu chính thức:**
   - Lấy thông tin, cấu trúc, mã chuẩn cùng đơn giá cloud trực tiếp từ tài liệu chính thức mới nhất (`owasp.org`, `cwe.mitre.org`, `csrc.nist.gov`, `slsa.dev`, `portswigger.net`, `semgrep.dev`, `trivy.dev`, `docs.aws.amazon.com`, `kubernetes.io`).
-  - Dịch sát ý sang tiếng Việt ngắn gọn, rõ ràng; chỉ giải thích thêm ở điểm khó hiểu kèm ví dụ kỹ thuật cụ thể.
   - Nghiêm cấm tự biên tự diễn, tự đặt tên khái niệm hay dùng từ ngữ sáo rỗng, kịch tính hoặc ẩn dụ đời thường.
+- **Giải thích chi tiết từ gốc kèm ví dụ cụ thể:**
+  - Viết cho người đang học hiểu được từ đầu đến cuối, không viết kiểu bảng tóm tắt hay báo cáo kiểm toán khô khan.
+  - Mọi khái niệm hoặc cơ chế bảo mật mới bắt buộc giải thích rõ 3 điểm: cơ chế đó là gì, tồn tại để giải quyết vấn đề gì trong ứng dụng thật, cùng hậu quả cụ thể nếu thiếu hoặc cấu hình sai.
+  - Mọi thuật ngữ kỹ thuật chuyên sâu khi xuất hiện lần đầu (như `stateless`, `idempotent`, `Forward Secrecy`, `AEAD`, `SNI`, `MIME sniffing`, `Same-Origin`, `Preflight`, `nonce`, `entropy`, `salt`, `CSPRNG`...) phải được giải thích ngay bằng câu tiếng Việt dễ hiểu, không thả thuật ngữ lửng lơ.
+  - Mỗi cơ chế hoặc header quan trọng bắt buộc đi kèm **ít nhất 1 ví dụ cụ thể bằng dữ liệu thật** (HTTP request/response thô có chú thích từng dòng, chuỗi JWT giải mã ra JSON thật, tình huống 2 tab trình duyệt, cùng 1 chuỗi đầu vào chạy qua các thuật toán mật mã...) để người học nhìn thấy rõ chuyện gì diễn ra từng bước.
+  - Không nhồi một chuỗi dài mã chuẩn (`RFC`, `ASVS`, `CWE`, `OWASP`) ngay trong câu giải thích khái niệm. Gom mã chuẩn tham chiếu vào 1 dòng tra cứu riêng hoặc đặt tại mục Checklist và Tài liệu tham khảo để mạch đọc luôn liền mạch.
+  - Giữ code mẫu trong bài học ngắn gọn, tập trung trực tiếp vào dòng gây lỗi đối chiếu dòng đã vá (chú thích rõ từng bước sửa). Các đoạn boilerplate dựng server đầy đủ đặt trong file thực hành `0X_labs.md`.
 - **Giữ nguyên từ khóa kỹ thuật:**
   - Giữ nguyên tiếng Anh cho toàn bộ từ khóa chuyên ngành quen thuộc với developer và security engineer (backend, frontend, API, endpoint, payload, request, response, header, cookie, session, token, JWT, OAuth, OIDC, CORS, CSP, vulnerability, exploit, PoC, source, sink, sanitizer, validator, bypass, misconfiguration, privilege escalation, threat model, trust boundary, false positive, false negative, reachability, triage, remediation, SAST, DAST, SCA, SBOM, ASPM, CNAPP, CSPM, IaC, CI/CD, pipeline, runner, artifact, container, image, pod, secret, key, role, policy, log, alert, prompt injection, guardrail...).
   - Tuyệt đối không dịch cứng sang tiếng Việt gây gượng gạo hoặc tối nghĩa.

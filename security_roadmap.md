@@ -30,25 +30,25 @@
 
 ## Chương 2: Lỗ hổng ứng dụng (`output/02_app_vulnerabilities/`)
 
-- [ ] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
+- [x] **`00_tong_quan.md`** *(Thể loại 1 — Tổng quan chương)*
   - *Trọng tâm:* Bản đồ **OWASP Top 10:2025**, **OWASP API Security Top 10:2023**, tư duy truy vết `Source → Sanitizer → Sink`.
-- [ ] **`01_access_control.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`01_access_control.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A01:2025`, `API1:2023` (IDOR / BOLA), `API5:2023` (BFLA), vượt quyền ngang/dọc, kiểm tra ownership ở tầng truy vấn, RBAC/ABAC.
-- [ ] **`02_ssrf.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`02_ssrf.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A01:2025`, `API7:2023`, `CWE-918`, Classic/Blind SSRF, DNS Rebinding, bảo vệ AWS EC2 `IMDSv2`, chặn dải IP nội bộ.
-- [ ] **`03_injection.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`03_injection.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A05:2025`, SQL Injection, NoSQL Injection, Command Injection, Server-Side Template Injection (SSTI), Parameterized Queries.
-- [ ] **`04_client_side_attacks.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`04_client_side_attacks.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* Reflected/Stored/DOM XSS, CSRF, Clickjacking, Prototype Pollution đặc thù JavaScript/Node.js.
-- [ ] **`05_authentication_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`05_authentication_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A07:2025`, `API2:2023`, JWT algorithm confusion, Brute-force, Credential Stuffing, Session Hijacking, OAuth misconfiguration; liên kết [AWS WAF](../aws/output/waf/01_tong_quan.md).
-- [ ] **`06_api_logic_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`06_api_logic_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A06:2025`, `API3:2023` (Mass Assignment / BOPLA), `API4:2023` (Resource Exhaustion), `API6:2023` (Business Flow Abuse), Race Condition (TOCTOU).
-- [ ] **`07_file_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`07_file_flaws.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A08:2025`, File Upload không an toàn, Path Traversal, XXE, Insecure Deserialization; liên kết [Amazon S3](../aws/output/s3/01_tong_quan.md).
-- [ ] **`08_misconfiguration.md`** *(Thể loại 2 — Bài học AppSec)*
+- [x] **`08_misconfiguration.md`** *(Thể loại 2 — Bài học AppSec)*
   - *Trọng tâm:* `A02:2025` (Security Misconfiguration), `A09:2025` (Security Logging), `A10:2025` (Exception Handling Fail-Open), API Inventory (`API9:2023`); liên kết [CloudWatch](../aws/output/cloudwatch/01_tong_quan.md).
-- [ ] **`09_labs.md`** *(Thể loại 4 — Thực hành chương)*
+- [x] **`09_labs.md`** *(Thể loại 4 — Thực hành chương)*
   - *Trọng tâm:* Chuỗi Local Docker Lab (Node.js `app-vulnerable` đối chiếu `app-fixed` trên `127.0.0.1`) cho BOLA, SSRF, Injection, XSS, Mass Assignment kèm luyện PortSwigger Academy.
 
 ---

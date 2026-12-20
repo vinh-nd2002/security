@@ -7,7 +7,8 @@
 
 ## 1. Quy tắc cú pháp an toàn
 
-- **Cấm ký tự vẽ khung ASCII:** Không dùng `┌`, `┐`, `└`, `┘`, `├`, `┤`, `─`, `│`, `═`, `║`. Mọi sơ đồ viết trong khối `mermaid`.
+- **Cấm ký tự vẽ khung ASCII:**
+  - Không dùng `┌`, `┐`, `└`, `┘`, `├`, `┤`, `─`, `│`, `═`, `║`. Mọi sơ đồ viết trong khối `mermaid`.
 - **Chọn đúng loại sơ đồ:**
   - `flowchart TB` hoặc `flowchart LR`: Bản đồ chương, kiến trúc hệ thống, Threat Model DFD có Trust Boundary, DevSecOps CI/CD pipeline, phòng thủ đa lớp.
   - `sequenceDiagram`: Luồng HTTP/API từng bước, OAuth 2.0 handshake, luồng khai thác.
@@ -16,7 +17,8 @@
   - Bắt buộc bọc nhãn trong dấu ngoặc kép `"..."` khi nhãn chứa `()`, `:`, `/`, `,`, `<br/>` hoặc ký tự đặc biệt.
   - Cho phép dùng `<br/>` bên trong nhãn có ngoặc kép của `flowchart` / `graph`.
   - Cấm mọi thẻ HTML trang trí khác (`<b>`, `<i>`, `<u>`, `<span>`, `<div>`, `<p>`, `<font>`).
-- **Cấm ký tự `$` trong khối `mermaid`:** Viết giá tiền dạng `0 USD` thay vì ký tự đô la để tránh xung đột KaTeX.
+- **Cấm ký tự `$` trong khối `mermaid`:**
+  - Viết giá tiền dạng `0 USD` thay vì ký tự đô la để tránh xung đột KaTeX.
 - **Quy tắc riêng cho `sequenceDiagram`:**
   - Cấm dấu `;` trần cùng ký tự `#` trần.
   - Chỉ dùng mũi tên hợp lệ (`->>`, `-->>`, `->`, `-->`, `-x`, `--x`).

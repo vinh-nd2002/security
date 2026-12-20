@@ -32,6 +32,9 @@
 - **Mô tả:**
   - Dựng song song hai container Node.js ESM cô lập trên `127.0.0.1`: bản chứa lỗ hổng tại `127.0.0.1:3101` (`app-vulnerable`) thiếu toàn bộ HTTP Security Headers và tin tưởng `X-Forwarded-Host`, đối chiếu với bản đã vá tại `127.0.0.1:3102` (`app-fixed`) gắn đủ bộ Security Headers cùng khóa cứng `ALLOWED_HOSTS`.
   - Quan sát trực tiếp phản hồi thô bằng `curl -i` và ghi nhận lưu lượng qua proxy cục bộ của Burp Suite Community (`127.0.0.1:8080`).
+- **Điều bạn sẽ trực tiếp chứng kiến:**
+  - Bạn sẽ tự tay thấy cùng một lệnh `curl` gửi `X-Forwarded-Host: example.com` làm server lỗi `3101` tạo liên kết đặt lại mật khẩu trỏ nhầm sang miền giả `http://example.com/reset?token=...`, còn server vá `3102` vừa trả đủ 7 HTTP Security Headers vừa chặn thẳng `Host` lạ bằng `400`.
+  - Bài lab này thực hành trực tiếp kiến thức về cấu trúc HTTP, Security Headers cùng Host Header Poisoning trong `01_http.md`.
 - **Tài liệu tham khảo:**
   - [OWASP HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
   - [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)
@@ -374,6 +377,10 @@ curl -i -x http://127.0.0.1:8080 http://127.0.0.1:3102/api/files/report
   - **Kết quả mong đợi:**
     - Bản `3101` lộ `X-Powered-By: Demo-Legacy/1.0`, thiếu toàn bộ Security Headers và thiếu `Content-Disposition`.
     - Bản `3102` trả `200 OK` kèm đủ `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, `Content-Security-Policy`, `X-XSS-Protection: 0`, `Cache-Control: no-store` cùng `Content-Disposition: attachment; filename="report.txt"`, xuất hiện đầy đủ trong mục Proxy → HTTP history của Burp Suite.
+  - **Giải thích điều vừa xảy ra:**
+    - Khi gọi `/api/files/report` trên `3101`, phản hồi chỉ có `Content-Type: text/plain` và lộ `X-Powered-By: Demo-Legacy/1.0`, khiến trình duyệt dễ tự đoán nhầm chuỗi `<html>...` thành trang HTML (MIME sniffing).
+    - Trên `3102`, hàm `applySecurityHeaders(res)` trong `app-fixed/server.mjs` gắn đồng bộ 7 Security Headers (gồm `X-Content-Type-Options: nosniff`) đi kèm `Content-Disposition: attachment; filename="report.txt"` để ép trình duyệt tải tệp xuống thay vì mở trực tiếp.
+    - Cờ `-x http://127.0.0.1:8080` định tuyến gói tin qua Burp Suite Proxy cục bộ để bạn đối chiếu từng dòng header trực quan trong tab HTTP history.
 - **Test 2: Kịch bản bị chặn**
   - **Mục đích:**
     - Xác nhận Host Header Poisoning thành công trên bản lỗi `3101` nhưng bị vô hiệu hóa hoàn toàn trên bản vá `3102`.
@@ -400,6 +407,10 @@ curl -i -X POST http://127.0.0.1:3102/api/password-reset \
   - **Kết quả mong đợi:**
     - Bản `3101` trả `resetLink` bị đầu độc thành `http://example.com/reset?token=...`.
     - Bản `3102` bỏ qua `X-Forwarded-Host`, vẫn sinh liên kết đúng `http://127.0.0.1:3102/reset?token=...` và trả `400 Bad Request` (`Invalid Host header`) khi nhận `Host: example.com`.
+  - **Giải thích điều vừa xảy ra:**
+    - Ở `app-vulnerable/server.mjs`, dòng `const untrustedHost = req.headers["x-forwarded-host"] || req.headers.host` tin thẳng header do client gửi lên, nên chỉ cần chèn `X-Forwarded-Host: example.com` là liên kết reset bị đổi hướng sang miền ngoài.
+    - Ở `app-fixed/server.mjs`, kiểm tra `ALLOWED_HOSTS.has(requestHost)` chặn ngay mọi `Host` không nằm trong allowlist bằng `400 Bad Request`.
+    - Khi nhận `X-Forwarded-Host: example.com` kèm `Host` hợp lệ, `app-fixed/server.mjs` bỏ qua hoàn toàn header này và dựng `new URL("/reset", PUBLIC_BASE_URL)` từ biến cấu hình cố định của server nên liên kết vẫn trỏ về `http://127.0.0.1:3102`.
 
 ### 6. Dọn dẹp
 
@@ -419,6 +430,9 @@ docker compose down -v --remove-orphans
 - **Mô tả:**
   - Dựng song song hai container trên `127.0.0.1`: bản lỗi tại `127.0.0.1:3103` (`app-vulnerable`) cấp cookie phiên thiếu `HttpOnly`, `Secure`, `SameSite` và giữ nguyên `sid` do client gửi sẵn (Session Fixation), đối chiếu với bản vá tại `127.0.0.1:3104` (`app-fixed`) luôn tái sinh Session ID 256-bit mới sau đăng nhập, xóa phiên cũ, gắn đầy đủ cờ bảo mật và hỗ trợ chuyển đổi chế độ `ENABLE_HTTPS_COOKIE=true` để bật cờ `Secure` cùng tiền tố `__Host-sid`.
   - Kiểm chứng luồng đăng nhập, kiểm tra Session Fixation và đối chiếu header `Set-Cookie` trên cả `curl` lẫn Burp Suite Community.
+- **Điều bạn sẽ trực tiếp chứng kiến:**
+  - Bạn sẽ tự tay tái hiện lỗi Session Fixation bằng cách chèn trước `Cookie: sid=fixed-session-demo` lúc đăng nhập vào `3103` rồi dùng chính chuỗi đó đọc được `/api/me`, sau đó đối chiếu với `3104` nơi server hủy phiên cũ, cấp mới Session ID 256-bit và trả `401` cho cookie cũ.
+  - Bài lab này thực hành trực tiếp kiến thức về Cookie bảo mật (`HttpOnly`, `Secure`, `SameSite`, `__Host-`) cùng vòng đời Session trong `02_authentication.md`.
 - **Tài liệu tham khảo:**
   - [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
   - [IETF Draft — Cookies: HTTP State Management Mechanism (RFC 6265bis)](https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/)
@@ -870,6 +884,10 @@ ENABLE_HTTPS_COOKIE=false docker compose up -d app-fixed
   - **Kết quả mong đợi:**
     - Lệnh gọi `/api/me` trên `3104` trả `200 OK` kèm `{"authenticated":true,"user":{"username":"alice","role":"member"}}`.
     - Trong Burp Suite Proxy History, bản `3103` chỉ trả `Set-Cookie: sid=...; Path=/`, còn bản `3104` trả `Set-Cookie: sid=<64-hex>; HttpOnly; SameSite=Lax; Path=/; Max-Age=1800` (và chuyển thành `__Host-sid=<64-hex>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800` khi bật `ENABLE_HTTPS_COOKIE=true`).
+  - **Giải thích điều vừa xảy ra:**
+    - Cờ `-c /tmp/lab02_cookie.txt` lưu header `Set-Cookie` từ server vào tệp tạm, rồi cờ `-b /tmp/lab02_cookie.txt` gửi lại giá trị đó trong header `Cookie` giống cách trình duyệt tự đính kèm cookie ở các request tiếp theo.
+    - Trong `app-fixed/server.mjs`, hàm `buildSessionCookie(newSid, 1800)` luôn gắn `HttpOnly` (chặn `document.cookie`), `SameSite=Lax` (chặn form `POST` cross-site) cùng `Max-Age=1800`, và khi bật `ENABLE_HTTPS_COOKIE=true` sẽ tự đổi tên thành `__Host-sid` kèm cờ `Secure`.
+    - Biến mặc định `ENABLE_HTTPS_COOKIE=false` được dùng cho môi trường HTTP cục bộ vì không có TLS thì `curl -b` và trình duyệt sẽ không gửi lại cookie có cờ `Secure`.
 - **Test 2: Kịch bản bị chặn**
   - **Mục đích:**
     - Xác nhận tấn công Session Fixation thành công trên bản lỗi `3103` nhưng bị chặn hoàn toàn trên bản vá `3104`.
@@ -897,6 +915,10 @@ curl -i http://127.0.0.1:3104/api/me \
   - **Kết quả mong đợi:**
     - Trên bản lỗi `3103`, `/api/login` giữ nguyên `sid=fixed-session-demo` và lệnh gọi `/api/me` bằng cookie cố định trả `200 OK` (lộ dữ liệu tài khoản).
     - Trên bản vá `3104`, `/api/login` bỏ qua cookie cũ để sinh `sid` 256-bit hoàn toàn mới, và lệnh gọi `/api/me` dùng lại `Cookie: sid=fixed-session-demo` bị từ chối với mã `401 Unauthorized`.
+  - **Giải thích điều vừa xảy ra:**
+    - Ở `app-vulnerable/server.mjs`, dòng `const sid = incoming.sid || crypto.randomBytes(8).toString("hex")` tái sử dụng thẳng `fixed-session-demo` từ client để gắn phiên của `alice`, nên ai biết trước chuỗi đó đều đọc được `/api/me`.
+    - Ở `app-fixed/server.mjs`, ngay sau khi đăng nhập thành công, server xóa cả `incoming[COOKIE_NAME]` lẫn `incoming.sid` khỏi `sessions` rồi gọi `crypto.randomBytes(32).toString("hex")` tạo một `newSid` 256-bit hoàn toàn mới.
+    - Do `fixed-session-demo` không có trong bản đồ `sessions` của bản vá, hàm `lookupSession()` trả về `null` và chặn yêu cầu bằng `401 Unauthorized`.
 
 ### 6. Dọn dẹp
 
@@ -917,6 +939,9 @@ docker compose down -v --remove-orphans
 - **Mô tả:**
   - Dựng song song hai container Node.js ESM thuần `node:http` cùng `node:crypto` (không cần cài gói ngoài) trên `127.0.0.1`: bản chứa lỗi tại `127.0.0.1:3105` (`app-vulnerable`, RSA-2048) tin trực tiếp trường `header.alg` từ token (chấp nhận `alg: "none"`, bỏ qua `aud` cùng `exp`), đối chiếu với bản đã vá tại `127.0.0.1:3106` (`app-fixed`, RSA-3072 đạt ngưỡng 128-bit) ghim cứng thuật toán `RS256` bằng `crypto.verify("RSA-SHA256", ...)`, kiểm tra đầy đủ `iss`, `aud`, `exp`, `nbf` và kiểm soát quyền `role === "admin"` tại `/api/admin`.
   - Thực hiện kiểm thử hợp lệ lẫn kiểm thử âm tính với token không ký bằng `curl`, lệnh `node -e` cùng Burp Suite Community Repeater qua proxy cục bộ `127.0.0.1:8080`.
+- **Điều bạn sẽ trực tiếp chứng kiến:**
+  - Bạn sẽ tự tạo bằng `node -e` một chuỗi JWT giả có `alg: "none"` cùng `role: "admin"` không hề có chữ ký mật mã, gửi lên `3105` để thấy server lỗi mở thẳng `/api/admin`, rồi gửi đúng chuỗi đó sang `3106` để chứng kiến bản vá chặn ngay bằng `401 Unauthorized`.
+  - Bài lab này thực hành trực tiếp kiến thức về cấu trúc JWT, chữ ký bất đối xứng `RS256` cùng lỗ hổng giả mạo thuật toán trong `02_authentication.md`.
 - **Tài liệu tham khảo:**
   - [RFC 7519 — JSON Web Token (JWT)](https://www.rfc-editor.org/rfc/rfc7519)
   - [RFC 8725 — JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)
@@ -1322,6 +1347,10 @@ curl -i http://127.0.0.1:3106/api/admin -H "Authorization: Bearer $TOKEN_FIXED"
   - **Kết quả mong đợi:**
     - Hai lệnh gọi `/api/profile` trả `200 OK` với `{"sub":"u-alice","role":"user"}`.
     - Lệnh gọi `/api/admin` trên `3106` trả `403 Forbidden` vì token có chữ ký hợp lệ nhưng không mang quyền `admin`.
+  - **Giải thích điều vừa xảy ra:**
+    - Endpoint `POST /api/token` phát hành JWT thật được ký bằng Private Key RSA với `role: "user"`, nên `verifyTokenRS256(token)` xác minh chữ ký khớp và cho phép đọc `GET /api/profile`.
+    - Khi dùng đúng token hợp lệ đó gọi `GET /api/admin` trên `3106`, bước xác thực danh tính (**Authentication**) đã qua nhưng kiểm tra phân quyền (`if (claims.role !== "admin")`) thất bại nên server trả `403 Forbidden`.
+    - Kết quả này minh họa rõ sự khác biệt giữa `401 Unauthorized` (token sai hoặc hết hạn) với `403 Forbidden` (token đúng nhưng không đủ quyền).
 - **Test 2: Kịch bản bị chặn**
   - **Mục đích:**
     - Xác minh kiểm thử âm tính với mẫu token không chữ ký (`alg: "none"`, `role: "admin"`): bản lỗi `3105` chấp nhận sai, bản vá `3106` từ chối `401 Unauthorized`.
@@ -1348,6 +1377,10 @@ curl -i -x http://127.0.0.1:8080 http://127.0.0.1:3106/api/admin \
   - **Kết quả mong đợi:**
     - Bản lỗi `3105` chấp nhận mẫu token không chữ ký và trả `200 OK` kèm dữ liệu `/api/admin`.
     - Bản vá `3106` lập tức từ chối mẫu token không hợp lệ với mã `401 Unauthorized` (hiển thị rõ trong tab Repeater của Burp Suite khi gửi qua `127.0.0.1:8080`).
+  - **Giải thích điều vừa xảy ra:**
+    - Chuỗi `UNSIGNED_TEST_JWT` khai báo `"alg":"none"` cùng phần chữ ký rỗng sau dấu chấm thứ hai, khiến nhánh `if (header.alg === "none") return payload` trong `app-vulnerable/server.mjs` bỏ qua toàn bộ kiểm tra mật mã và tin luôn `"role":"admin"`.
+    - Trong `app-fixed/server.mjs`, hàm `verifyTokenRS256(token)` chặn ngay từ dòng `if (!h || !p || !s) return null` (từ chối chữ ký rỗng) đồng thời ghim cứng `if (header.alg !== "RS256" || header.typ !== "JWT") return null`.
+    - Tiếp đó server mới gọi `crypto.verify("RSA-SHA256", ...)` với `publicKey` RSA-3072 cùng đối chiếu đủ `iss`, `aud`, `exp`, `nbf`, nên mọi token giả đều bị chặn với `401 Unauthorized`.
 
 ### 6. Dọn dẹp
 
@@ -1367,6 +1400,9 @@ docker compose down -v --remove-orphans
 - **Mô tả:**
   - Dựng song song hai container Node.js ESM trên `127.0.0.1`: bản chứa lỗi tại `127.0.0.1:3107` (`app-vulnerable`) phản xạ thẳng mọi `req.headers.origin` (kể cả `Origin: null`) vào `Access-Control-Allow-Origin` kèm `Access-Control-Allow-Credentials: true`, thiếu `Vary: Origin`, đồng thời trả CSP yếu có `'unsafe-inline'`, đối chiếu với bản đã vá tại `127.0.0.1:3108` (`app-fixed`) khóa allowlist chính xác `http://127.0.0.1:5173`, từ chối `Origin: null`, luôn gửi `Vary: Origin`, sinh `nonce` mới trên từng response cho Strict CSP cùng gắn `Cross-Origin-Opener-Policy` và `Cross-Origin-Resource-Policy`.
   - Đối chiếu trực tiếp phản hồi Preflight `OPTIONS`, API `/api/account` và Strict CSP tại `/` bằng `curl` cùng Burp Suite Repeater.
+- **Điều bạn sẽ trực tiếp chứng kiến:**
+  - Bạn sẽ thấy server lỗi `3107` phản xạ nguyên cả `Origin: http://example.com` lẫn `Origin: null` đi kèm `Access-Control-Allow-Credentials: true`, trong khi server vá `3108` chỉ cấp phép cho đúng `http://127.0.0.1:5173`, trả `403` cho Preflight `OPTIONS` từ origin lạ và sinh `nonce` mới trên mỗi lần tải trang `GET /`.
+  - Bài lab này thực hành trực tiếp kiến thức về CORS allowlist, `Vary: Origin`, Strict CSP dùng `nonce` cùng header cô lập `COOP`/`CORP` trong `03_browser_security.md`.
 - **Tài liệu tham khảo:**
   - [WHATWG — Fetch Living Standard](https://fetch.spec.whatwg.org/)
   - [OWASP Content Security Policy Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
@@ -1651,6 +1687,10 @@ curl -sD - -o /dev/null http://127.0.0.1:3108/ | grep -i "content-security-polic
   - **Kết quả mong đợi:**
     - Preflight trả `204 No Content` và `GET /api/account` trả `200 OK`, đều chứa `Access-Control-Allow-Origin: http://127.0.0.1:5173`, `Access-Control-Allow-Credentials: true`, `Vary: Origin`, `Cross-Origin-Opener-Policy: same-origin` cùng `Cross-Origin-Resource-Policy: same-origin`.
     - Hai lần gọi `GET /` trả hai giá trị `script-src 'nonce-<random-base64>' 'strict-dynamic'` hoàn toàn khác nhau, kèm `object-src 'none'`, `base-uri 'none'` và `frame-ancestors 'none'`.
+  - **Giải thích điều vừa xảy ra:**
+    - Vì `http://127.0.0.1:5173` khớp chính xác trong tập `ALLOWED_ORIGINS` của `app-fixed/server.mjs`, hàm `applyCors(req, res)` cấp đầy đủ header CORS kèm `Vary: Origin` để proxy/CDN không cache nhầm quyền đọc giữa các origin.
+    - Hàm `applyIsolationHeaders(res)` bổ sung `Cross-Origin-Opener-Policy: same-origin` cùng `Cross-Origin-Resource-Policy: same-origin` nhằm cô lập cửa sổ tab và chặn nhúng tài nguyên trái phép.
+    - Ở hai lần gọi `GET /`, dòng `crypto.randomBytes(16).toString("base64")` tạo hai mã `nonce` 128-bit khác nhau cho Strict CSP để kẻ tấn công không thể đoán trước mã nhằm chèn script độc hại.
 - **Test 2: Kịch bản bị chặn**
   - **Mục đích:**
     - Xác nhận bản lỗi `3107` phản xạ cả `Origin: http://example.com` lẫn `Origin: null` kèm `Access-Control-Allow-Credentials: true`, trong khi bản vá `3108` từ chối cấp phép đọc cross-origin.
@@ -1672,6 +1712,10 @@ curl -i -x http://127.0.0.1:8080 -X OPTIONS http://127.0.0.1:3108/api/account \
   - **Kết quả mong đợi:**
     - Bản lỗi `3107` phản xạ nguyên `Access-Control-Allow-Origin: http://example.com` và `Access-Control-Allow-Origin: null` đi kèm `Access-Control-Allow-Credentials: true`.
     - Bản vá `3108` vẫn trả `Vary: Origin`, tuyệt đối không xuất hiện `Access-Control-Allow-Origin` hay `Access-Control-Allow-Credentials` trên `GET`, và trả `403 Forbidden` cho Preflight `OPTIONS` từ origin không nằm trong danh sách tin cậy.
+  - **Giải thích điều vừa xảy ra:**
+    - Ở `app-vulnerable/server.mjs`, dòng `res.setHeader("Access-Control-Allow-Origin", req.headers.origin)` chép thẳng mọi `Origin` (kể cả `http://example.com` hay `null` từ `<iframe sandbox>`) vào phản hồi, mở quyền cho trang web ngoài đọc dữ liệu kèm cookie của nạn nhân.
+    - Ở `app-fixed/server.mjs`, điều kiện `if (!origin || origin === "null" || !ALLOWED_ORIGINS.has(origin)) return false` không gắn header `Access-Control-Allow-*` trên `GET` (trình duyệt lập tức chặn mã JavaScript trang ngoài đọc nội dung) và trả `403 Forbidden` ở Preflight `OPTIONS`.
+    - Ngay cả khi từ chối, server vẫn gửi `Vary: Origin` để các tầng cache trung gian phân tách khóa lưu trữ rõ ràng theo từng origin.
 
 ### 6. Dọn dẹp
 
