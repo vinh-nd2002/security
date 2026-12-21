@@ -1,0 +1,42 @@
+2026-11-14T15:40:02Z INFO  event=sys_startup service=docshare-api version=2.4.1 host=api-2
+2026-11-14T15:41:15Z INFO  event=authn_login_success user=chi.le@corp.example ip=192.0.2.77 reqid=52e6b438 ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"
+2026-11-14T15:41:52Z INFO  event=upload_complete user=chi.le@corp.example ip=192.0.2.77 reqid=f2a74de4 doc=d-7731 size=482113
+2026-11-14T15:42:30Z INFO  event=thumbnail_done service=thumb-worker doc=d-7731 ms=840
+2026-11-14T15:47:31Z WARN  event=authn_login_fail user=dung.pham@corp.example ip=192.0.2.140 reqid=269e0d37 reason=bad_password ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15"
+2026-11-14T15:47:44Z INFO  event=authn_login_success user=dung.pham@corp.example ip=192.0.2.140 reqid=6513270e ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15"
+2026-11-14T15:47:44Z DEBUG event=session_created user=dung.pham@corp.example sid=s%3AkP9vQ2mX7rLw0bT4yZc1nH8dE5aJ.Gq3VtS0fR2u
+2026-11-14T15:52:10Z WARN  event=authz_fail user=chi.le@corp.example ip=192.0.2.77 reqid=a6a3a450 action=doc.read doc=d-5521 reason=not_shared
+2026-11-14T15:58:03Z INFO  event=share_link_created user=dung.pham@corp.example ip=192.0.2.140 reqid=0c5c7fd0 doc=d-6012 visibility=internal expires=7d
+2026-11-14T16:01:47Z INFO  event=http_request method=GET path=/login status=200 ip=203.0.113.45 reqid=128b2f33 ua="python-requests/2.32.3"
+2026-11-14T16:02:11Z WARN  event=authn_login_fail user=an.ho@corp.example ip=203.0.113.45 reqid=d23f0824 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:12Z WARN  event=authn_login_fail user=bao.nguyen@corp.example ip=203.0.113.45 reqid=892f902b reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:13Z WARN  event=authn_login_fail user=chi.le@corp.example ip=203.0.113.45 reqid=1818e811 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:14Z WARN  event=authn_login_fail user=dung.pham@corp.example ip=203.0.113.45 reqid=5d9dc9f8 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:15Z WARN  event=authn_login_fail user=giang.do@corp.example ip=203.0.113.45 reqid=9531985d reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:16Z WARN  event=authn_login_fail user=hoa.vu@corp.example ip=203.0.113.45 reqid=0ed90475 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:17Z WARN  event=authn_login_fail user=khanh.bui@corp.example ip=203.0.113.45 reqid=e8e25d94 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:18Z WARN  event=authn_login_fail user=long.ta@corp.example ip=203.0.113.45 reqid=81e74ef5 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:19Z WARN  event=authn_login_fail user=minh.vo@corp.example ip=203.0.113.45 reqid=36f675cc reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:02:20Z WARN  event=authn_login_fail user=nam.dang@corp.example ip=203.0.113.45 reqid=099950d8 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:05:40Z INFO  event=thumbnail_done service=thumb-worker doc=d-6012 ms=1210
+2026-11-14T16:09:12Z INFO  event=authn_login_success user=bao.nguyen@corp.example ip=198.51.100.23 reqid=1600a35a ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"
+2026-11-14T16:14:30Z INFO  event=share_link_created user=bao.nguyen@corp.example ip=198.51.100.23 reqid=6f03675a doc=d-6120 visibility=internal expires=7d
+2026-11-14T16:20:58Z INFO  event=http_request method=GET path=/login status=200 ip=203.0.113.45 reqid=6b0d549b ua="python-requests/2.32.3"
+2026-11-14T16:21:03Z WARN  event=authn_login_fail user=an.ho@corp.example ip=203.0.113.45 reqid=11e20b8f reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:04Z WARN  event=authn_login_fail user=bao.nguyen@corp.example ip=203.0.113.45 reqid=3d9c1724 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:05Z WARN  event=authn_login_fail user=chi.le@corp.example ip=203.0.113.45 reqid=1738f7d9 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:06Z WARN  event=authn_login_fail user=dung.pham@corp.example ip=203.0.113.45 reqid=8d116ece reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:07Z WARN  event=authn_login_fail user=giang.do@corp.example ip=203.0.113.45 reqid=6cad4a26 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:08Z INFO  event=authn_login_success user=hoa.vu@corp.example ip=203.0.113.45 reqid=0f21ddb6 ua="python-requests/2.32.3"
+2026-11-14T16:21:09Z WARN  event=authn_login_fail user=khanh.bui@corp.example ip=203.0.113.45 reqid=d3ac94af reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:10Z WARN  event=authn_login_fail user=long.ta@corp.example ip=203.0.113.45 reqid=90c192cf reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:11Z WARN  event=authn_login_fail user=minh.vo@corp.example ip=203.0.113.45 reqid=1fb17c23 reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:21:12Z WARN  event=authn_login_fail user=nam.dang@corp.example ip=203.0.113.45 reqid=f28c105d reason=bad_password ua="python-requests/2.32.3"
+2026-11-14T16:23:40Z INFO  event=authz_admin user=hoa.vu@corp.example ip=203.0.113.45 reqid=39263059 action=admin.users.list page=1
+2026-11-14T16:24:02Z INFO  event=authz_admin user=hoa.vu@corp.example ip=203.0.113.45 reqid=a170b338 action=admin.users.export format=csv records=4213
+2026-11-14T16:24:05Z INFO  event=sensitive_read user=hoa.vu@corp.example ip=203.0.113.45 reqid=a09f76b5 file=users-export-20261114.csv bytes=1187340
+2026-11-14T16:26:31Z INFO  event=authn_token_created user=hoa.vu@corp.example ip=203.0.113.45 reqid=953f48f1 token=sync-job scope=admin expires=never
+2026-11-14T16:30:12Z INFO  event=thumbnail_done service=thumb-worker doc=d-6120 ms=930
+2026-11-14T16:35:09Z WARN  event=authz_fail user=hoa.vu@corp.example ip=203.0.113.45 reqid=f29d0da9 action=billing.invoices.export reason=role_support_not_allowed
+2026-11-14T16:38:44Z INFO  event=authn_login_success user=giang.do@corp.example ip=198.51.100.40 reqid=0fd630f1 ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"
+2026-11-14T16:40:02Z INFO  event=thumbnail_done service=thumb-worker doc=d-7740 ms=1015

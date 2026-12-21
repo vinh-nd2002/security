@@ -1,0 +1,67 @@
+# DocShare API - production configuration
+# Loaded by config/index.js at start-up. Owner: platform team.
+
+app:
+  name: docshare-api
+  env: production
+  port: 8080
+  public_base_url: https://docshare.example.com
+  log_level: info
+
+database:
+  host: docshare-prod.cluster-c8x2kq.ap-southeast-1.rds.amazonaws.com
+  port: 5432
+  name: docshare
+  user: docshare_app
+  password: "Dsh@re-Prod-2025!"
+  pool_size: 20
+  ssl: true
+
+auth:
+  jwt:
+    issuer: https://docshare.example.com
+    audience: docshare-web
+    algorithm: HS256
+    signing_key: "c2VjcmV0LWtleS1mb3ItZG9jc2hhcmUtand0LXNpZ25pbmctMjAyNQ=="
+    access_token_ttl: 15m
+  password_policy:
+    password_min_length: 12
+    password_history: 5
+  session:
+    cookie_name: dsid
+    idle_timeout: 30m
+  oidc:
+    issuer_url: https://login.example.com
+    client_id: docshare-web-prod
+
+storage:
+  provider: s3
+  bucket: docshare-prod-documents
+  region: ap-southeast-1
+  access_key_id: AKIAEXAMPLEDOCSHARE7
+  secret_access_key: "EXAMPLEnotREALk7MDENGbPxRfiCYdocshare000"
+
+mail:
+  smtp_host: smtp.example.com
+  smtp_port: 587
+  smtp_username: notifications@docshare.example.com
+  smtp_password: "Mail!Notif#2024"
+  from: "DocShare <no-reply@docshare.example.com>"
+
+thumbnails:
+  worker_concurrency: 4
+  url_signing:
+    # signs the short-lived thumbnail download links
+    key_id: thumbs-2024
+    private_key: |
+      -----BEGIN PRIVATE KEY-----
+      CD34vTEX/pDyn0KRhPxlKGh5ypXTFkGHi8WvCJjSH7FkI35K7AHSnqxpR7TwCTo3
+      ViYoNZZLyxuzP9O2s4an60CG9T/9zbvg/wXiReDjwUbP/bCiIMnWuloSpPnm4X4r
+      RfmNI+Af16r+u+ikzix8Fy707mAJUvKTo+487ir2t6AStG4AG1IiK0Axp64Gn9qD
+      oQFCibYHEPtAMYCw2i6sYAp+9YAnky+mkxASfGkmNoRzq1mAa95XCXrpqHdrBofK
+      S+BlbhMzdeiBvyjkUYqO3nyJoRVBr9EnJsrr0FfXRaRVpvLhsePxPP1cdszNRAuV
+      0M9BOFX9q0iCJ42sUkFkiOvSBicFpqTFFdNBp0WZBmtjy/kx3NoKTf0p50TbhS1n
+      UR8pqrx5t6ZGgfVcuiy2/mzV21eML8eS6mwSBQz9PHzsyFS0YMKOu4w4c8XRE3ZP
+      w00iZb/Cd3SB4iLm3qkksMPJhTwCtPTfv/wZfi0d7xx0X5Gqa1YB8BMeRHUgFGfC
+      ZKDDUAeDqkM/c6B9V6QSn7gFEePQH1MkHcqXJayf/aA3NBgU7EdF7p+ckE77bJhs
+      -----END PRIVATE KEY-----

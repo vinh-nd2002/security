@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security logging and alerting</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 1, module 04: Security logging and alerting. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 04</p><h1>Security logging and alerting</h1><p class="meta"><span>Theory</span><span>About 25 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-logs-matter">Why logs matter</a></li><li class="l2"><a href="#what-to-log">What to log</a></li><li class="l2"><a href="#what-never-to-log">What never to log</a></li><li class="l2"><a href="#a-good-security-log-line">A good security log line</a></li><li class="l2"><a href="#log-injection">Log injection</a></li><li class="l2"><a href="#protecting-and-keeping-logs">Protecting and keeping logs</a></li><li class="l2"><a href="#basic-alerts">Basic alerts</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Which events a secure application must log, and which data must never go into a log</li>
+<li>What a good security log line contains, and why structured (JSON) logs beat free text</li>
+<li>How log injection forges log lines, and how structured logging stops it</li>
+<li>How to protect logs and how long to keep them</li>
+<li>Simple alert rules that catch common login and data-theft attacks</li>
+</ul>
+<h2 id="why-logs-matter">Why logs matter</h2>
+<p>An office building has a visitor book and cameras. They do not stop a burglar at the door. But the next morning they tell you who came in, when, which rooms they entered and what they carried out. And if the cameras raise an alarm while it is happening, a guard can stop it.</p>
+<p>Application logs are the visitor book. <strong>Alerts</strong> are the alarm. The OWASP Top 10:2025 category <strong>A09 Security Logging and Alerting Failures</strong> covers both: attacks that leave no record, and records that nobody looks at until it is too late.</p>
+<p>After any security incident, someone will ask three questions:</p>
+<ol>
+<li><strong>Did it really happen?</strong> Was it an attack, a bug or a confused user?</li>
+<li><strong>Who did it, and how?</strong> Which account, from which IP address, through which feature?</li>
+<li><strong>What did they touch?</strong> Which documents, which users, which settings?</li>
+</ol>
+<p>Without logs, nobody can answer, and the company has to assume the worst: that every customer's data was taken. Logs also give you <strong>non-repudiation</strong> (module 01): an admin cannot say "it wasn't me" when a log line shows their account, their IP address and the time.</p>
+<div class="admonition note">
+<p class="admonition-title">Debug logs and security logs</p>
+<p>Most apps already log a lot, for developers: "cache miss", "query took 120 ms". Security logs answer a different question, <em>who did what, and did it work?</em>, and they are read by different people: security engineers and investigators. You can send both through the same logger, but give security events clear names so that you can find them.</p>
+</div>
+<h2 id="what-to-log">What to log</h2>
+<p>Log every event that shows who is getting in, who is being stopped, and who is doing something powerful. In DocShare:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>DocShare example</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login success and failure</td>
+<td><code>alice</code> logged in from 198.51.100.23</td>
+<td>Shows brute force, password spraying and stolen accounts</td>
+</tr>
+<tr>
+<td>Logout, password change, password reset, MFA change</td>
+<td><code>bob</code> turned off MFA</td>
+<td>Attackers change these to keep an account they took over</td>
+</tr>
+<tr>
+<td>Access denied (401, 403)</td>
+<td><code>bob</code> asked for document <code>d-1042</code> and got 403</td>
+<td>Someone may be guessing IDs (IDOR)</td>
+</tr>
+<tr>
+<td>Input validation failure</td>
+<td>a document ID of <code>abc' OR 1=1</code> was rejected</td>
+<td>Scanners and injection attempts</td>
+</tr>
+<tr>
+<td>Admin actions</td>
+<td><code>mai.tran</code> changed <code>bao</code>'s role to admin</td>
+<td>The most powerful actions in the app</td>
+</tr>
+<tr>
+<td>High-value actions</td>
+<td>a public share link created, 500 files downloaded, all users exported</td>
+<td>This is where data leaves the company</td>
+</tr>
+<tr>
+<td>Security control errors</td>
+<td>a token signature check failed, the virus scanner rejected an upload</td>
+<td>Someone is testing your defences</td>
+</tr>
+<tr>
+<td>System events</td>
+<td>the app started, a setting changed, logging was turned off</td>
+<td>Attackers often switch logging off first</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each event, record the <strong>outcome</strong> too: a failed export is as interesting as a successful one.</p>
+<p>The OWASP <strong>Logging Vocabulary</strong> cheat sheet suggests standard event names, such as <code>authn_login_success</code>, <code>authn_login_fail</code>, <code>authz_fail</code>, <code>authz_admin</code> and <code>input_validation_fail</code>. Using the same names in every service makes searching and alert rules much easier. The rest of this module uses them.</p>
+<h2 id="what-never-to-log">What never to log</h2>
+<p>Logs are usually <em>less</em> protected than your database. More people can read them, they are copied to more systems, and they are kept for a long time. Anything secret that goes into a log should be treated as leaked.</p>
+<p>Never log:</p>
+<ul>
+<li><strong>Passwords</strong>, not even wrong ones. A wrong password is often the real one with a typo, or the user's password for another site.</li>
+<li><strong>Session IDs, access tokens, refresh tokens, API keys, password reset tokens and share-link tokens.</strong> Anyone who reads the log can use them to become that user.</li>
+<li><strong>Card numbers and bank details.</strong></li>
+<li><strong>Personal data you do not need</strong>: national ID numbers, health data, home addresses, the content of documents. Log the user's ID instead of their email where you can.</li>
+<li><strong>Keys and connection strings</strong> that contain passwords.</li>
+</ul>
+<p>The most common way this goes wrong is logging a whole object:</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// req.body is {"email": "...", "password": "..."}</span>
+<span style="color: #E6EDF3">logger.info({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">body</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'login attempt'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #8B949E; font-style: italic">// req.headers holds "cookie: sid=..." and "authorization: Bearer ..."</span>
+<span style="color: #E6EDF3">logger.debug({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">headers</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.headers</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'incoming request'</span><span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>Fixed: choose the fields you log, and add redaction as a safety net for mistakes. With the Node.js logger <code>pino</code>:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pino</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'pino'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">logger</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pino({</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">timestamp</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pino.stdTimeFunctions.isoTime,</span><span style="color: #6E7681">           </span><span style="color: #8B949E; font-style: italic">// "2026-11-14T09:09:12.512Z"</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">formatters</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">level</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(label)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">level</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">label</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">})</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">redact</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[</span><span style="color: #A5D6FF">'password'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'*.password'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'headers.cookie'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'headers.authorization'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'sid'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'token'</span><span style="color: #E6EDF3">],</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Redaction replaces those fields with <code>[Redacted]</code> if they ever reach the logger: <code>*.password</code> catches <code>body.password</code> above, and <code>headers.cookie</code> catches the session cookie. It is a backstop, not the plan: the plan is to log only what you chose.</p>
+<h2 id="a-good-security-log-line">A good security log line</h2>
+<p>Compare two ways to record the same login:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>Nov 14 4:09:12 PM user alice.tran@corp.example logged in OK from 198.51.100.23
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">{</span><span style="color: #7EE787">"time"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"2026-11-14T09:09:12.512Z"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"level"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"info"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"event"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"authn_login_success"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"user"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"u_1842"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"ip"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"198.51.100.23"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"reqId"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"7f3c9a2e"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"outcome"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"success"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"ua"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"Mozilla/5.0 (Windows NT 10.0; Win64; x64)"</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>The first is written for a human reading one line. The second is a <strong>structured log</strong>: every value has a name. That means a machine can search, filter and count by field ("every <code>authn_login_fail</code> from this IP in the last hour"), every service writes the same shape, and nobody needs a fragile regular expression to read it.</p>
+<p>These are the fields every security event should have:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>time</code></td>
+<td><code>2026-11-14T09:09:12.512Z</code></td>
+<td>ISO 8601 in UTC, so servers in different time zones line up</td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td><code>info</code>, <code>warn</code>, <code>error</code></td>
+<td>Lets you filter noise</td>
+</tr>
+<tr>
+<td><code>event</code></td>
+<td><code>authn_login_fail</code></td>
+<td>A fixed name you can search and alert on</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td><code>u_1842</code></td>
+<td>Who did it (an ID; for failed logins, the name that was tried)</td>
+</tr>
+<tr>
+<td><code>ip</code></td>
+<td><code>198.51.100.23</code></td>
+<td>Where it came from (take it from the proxy setup you trust, not from any header the client sends)</td>
+</tr>
+<tr>
+<td><code>reqId</code></td>
+<td><code>7f3c9a2e</code></td>
+<td>Joins this line to the error handler's reference ID (module 03) and to other services</td>
+</tr>
+<tr>
+<td><code>outcome</code></td>
+<td><code>success</code>, <code>failure</code></td>
+<td>Did it work?</td>
+</tr>
+<tr>
+<td><code>ua</code></td>
+<td><code>curl/8.5.0</code></td>
+<td>The user agent: which browser or tool sent the request (the client can fake it, but scripts often do not bother)</td>
+</tr>
+<tr>
+<td>target</td>
+<td><code>doc: "d-1042"</code>, <code>target: "u_3001"</code></td>
+<td>What was touched</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small helper keeps every security event the same:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">securityEvent(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">event,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">outcome,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">details</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{})</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">logger.info({</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">event,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">outcome,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">user</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.user</span><span style="color: #FF7B72; font-weight: bold">?</span><span style="color: #E6EDF3">.id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">??</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">ip</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.ip,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">reqId</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.id,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">ua</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.get(</span><span style="color: #A5D6FF">'user-agent'</span><span style="color: #E6EDF3">),</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">...details,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #8B949E; font-style: italic">// in the login route, when the password is wrong</span>
+<span style="color: #E6EDF3">securityEvent(req,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'authn_login_fail'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'failure'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">username</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.email</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>The same idea exists in every stack: Logback with a JSON encoder in Spring, <code>structlog</code> or a JSON formatter in Python.</p>
+<h2 id="log-injection">Log injection</h2>
+<p>Picture a paper visitor book. A visitor writes their name, then draws a line and writes a whole fake entry underneath in neat handwriting: "Director, signed out 18:00". Anyone reading the book later believes it.</p>
+<p><strong>Log injection</strong> does this to a text log file. If user input is pasted into a log line, a newline character in the input starts a new line, and the attacker writes whatever they like on it. The newline characters are carriage return (<code>\r</code>, <code>%0d</code>) and line feed (<code>\n</code>, <code>%0a</code>), so this is also called <strong>CRLF injection</strong>. The CWE is CWE-117, Improper Output Neutralization for Logs.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">fs.appendFileSync(</span><span style="color: #A5D6FF">'/var/log/docshare/auth.log'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">`${</span><span style="color: #E6EDF3">time</span><span style="color: #A5D6FF">} WARN login_fail user=${</span><span style="color: #E6EDF3">req.body.email</span><span style="color: #A5D6FF">}\n`</span><span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<figure><a href="files/log-injection.svg" target="_blank" rel="noopener"><img src="files/log-injection.svg" alt="A newline in the input forges a log line in a text log, but not in a JSON log"></a><figcaption>A newline in the input forges a log line in a text log, but not in a JSON log <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>What attackers do with forged lines:</p>
+<ul>
+<li><strong>Cover their tracks</strong>: add fake "normal" lines between the real ones, or make real events look like someone else did them.</li>
+<li><strong>Frame someone</strong>: a fake "admin logged in" line points investigators at the wrong person.</li>
+<li><strong>Break the tools</strong>: a line that confuses the log parser can make alert rules miss real events.</li>
+<li><strong>Attack the reader</strong>: if a web-based log viewer shows log lines as HTML, input such as <code>&lt;script&gt;</code> can run in the browser of the engineer reading the logs.</li>
+</ul>
+<p>The fix is the structured logging you just saw. A JSON logger <strong>encodes</strong> each value: a newline in the input becomes the two characters <code>\n</code> inside a quoted string, so the input stays in its own field on its own line. The forged entry is no longer a fake event; it is a strange username, which is itself evidence of an attack.</p>
+<p>If you must write plain text, encode or replace <code>\r</code>, <code>\n</code> and other control characters in every value, and limit its length. And any tool that <em>displays</em> logs must treat them as untrusted input and encode them for HTML.</p>
+<h2 id="protecting-and-keeping-logs">Protecting and keeping logs</h2>
+<p>An attacker who gets into a server will try to delete the logs that show how they got in. Plan for that:</p>
+<figure><a href="files/logging-pipeline.svg" target="_blank" rel="noopener"><img src="files/logging-pipeline.svg" alt="From app to alert: ship logs off the server, keep them safe, alert a person"></a><figcaption>From app to alert: ship logs off the server, keep them safe, alert a person <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<ul>
+<li><strong>Ship logs off the server at once</strong> to a central platform (for example OpenSearch or the ELK stack, Grafana Loki, Splunk, or your cloud provider's logging service; you do not need to know these products yet). Local files can be wiped; copies already shipped cannot.</li>
+<li><strong>Append-only.</strong> The app can add log entries but not change or delete them. For an audit table in DocShare's database, that is least privilege from module 01: <code>GRANT INSERT, SELECT ON audit_log TO docshare_app;</code> with no <code>UPDATE</code> or <code>DELETE</code>.</li>
+<li><strong>Limit and log access.</strong> Logs contain personal data. Only the people who need them can read them, and reading them is logged too.</li>
+<li><strong>Keep them for an agreed time.</strong> Attacks are often found months later, so keep logs long enough to investigate, but not longer than the law and your privacy policy allow. A company decides this with its legal team: for example, 90 days searchable and 1 year archived.</li>
+<li><strong>Use one clock.</strong> Every server uses UTC and synchronised time (NTP). Otherwise the timeline of an incident falls apart.</li>
+<li><strong>Watch the logging itself.</strong> If a service suddenly stops sending logs, that is an alert, not a quiet day.</li>
+</ul>
+<h2 id="basic-alerts">Basic alerts</h2>
+<p>A camera that nobody watches only helps after the damage is done. That is why OWASP renamed A09 from "Monitoring" to <strong>"Alerting"</strong>: someone must be <em>told</em> when something looks wrong.</p>
+<p>Each common login attack leaves its own shape in the logs:</p>
+<figure><a href="files/login-attacks.svg" target="_blank" rel="noopener"><img src="files/login-attacks.svg" alt="Brute force, password spraying and credential stuffing look different in the logs"></a><figcaption>Brute force, password spraying and credential stuffing look different in the logs <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Start with a few simple rules that match these shapes and other common attacks. The numbers are examples; tune them to your own traffic.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Example threshold</th>
+<th>What it may mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many failed logins for one account</td>
+<td>10 in 5 minutes</td>
+<td>Brute force against that account</td>
+</tr>
+<tr>
+<td>Failed logins for many accounts from one IP</td>
+<td>10 different users in 10 minutes</td>
+<td>Password spraying</td>
+</tr>
+<tr>
+<td>A successful login from an IP that just failed for other accounts</td>
+<td>any</td>
+<td>The spraying worked</td>
+</tr>
+<tr>
+<td>Admin action from an IP or country never seen for that admin</td>
+<td>any</td>
+<td>A stolen admin account or session</td>
+</tr>
+<tr>
+<td>Export or download far above normal</td>
+<td>500 files in an hour by one user</td>
+<td>Data theft</td>
+</tr>
+<tr>
+<td>Many access-denied events for one user</td>
+<td>50 <code>authz_fail</code> in 10 minutes</td>
+<td>Someone is guessing IDs</td>
+</tr>
+<tr>
+<td>A service stops sending logs</td>
+<td>10 minutes of silence</td>
+<td>Tampering, or an outage</td>
+</tr>
+</tbody>
+</table></div>
+<div class="admonition warning">
+<p class="admonition-title">Alert fatigue</p>
+<p>If a rule fires twenty times a day for harmless reasons, people stop reading it, and they will miss the one real attack. Start with a few rules that are almost always worth a look, give each one a short note on what to check first, and tune or delete rules that keep crying wolf.</p>
+</div>
+<p>In the assignment you will read a DocShare log from the night one of these attacks happened, and rebuild what the attacker did, line by line.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Logging Cheat Sheet</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html">OWASP Logging Vocabulary Cheat Sheet</a></li>
+<li><a href="https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/">OWASP Top 10:2025 A09 Security Logging and Alerting Failures</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/117.html">CWE-117: Improper Output Neutralization for Logs</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-logs-matter">Why logs matter</a></li><li class="l2"><a href="#what-to-log">What to log</a></li><li class="l2"><a href="#what-never-to-log">What never to log</a></li><li class="l2"><a href="#a-good-security-log-line">A good security log line</a></li><li class="l2"><a href="#log-injection">Log injection</a></li><li class="l2"><a href="#protecting-and-keeping-logs">Protecting and keeping logs</a></li><li class="l2"><a href="#basic-alerts">Basic alerts</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

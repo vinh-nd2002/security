@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-nr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-nr-org" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-nr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="420" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">Same key + same nonce = same keystream for every message</text>
+
+  <!-- lane A -->
+  <rect x="40" y="66" width="230" height="58" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="155" y="89" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Plaintext A</text>
+  <text x="155" y="111" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#1e293b">thumbnail of doc-1042</text>
+  <line x1="270" y1="95" x2="322" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#arr-nr-ink)"/>
+  <circle cx="340" cy="95" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <line x1="328" y1="95" x2="352" y2="95" stroke="#1e293b" stroke-width="2"/>
+  <line x1="340" y1="83" x2="340" y2="107" stroke="#1e293b" stroke-width="2"/>
+  <line x1="356" y1="95" x2="398" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#arr-nr-ink)"/>
+  <rect x="400" y="66" width="220" height="58" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="510" y="89" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Ciphertext A</text>
+  <text x="510" y="111" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#475569">5e 0b 91 c4 7a 2d ...</text>
+
+  <!-- keystream -->
+  <rect x="220" y="170" width="240" height="62" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <text x="340" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Keystream</text>
+  <text x="340" y="217" text-anchor="middle" font-size="13" fill="#1e293b">AES-CTR(key, nonce N)</text>
+  <line x1="340" y1="170" x2="340" y2="113" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-nr-org)"/>
+  <line x1="340" y1="232" x2="340" y2="287" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-nr-org)"/>
+  <text x="476" y="198" font-size="14" font-weight="700" fill="#dc2626">the same nonce N is</text>
+  <text x="476" y="218" font-size="14" font-weight="700" fill="#dc2626">used for both messages</text>
+
+  <!-- lane B -->
+  <rect x="40" y="276" width="230" height="58" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="155" y="299" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Plaintext B</text>
+  <text x="155" y="321" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#1e293b">salary-review-2027.pdf</text>
+  <line x1="270" y1="305" x2="322" y2="305" stroke="#475569" stroke-width="2" marker-end="url(#arr-nr-ink)"/>
+  <circle cx="340" cy="305" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <line x1="328" y1="305" x2="352" y2="305" stroke="#1e293b" stroke-width="2"/>
+  <line x1="340" y1="293" x2="340" y2="317" stroke="#1e293b" stroke-width="2"/>
+  <line x1="356" y1="305" x2="398" y2="305" stroke="#475569" stroke-width="2" marker-end="url(#arr-nr-ink)"/>
+  <rect x="400" y="276" width="220" height="58" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="510" y="299" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Ciphertext B</text>
+  <text x="510" y="321" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#475569">59 02 88 c8 6a 3a ...</text>
+
+  <!-- attacker -->
+  <path d="M620,95 H770 V148" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-nr-red)"/>
+  <path d="M620,305 H770 V254" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-nr-red)"/>
+  <rect x="660" y="150" width="220" height="102" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="770" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">Attacker</text>
+  <text x="770" y="197" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#1e293b">CA XOR CB = PA XOR PB</text>
+  <text x="770" y="219" text-anchor="middle" font-size="13" fill="#1e293b">knows PA (their own file)</text>
+  <text x="770" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">so reads PB, no key</text>
+
+  <text x="450" y="372" text-anchor="middle" font-size="14" fill="#475569">AES-GCM runs CTR mode inside, so a repeated nonce leaks data the same way and also lets the attacker forge tags.</text>
+  <text x="450" y="395" text-anchor="middle" font-size="14" fill="#475569">A fixed IV in CBC leaks less, but equal plaintexts still give equal ciphertexts.</text>
+</svg>

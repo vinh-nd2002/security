@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" width="940" height="400" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="940" height="400" fill="#ffffff"/>
+
+  <!-- ===== Panel 1 ===== -->
+  <rect x="10" y="14" width="300" height="334" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="160" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">1. What Amy sees</text>
+  <rect x="30" y="62" width="260" height="238" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="31" y="63" width="258" height="28" rx="7" fill="#e2e8f0"/>
+  <circle cx="46" cy="77" r="4.5" fill="#f87171"/><circle cx="60" cy="77" r="4.5" fill="#fbbf24"/><circle cx="74" cy="77" r="4.5" fill="#34d399"/>
+  <text x="90" y="82" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#475569">evil.example</text>
+  <text x="160" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">You won a phone!</text>
+  <text x="160" y="164" text-anchor="middle" font-size="13" fill="#475569">Click to claim it now</text>
+  <rect x="70" y="200" width="180" height="44" rx="8" fill="#ea580c"/>
+  <text x="160" y="228" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Claim prize</text>
+  <text x="160" y="328" text-anchor="middle" font-size="14" fill="#475569">A harmless-looking button</text>
+
+  <!-- ===== Panel 2 ===== -->
+  <rect x="320" y="14" width="300" height="334" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="470" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">2. What is really there</text>
+  <rect x="340" y="62" width="260" height="238" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="341" y="63" width="258" height="28" rx="7" fill="#e2e8f0"/>
+  <circle cx="356" cy="77" r="4.5" fill="#f87171"/><circle cx="370" cy="77" r="4.5" fill="#fbbf24"/><circle cx="384" cy="77" r="4.5" fill="#34d399"/>
+  <text x="400" y="82" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#475569">evil.example</text>
+  <rect x="348" y="98" width="244" height="194" rx="6" fill="#fee2e2" fill-opacity="0.6" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="470" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">invisible iframe (opacity: 0)</text>
+  <text x="470" y="146" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#991b1b">shop.example.com/account</text>
+  <rect x="380" y="200" width="180" height="44" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="470" y="228" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">Delete my account</text>
+  <text x="470" y="328" text-anchor="middle" font-size="14" font-weight="600" fill="#dc2626">Amy's click lands on Delete</text>
+
+  <!-- ===== Panel 3 ===== -->
+  <rect x="630" y="14" width="300" height="334" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="780" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">3. Shop sends frame-ancestors</text>
+  <rect x="650" y="62" width="260" height="238" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="651" y="63" width="258" height="28" rx="7" fill="#e2e8f0"/>
+  <circle cx="666" cy="77" r="4.5" fill="#f87171"/><circle cx="680" cy="77" r="4.5" fill="#fbbf24"/><circle cx="694" cy="77" r="4.5" fill="#34d399"/>
+  <text x="710" y="82" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#475569">evil.example</text>
+  <text x="780" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">You won a phone!</text>
+  <text x="780" y="164" text-anchor="middle" font-size="13" fill="#475569">Click to claim it now</text>
+  <rect x="690" y="200" width="180" height="44" rx="8" fill="#ea580c"/>
+  <text x="780" y="228" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Claim prize</text>
+  <text x="780" y="274" text-anchor="middle" font-size="13" fill="#166534">The browser refused to load</text>
+  <text x="780" y="292" text-anchor="middle" font-size="13" fill="#166534">the shop inside the frame</text>
+  <text x="780" y="328" text-anchor="middle" font-size="14" font-weight="600" fill="#166534">The click does nothing</text>
+
+  <text x="470" y="382" text-anchor="middle" font-size="15" fill="#0f172a">Fix on the shop: Content-Security-Policy: frame-ancestors 'none' (plus X-Frame-Options: DENY for old browsers)</text>
+</svg>

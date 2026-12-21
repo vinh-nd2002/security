@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" width="940" height="400" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-flag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="940" height="400" fill="#ffffff"/>
+
+  <!-- ===== Panel 1: HttpOnly ===== -->
+  <rect x="10" y="16" width="300" height="334" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="160" y="50" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">HttpOnly</text>
+  <text x="160" y="72" text-anchor="middle" font-size="13" fill="#475569">hides the cookie from JavaScript</text>
+  <rect x="35" y="92" width="250" height="62" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="160" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">Injected script (XSS)</text>
+  <text x="160" y="140" text-anchor="middle" font-size="13" fill="#334155">reads <tspan font-family="JetBrains Mono, Consolas, Menlo, monospace">document.cookie</tspan></text>
+  <line x1="160" y1="156" x2="160" y2="192" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-flag)"/>
+  <circle cx="160" cy="214" r="19" fill="#16a34a"/>
+  <rect x="148" y="210" width="24" height="8" fill="#ffffff"/>
+  <rect x="30" y="246" width="260" height="84" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <g font-size="14" fill="#14532d">
+    <text x="46" y="272">document.cookie does not</text>
+    <text x="46" y="292">include sid. The browser still</text>
+    <text x="46" y="312">sends it to the server.</text>
+  </g>
+
+  <!-- ===== Panel 2: Secure ===== -->
+  <rect x="320" y="16" width="300" height="334" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="470" y="50" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Secure</text>
+  <text x="470" y="72" text-anchor="middle" font-size="13" fill="#475569">sends the cookie over HTTPS only</text>
+  <rect x="345" y="92" width="250" height="62" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="470" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">Someone on cafe Wi-Fi</text>
+  <text x="470" y="140" text-anchor="middle" font-size="13" fill="#334155">watches plain <tspan font-family="JetBrains Mono, Consolas, Menlo, monospace">http://</tspan> traffic</text>
+  <line x1="470" y1="156" x2="470" y2="192" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-flag)"/>
+  <circle cx="470" cy="214" r="19" fill="#16a34a"/>
+  <rect x="458" y="210" width="24" height="8" fill="#ffffff"/>
+  <rect x="340" y="246" width="260" height="84" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <g font-size="14" fill="#14532d">
+    <text x="356" y="272">The browser attaches sid only</text>
+    <text x="356" y="292">to https:// requests, so it never</text>
+    <text x="356" y="312">travels in clear text.</text>
+  </g>
+
+  <!-- ===== Panel 3: SameSite ===== -->
+  <rect x="630" y="16" width="300" height="334" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="780" y="50" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">SameSite=Lax</text>
+  <text x="780" y="72" text-anchor="middle" font-size="13" fill="#475569">keeps the cookie off cross-site requests</text>
+  <rect x="655" y="92" width="250" height="62" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="780" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">A page on evil.example</text>
+  <text x="780" y="140" text-anchor="middle" font-size="13" fill="#334155">auto-submits a POST to the shop</text>
+  <line x1="780" y1="156" x2="780" y2="192" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-flag)"/>
+  <circle cx="780" cy="214" r="19" fill="#16a34a"/>
+  <rect x="768" y="210" width="24" height="8" fill="#ffffff"/>
+  <rect x="650" y="246" width="260" height="84" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <g font-size="14" fill="#14532d">
+    <text x="666" y="272">The browser leaves sid off the</text>
+    <text x="666" y="292">cross-site POST, so the shop</text>
+    <text x="666" y="312">sees a logged-out request.</text>
+  </g>
+
+  <text x="470" y="384" text-anchor="middle" font-size="15" fill="#0f172a">Each attribute closes a different door. A session cookie needs all three.</text>
+</svg>

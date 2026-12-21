@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 420" width="940" height="420" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="trx-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="940" height="420" fill="#ffffff"/>
+
+  <!-- row 1 -->
+  <text x="20" y="38" font-size="17" font-weight="700" fill="#991b1b">No rollback: every step that ran stays saved</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20" y="56" width="220" height="90" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="130" y="86" font-weight="700" fill="#1e293b">1  Add 100 GB to quota</text>
+    <text x="130" y="112" fill="#166534" font-weight="700">✓ saved</text>
+    <text x="130" y="132" fill="#475569">and kept</text>
+
+    <rect x="280" y="56" width="220" height="90" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="390" y="86" font-weight="700" fill="#1e293b">2  Take the credits</text>
+    <text x="390" y="112" fill="#dc2626" font-weight="700">✗ fails</text>
+    <text x="390" y="132" fill="#475569">team has 0 credits</text>
+
+    <rect x="560" y="56" width="360" height="90" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="740" y="86" font-weight="700" fill="#991b1b">Half-done state</text>
+    <text x="740" y="110" fill="#334155">The team keeps 100 GB it never paid for.</text>
+    <text x="740" y="130" fill="#334155">Repeat the request: unlimited storage.</text>
+  </g>
+  <line x1="242" y1="101" x2="276" y2="101" stroke="#475569" stroke-width="2.5" marker-end="url(#trx-grey)"/>
+  <line x1="502" y1="101" x2="556" y2="101" stroke="#475569" stroke-width="2.5" marker-end="url(#trx-grey)"/>
+
+  <!-- row 2 -->
+  <text x="20" y="218" font-size="17" font-weight="700" fill="#166534">With rollback: all steps are saved, or none</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20" y="236" width="90" height="90" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="65" y="286" font-weight="700" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e40af">BEGIN</text>
+
+    <rect x="140" y="236" width="180" height="90" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="230" y="266" font-weight="700" fill="#1e293b">1  Add 100 GB</text>
+    <text x="230" y="292" fill="#475569">done, but not</text>
+    <text x="230" y="312" fill="#475569">saved yet</text>
+
+    <rect x="350" y="236" width="180" height="90" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="440" y="266" font-weight="700" fill="#1e293b">2  Take the credits</text>
+    <text x="440" y="292" fill="#dc2626" font-weight="700">✗ fails</text>
+    <text x="440" y="312" fill="#475569">error is thrown</text>
+
+    <rect x="560" y="236" width="120" height="90" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="620" y="286" font-weight="700" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e40af">ROLLBACK</text>
+
+    <rect x="710" y="236" width="210" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="815" y="266" font-weight="700" fill="#166534">Nothing changed</text>
+    <text x="815" y="290" fill="#334155">Step 1 is undone.</text>
+    <text x="815" y="310" fill="#334155">The user sees an error.</text>
+  </g>
+  <line x1="112" y1="281" x2="136" y2="281" stroke="#475569" stroke-width="2.5" marker-end="url(#trx-grey)"/>
+  <line x1="322" y1="281" x2="346" y2="281" stroke="#475569" stroke-width="2.5" marker-end="url(#trx-grey)"/>
+  <line x1="532" y1="281" x2="556" y2="281" stroke="#475569" stroke-width="2.5" marker-end="url(#trx-grey)"/>
+  <line x1="682" y1="281" x2="706" y2="281" stroke="#475569" stroke-width="2.5" marker-end="url(#trx-grey)"/>
+
+  <text x="470" y="384" text-anchor="middle" font-size="16" fill="#0f172a">When one step fails, roll back every step. Never leave the data half changed.</text>
+</svg>

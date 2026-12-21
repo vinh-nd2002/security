@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and secrets</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 3, module 03: Keys and secrets. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 03</p><h1>Keys and secrets</h1><p class="meta"><span>Theory</span><span>About 20 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#strong-crypto-weak-key-handling">Strong crypto, weak key handling</a></li><li class="l2"><a href="#the-life-of-a-key">The life of a key</a></li><li class="l3"><a href="#one-key-one-purpose">One key, one purpose</a></li><li class="l3"><a href="#cryptoperiod">Cryptoperiod</a></li><li class="l2"><a href="#kms-hsm-and-secrets-vaults">KMS, HSM and secrets vaults</a></li><li class="l2"><a href="#envelope-encryption">Envelope encryption</a></li><li class="l2"><a href="#where-secrets-leak">Where secrets leak</a></li><li class="l3"><a href="#environment-variables-better-not-safe">Environment variables: better, not safe</a></li><li class="l2"><a href="#secret-scanning">Secret scanning</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>The life of a key: generate, store, use, rotate, revoke, destroy</li>
+<li>Why every key should have one purpose and a planned lifetime (cryptoperiod)</li>
+<li>What a KMS, an HSM and a secrets vault are, and when to use each</li>
+<li>How envelope encryption works, and why almost every cloud uses it</li>
+<li>Where secrets leak (code, repos, front end, images, logs) and the limits of environment variables</li>
+</ul>
+<h2 id="strong-crypto-weak-key-handling">Strong crypto, weak key handling</h2>
+<p>After module 01, the DocShare team encrypts every uploaded file with AES-256-GCM, with a fresh nonce each time. Perfect. Then you open <code>config.js</code>:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">module.exports</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">fileEncryptionKey</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'3f9a1c...e7b2'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// 32 bytes in hex, committed in 2023</span>
+<span style="color: #E6EDF3">};</span>
+</code></pre></div>
+
+<p>That key is now in the Git history, on every developer laptop, in the CI cache and inside every Docker image ever built. Anyone with any of those copies can decrypt every file. AES did its job; the team did not.</p>
+<p>Encryption does not remove a secret. It <strong>moves</strong> the problem from "protect the data" to "protect the key". The rest of this module is about doing that well. Remember the lesson of module 01: the algorithm is public, the key is the only secret.</p>
+<h2 id="the-life-of-a-key">The life of a key</h2>
+<p>A key is not something you create once and forget. It has a lifecycle, and each step can go wrong:</p>
+<figure><a href="files/key-lifecycle.svg" target="_blank" rel="noopener"><img src="files/key-lifecycle.svg" alt="The lifecycle of a cryptographic key"></a><figcaption>The lifecycle of a cryptographic key <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<ol>
+<li><strong>Generate.</strong> Use a CSPRNG (module 02) or, better, let the KMS or HSM create the key so it never exists outside. Use the right size: 32 bytes for AES-256. Never use a word a human typed as a key; if you must start from a password, run it through a key derivation function such as Argon2id or PBKDF2.</li>
+<li><strong>Store.</strong> In a KMS, HSM or vault, with access control. Never in source code, config files in Git, front-end code or container images.</li>
+<li><strong>Use.</strong> Only the services that need the key can use it, and every use is logged.</li>
+<li><strong>Rotate.</strong> Replace the key with a new version on a schedule. New data uses the new version; old versions stay available (for decryption only) until old data is re-encrypted.</li>
+<li><strong>Revoke.</strong> When a key leaks, or a person or service that had it leaves, stop all new use at once. Do not wait for the schedule.</li>
+<li><strong>Destroy.</strong> When no data needs the key any more, delete it. Destroying a key also makes everything encrypted with it unreadable, which is a useful way to delete data from backups you cannot edit (<strong>crypto-shredding</strong>).</li>
+</ol>
+<h3 id="one-key-one-purpose">One key, one purpose</h3>
+<p>Do not reuse a key for different jobs. Separate keys for:</p>
+<ul>
+<li>encryption and signing (module 01: one key pair, one job)</li>
+<li>each environment: development, staging and production never share keys</li>
+<li>each kind of data, and often each customer (tenant)</li>
+<li>session cookies, JWTs, webhooks and file encryption</li>
+</ul>
+<p>Why? A leak of one key then breaks one thing, not everything. Each key can have its own rotation schedule and its own access list. And you avoid subtle attacks where a value created for one purpose is accepted for another.</p>
+<h3 id="cryptoperiod">Cryptoperiod</h3>
+<p>NIST (the US standards body for crypto) calls the time a key is allowed to be used its <strong>cryptoperiod</strong> (SP 800-57 Part 1). The longer a key lives, the more data it protects and the more chances it has to leak. NIST gives guidance per key type; in practice teams pick something like "data encryption keys rotate every year, API tokens every 90 days, and immediately after any suspected leak".</p>
+<p>Rotation only works if the code was built for it. Store a <strong>key ID or version</strong> next to every ciphertext, so the code knows which key to use when decrypting:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"keyId"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"docs-2026-01"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"nonce"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"q2C8..."</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #7EE787">"ciphertext"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"Xk9f..."</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>If your data has no key ID, rotation means downtime, so it never happens. That is a design finding worth raising in a review.</p>
+<h2 id="kms-hsm-and-secrets-vaults">KMS, HSM and secrets vaults</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HSM</strong> (hardware security module)</td>
+<td>Tamper-resistant hardware that creates and uses keys inside itself. Keys never leave in plain form. Usually certified under FIPS 140, the US government standard for crypto modules.</td>
+<td>AWS CloudHSM, Azure Managed HSM, Google Cloud HSM, on-premises HSMs</td>
+</tr>
+<tr>
+<td><strong>KMS</strong> (key management service)</td>
+<td>A managed cloud service, backed by HSMs, that holds your master keys. You never see the key; you call an API (encrypt, decrypt, generate data key), and IAM (the cloud's permission system) decides who may call it. Every call is logged.</td>
+<td>AWS KMS, Azure Key Vault (keys), Google Cloud KMS</td>
+</tr>
+<tr>
+<td><strong>Secrets manager or vault</strong></td>
+<td>Stores application secrets you must hand to software: database passwords, API tokens, certificates. Adds access policies, audit logs, versioning and often automatic rotation.</td>
+<td>HashiCorp Vault, AWS Secrets Manager, Azure Key Vault (secrets), Google Secret Manager</td>
+</tr>
+</tbody>
+</table></div>
+<p>HashiCorp Vault goes one step further with <strong>dynamic secrets</strong>: instead of one shared database password, each app instance asks Vault for a fresh database user that expires after a few hours. A leaked credential is then useless by tomorrow.</p>
+<p>The best setups also remove the "first secret" problem. The app proves its identity with something the platform gives it (an AWS IAM role, an Azure managed identity, a GCP service account, a Kubernetes service account token) and gets its secrets from the vault at runtime. There is no password in the deployment at all.</p>
+<h2 id="envelope-encryption">Envelope encryption</h2>
+<p>A KMS will not encrypt your 4 MB contract directly: AWS KMS <code>Encrypt</code>, for example, accepts at most 4 KB. And you would not want every byte to travel to the KMS anyway. The standard answer is <strong>envelope encryption</strong>: two layers of keys.</p>
+<ul>
+<li>A <strong>data encryption key (DEK)</strong> encrypts the actual data, locally in your app. Each file (or each record, or each tenant) gets its own DEK.</li>
+<li>A <strong>key encryption key (KEK)</strong> stays inside the KMS and only ever encrypts (wraps) DEKs.</li>
+</ul>
+<figure><a href="files/envelope-encryption.svg" target="_blank" rel="noopener"><img src="files/envelope-encryption.svg" alt="Envelope encryption with a KMS"></a><figcaption>Envelope encryption with a KMS <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>What you gain:</p>
+<ul>
+<li>The master key never leaves the KMS, so it cannot end up in a repo or a log.</li>
+<li>Every decryption needs a KMS call, which checks permissions and writes an audit log. You can see exactly who read which file.</li>
+<li>Rotating the KEK only re-wraps the small DEKs. Files are not touched.</li>
+<li>Deleting a tenant's KEK crypto-shreds all of their files at once.</li>
+</ul>
+<details>
+<summary>Optional: envelope encryption in code</summary>
+<p>DocShare encrypting an upload with AWS KMS (SDK v3) and the AES-GCM code from module 01.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KMSClient,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">GenerateDataKeyCommand</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'@aws-sdk/client-kms'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kms</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KMSClient({});</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// credentials come from the IAM role, not from code</span>
+
+<span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encryptUpload(fileBuffer,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">out</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kms.send(</span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">GenerateDataKeyCommand({</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">KeyId</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'alias/docshare-files'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">KeySpec</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'AES_256'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">EncryptionContext</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docId</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// KMS will only unwrap this DEK for this docId</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}));</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">dek</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">out.Plaintext;</span><span style="color: #6E7681">                     </span><span style="color: #8B949E; font-style: italic">// 32 bytes, plain: keep in memory only</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">wrappedDek</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">out.CiphertextBlob;</span><span style="color: #6E7681">         </span><span style="color: #8B949E; font-style: italic">// safe to store</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">blob</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encryptWithKey(dek,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fileBuffer,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docId);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// AES-256-GCM, fresh nonce</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">dek.fill(</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">                                   </span><span style="color: #8B949E; font-style: italic">// forget the plain DEK</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">blob,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">wrappedDek</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(wrappedDek).toString(</span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+</details>
+<h2 id="where-secrets-leak">Where secrets leak</h2>
+<p>Most leaked secrets were never stolen from a vault. They were copied somewhere nobody watched:</p>
+<ul>
+<li><strong>Source code and Git history.</strong> Deleting the line in a new commit does not help: the old commit still has it, and so does every clone and fork. Bots scan public repositories for keys within minutes of a push.</li>
+<li><strong>The front end.</strong> Anything in JavaScript sent to the browser, or inside a mobile app, is public. Build tools copy variables such as <code>VITE_*</code> or <code>REACT_APP_*</code> straight into the bundle. A "secret" API key in a React app is not secret.</li>
+<li><strong>Container images.</strong> An <code>ENV</code> line, a copied <code>.env</code> file, or a <code>RUN</code> step that used a token stays in the image layers. <code>docker history</code> and <code>docker inspect</code> show build arguments and environment variables to anyone who can pull the image.</li>
+<li><strong>Logs and error pages.</strong> Debug routes that print the configuration (Session 1), stack traces, and code that logs a token "just to check" (the nodejs-goof lab does exactly this).</li>
+<li><strong>Tickets, chats and wikis.</strong> "Here is the prod password, just for today."</li>
+</ul>
+<p>Vulnerable: a signing key in code, and a silent fallback.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">JWT_SECRET</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">process.env.JWT_SECRET</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'docshare-dev-secret'</span><span style="color: #E6EDF3">;</span>
+</code></pre></div>
+
+<p>If the variable is missing in production, the app quietly signs tokens with a key that is in the repo, and anyone can forge a token. A key that is <em>not</em> in the repo must still be long and random: with HS256 (an HMAC, module 01), one valid token is enough to test key guesses offline. The attacker computes the tag with each guess until it matches the token's tag, without sending a single request to your server.</p>
+<p>Fixed: load the secret from the vault at start-up and <strong>fail closed</strong> (Session 1) if it is missing.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// vault client that logs in with the service's IAM role</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">jwtKey</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">secrets.get(</span><span style="color: #A5D6FF">'docshare/prod/jwt-signing-key'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">jwtKey</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">jwtKey.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">32</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">throw</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #F0883E; font-weight: bold">Error</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'JWT signing key missing or too short: refusing to start'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<h3 id="environment-variables-better-not-safe">Environment variables: better, not safe</h3>
+<p>Moving a secret from code into an environment variable is a step forward: it is no longer in Git. But environment variables have limits you should know:</p>
+<ul>
+<li>Every child process inherits them, and other processes running as the same user can often read them (on Linux, <code>/proc/&lt;pid&gt;/environ</code>).</li>
+<li>Crash reporters, debug pages and <code>printenv</code> in a support script dump them.</li>
+<li><code>docker inspect</code> shows them, and they are often written in plain text in <code>docker-compose.yml</code> or CI settings.</li>
+</ul>
+<details>
+<summary>Optional: Kubernetes Secrets</summary>
+<p>Kubernetes Secrets are only Base64-encoded, and are stored unencrypted in etcd (the cluster's database) unless the cluster turns on encryption at rest.</p>
+</details>
+<p>Use environment variables for <strong>where</strong> to find a secret (a vault path, a key ID), not for the secret itself, when you can. If you must use them, inject them at runtime from a secrets manager, keep them out of files in the repo, and never print them.</p>
+<h2 id="secret-scanning">Secret scanning</h2>
+<p>You will not catch every leak by reading code. <strong>Secret scanners</strong> look for known key formats (<code>AKIA...</code> for AWS access keys, <code>ghp_</code> for GitHub tokens, <code>-----BEGIN PRIVATE KEY-----</code>) and for long random-looking strings. Common tools: <strong>gitleaks</strong>, <strong>TruffleHog</strong>, and GitHub secret scanning with <strong>push protection</strong>, which blocks a push that contains a known token format. Run them in a pre-commit hook and in CI. Session 21 covers this in depth.</p>
+<p>Scanners miss secrets that look like normal words, so a human review still matters. Two classics: <code>root</code>, and <code>keyboard cat</code>, the example secret in the README of express-session (the session library for Express) that many apps copied unchanged.</p>
+<div class="admonition warning">
+<p class="admonition-title">When a secret leaks, rotate first</p>
+<p>Deleting the commit, rewriting history or making the repo private does not un-leak a secret. Assume someone copied it. <strong>Revoke and rotate it first</strong>, then check logs for use of the old value, then clean up the history.</p>
+</div>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP Secrets Management Cheat Sheet</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html">OWASP Key Management Cheat Sheet</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57 Part 1 Rev. 5: Recommendation for Key Management</a></li>
+<li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping">AWS KMS concepts: envelope encryption</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#strong-crypto-weak-key-handling">Strong crypto, weak key handling</a></li><li class="l2"><a href="#the-life-of-a-key">The life of a key</a></li><li class="l3"><a href="#one-key-one-purpose">One key, one purpose</a></li><li class="l3"><a href="#cryptoperiod">Cryptoperiod</a></li><li class="l2"><a href="#kms-hsm-and-secrets-vaults">KMS, HSM and secrets vaults</a></li><li class="l2"><a href="#envelope-encryption">Envelope encryption</a></li><li class="l2"><a href="#where-secrets-leak">Where secrets leak</a></li><li class="l3"><a href="#environment-variables-better-not-safe">Environment variables: better, not safe</a></li><li class="l2"><a href="#secret-scanning">Secret scanning</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

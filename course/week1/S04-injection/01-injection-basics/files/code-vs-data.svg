@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-variant-ligatures:none" viewBox="0 0 940 476" width="940" height="476" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-cvd-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-cvd-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="940" height="476" fill="#ffffff"/>
+
+  <!-- Panel A: normal search -->
+  <rect x="20" y="16" width="900" height="168" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="44" font-size="17" font-weight="700" fill="#1e293b">Normal search</text>
+
+  <rect x="40" y="64" width="170" height="74" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="125" y="91" text-anchor="middle" font-size="14" fill="#1e293b">Alice types</text>
+  <text x="125" y="119" text-anchor="middle" font-size="15" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#1e3a8a">budget</text>
+
+  <line x1="212" y1="101" x2="244" y2="101" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-cvd-b)"/>
+
+  <g font-size="13" text-anchor="middle" font-weight="600">
+    <text x="428" y="74" fill="#1d4ed8">your code</text>
+    <text x="649" y="74" fill="#15803d">user data</text>
+    <text x="714" y="140" fill="#1d4ed8">your code</text>
+  </g>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" text-anchor="middle">
+    <rect x="250" y="82" width="357" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="428" y="107" fill="#1e293b">WHERE owner_id = 7 AND title LIKE '%</text>
+    <rect x="611" y="82" width="78" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="650" y="107" fill="#166534" font-weight="700">budget</text>
+    <rect x="693" y="82" width="42" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="714" y="107" fill="#1e293b">%'</text>
+  </g>
+  <text x="250" y="170" font-size="15" fill="#166534" font-weight="600">✓ budget stays a value inside the quotes: titles that contain "budget", owner 7 only</text>
+
+  <!-- Panel B: injection -->
+  <rect x="20" y="204" width="900" height="252" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="232" font-size="17" font-weight="700" fill="#991b1b">Injection</text>
+
+  <rect x="40" y="252" width="170" height="74" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="125" y="279" text-anchor="middle" font-size="14" fill="#1e293b">Mallory types</text>
+  <text x="125" y="307" text-anchor="middle" font-size="15" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#991b1b">' OR 1=1 --</text>
+
+  <line x1="212" y1="289" x2="244" y2="289" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-cvd-r)"/>
+
+  <g font-size="13" text-anchor="middle" font-weight="600">
+    <text x="428" y="262" fill="#1d4ed8">your code</text>
+    <text x="672" y="262" fill="#b91c1c">user data</text>
+    <text x="759" y="328" fill="#1d4ed8">your code</text>
+  </g>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" text-anchor="middle">
+    <rect x="250" y="270" width="357" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="428" y="295" fill="#1e293b">WHERE owner_id = 7 AND title LIKE '%</text>
+    <rect x="611" y="270" width="123" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="672" y="295" fill="#991b1b" font-weight="700">' OR 1=1 --</text>
+    <rect x="738" y="270" width="42" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="759" y="295" fill="#1e293b">%'</text>
+  </g>
+
+  <text x="250" y="340" font-size="14" font-weight="700" fill="#475569">How the database parses the same string:</text>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="15" text-anchor="middle">
+    <rect x="250" y="352" width="330" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="415" y="377" fill="#1e293b">(owner_id = 7 AND title LIKE '%')</text>
+    <rect x="600" y="352" width="78" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="639" y="377" fill="#991b1b" font-weight="700">OR 1=1</text>
+    <rect x="790" y="352" width="60" height="40" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="820" y="377" fill="#64748b">--%'</text>
+  </g>
+  <g font-size="13" text-anchor="middle">
+    <text x="415" y="412" fill="#475569">your condition</text>
+    <text x="639" y="412" fill="#b91c1c" font-weight="600">new code: always true</text>
+    <text x="820" y="412" fill="#475569">a comment, ignored</text>
+  </g>
+  <text x="250" y="440" font-size="15" fill="#b91c1c" font-weight="600">✗ True for every row: Mallory gets every user's documents</text>
+
+</svg>

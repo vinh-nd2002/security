@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" width="940" height="500" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-env" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-env-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+    </marker>
+    <g id="key-env">
+      <circle cx="8" cy="0" r="7" fill="none" stroke-width="3.5"/>
+      <line x1="15" y1="0" x2="40" y2="0" stroke-width="3.5"/>
+      <line x1="31" y1="0" x2="31" y2="8" stroke-width="3.5"/>
+      <line x1="38" y1="0" x2="38" y2="8" stroke-width="3.5"/>
+    </g>
+  </defs>
+  <rect width="940" height="500" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18" font-weight="700" fill="#1e293b">Envelope encryption: a key for the data, a key for the key</text>
+
+  <!-- plain document -->
+  <rect x="20" y="96" width="170" height="74" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="105" y="128" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">contract.pdf</text>
+  <text x="105" y="150" text-anchor="middle" font-size="13" fill="#475569">plain text, 4 MB</text>
+  <line x1="192" y1="133" x2="296" y2="133" stroke="#475569" stroke-width="2" marker-end="url(#arr-env)"/>
+  <text x="244" y="122" text-anchor="middle" font-size="13" fill="#475569">upload</text>
+
+  <!-- app -->
+  <rect x="300" y="70" width="250" height="140" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="425" y="100" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">DocShare API</text>
+  <circle cx="324" cy="136" r="12" fill="#2563eb"/>
+  <text x="324" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <text x="344" y="132" font-size="14" fill="#1e293b">Encrypts the file with</text>
+  <text x="344" y="151" font-size="14" fill="#1e293b">the DEK (AES-256-GCM)</text>
+  <use href="#key-env" x="344" y="182" stroke="#2563eb"/>
+  <text x="394" y="187" font-size="13" font-weight="600" fill="#1e40af">DEK, in memory only</text>
+
+  <!-- KMS -->
+  <rect x="680" y="60" width="240" height="250" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="800" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#5b21b6">KMS or HSM</text>
+  <use href="#key-env" x="780" y="124" stroke="#7c3aed"/>
+  <text x="800" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">KEK (master key)</text>
+  <text x="800" y="182" text-anchor="middle" font-size="14" fill="#1e293b">never leaves the KMS</text>
+  <text x="800" y="214" text-anchor="middle" font-size="14" fill="#1e293b">checks who is calling</text>
+  <text x="800" y="236" text-anchor="middle" font-size="14" fill="#1e293b">(IAM policy)</text>
+  <text x="800" y="268" text-anchor="middle" font-size="14" fill="#1e293b">logs every call</text>
+
+  <!-- 1 / 2 -->
+  <line x1="552" y1="96" x2="676" y2="96" stroke="#475569" stroke-width="2" marker-end="url(#arr-env)"/>
+  <circle cx="573" cy="80" r="11" fill="#2563eb"/>
+  <text x="573" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  <text x="590" y="85" font-size="13" fill="#1e293b">new data key?</text>
+  <line x1="678" y1="160" x2="554" y2="160" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-env-p)"/>
+  <circle cx="573" cy="144" r="11" fill="#2563eb"/>
+  <text x="573" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  <text x="590" y="149" font-size="13" fill="#1e293b">plain DEK +</text>
+  <text x="590" y="181" font-size="13" fill="#1e293b">wrapped DEK</text>
+
+  <!-- 4 store -->
+  <line x1="425" y1="212" x2="425" y2="316" stroke="#475569" stroke-width="2" marker-end="url(#arr-env)"/>
+  <circle cx="447" cy="246" r="12" fill="#2563eb"/>
+  <text x="447" y="251" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  <text x="467" y="244" font-size="14" fill="#1e293b">Store both together,</text>
+  <text x="467" y="263" font-size="14" fill="#1e293b">then wipe the plain DEK</text>
+
+  <rect x="200" y="320" width="450" height="110" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="425" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">File storage + database</text>
+  <rect x="222" y="364" width="200" height="48" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="322" y="386" text-anchor="middle" font-size="14" font-family="Consolas, Menlo, monospace" fill="#166534">contract.pdf.enc</text>
+  <text x="322" y="403" text-anchor="middle" font-size="13" fill="#166534">encrypted with the DEK</text>
+  <rect x="432" y="364" width="200" height="48" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="532" y="386" text-anchor="middle" font-size="14" font-family="Consolas, Menlo, monospace" fill="#5b21b6">wrapped DEK</text>
+  <text x="532" y="403" text-anchor="middle" font-size="13" fill="#5b21b6">useless without the KMS</text>
+
+  <!-- notes -->
+  <text x="680" y="344" font-size="14" font-weight="700" fill="#1e293b">To read the file later:</text>
+  <text x="680" y="366" font-size="14" fill="#1e293b">send the wrapped DEK to the</text>
+  <text x="680" y="386" font-size="14" fill="#1e293b">KMS, get the DEK back (if the</text>
+  <text x="680" y="406" font-size="14" fill="#1e293b">policy allows), decrypt locally.</text>
+
+  <text x="470" y="470" text-anchor="middle" font-size="15" fill="#1e293b">Only small keys travel to and from the KMS, never the 4 MB file. Rotating the KEK re-wraps keys, not files.</text>
+</svg>

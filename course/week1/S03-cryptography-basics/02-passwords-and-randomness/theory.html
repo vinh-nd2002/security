@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwords and randomness</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 3, module 02: Passwords and randomness. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 02</p><h1>Passwords and randomness</h1><p class="meta"><span>Theory</span><span>About 25 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#the-day-the-database-leaks">The day the database leaks</a></li><li class="l2"><a href="#never-encrypt-passwords">Never encrypt passwords</a></li><li class="l2"><a href="#why-fast-hashes-fail">Why fast hashes fail</a></li><li class="l2"><a href="#salt-and-pepper">Salt and pepper</a></li><li class="l2"><a href="#the-owasp-settings">The OWASP settings</a></li><li class="l2"><a href="#randomness-prng-versus-csprng">Randomness: PRNG versus CSPRNG</a></li><li class="l2"><a href="#how-long-is-long-enough-entropy">How long is long enough? Entropy</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Why passwords need a special, deliberately slow hash, and never encryption</li>
+<li>What salt and pepper do, and where each one is stored</li>
+<li>The current OWASP settings for Argon2id, scrypt, bcrypt and PBKDF2</li>
+<li>The difference between a normal random generator and a cryptographic one, in Node.js, Java and Python</li>
+<li>How long a security token must be, and how to measure that in bits</li>
+</ul>
+<h2 id="the-day-the-database-leaks">The day the database leaks</h2>
+<p>Assume that one day an attacker gets a copy of DocShare's <code>users</code> table. It happens through SQL injection (Session 4), a backup left in a public bucket, or a stolen laptop. You cannot rule it out, so you design for it.</p>
+<p>The attacker cannot "reverse" a hash. Instead they <strong>guess</strong>: take a candidate password, hash it the same way, and compare. They start with lists of millions of real passwords from older leaks, then add rules (capital first letter, <code>1</code> or <code>!</code> at the end, the year). Every guess costs one hash computation.</p>
+<p>So you, the defender, have two tools:</p>
+<ol>
+<li>Make <strong>each guess expensive</strong> (a slow hash).</li>
+<li>Make <strong>each guess useful for only one user</strong> (a unique salt).</li>
+</ol>
+<h2 id="never-encrypt-passwords">Never encrypt passwords</h2>
+<p>Encryption is reversible by design. If passwords are encrypted, the key lives on the same servers that check logins, so an attacker who steals the database often steals the key too. Then every password comes out in plain text, at once. Your own admins could also read them.</p>
+<p>A login check never needs the original password. It only needs to answer "does what the user typed produce the same result as last time?" A one-way hash answers that.</p>
+<div class="admonition warning">
+<p class="admonition-title">Red flags in a code review</p>
+<p>A <code>decryptPassword()</code> function, a "show my password" feature, or a support tool that can email users their current password. All three mean the password is stored in a reversible form.</p>
+</div>
+<h2 id="why-fast-hashes-fail">Why fast hashes fail</h2>
+<p>MD5, SHA-1 and SHA-256 were built to be fast, so you can fingerprint gigabytes of data per second. That speed is a gift to a password cracker. Here is what one gaming graphics card does with the free tool <strong>hashcat</strong>:</p>
+<figure><a href="files/gpu-cracking-speed.svg" target="_blank" rel="noopener"><img src="files/gpu-cracking-speed.svg" alt="Guesses per second on one GPU, and how long 10 million guesses take"></a><figcaption>Guesses per second on one GPU, and how long 10 million guesses take <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>At 22 billion SHA-256 guesses per second, a list of 10 million common passwords is done before you can blink. Rent ten GPUs in the cloud and it is ten times faster.</p>
+<p>The numbers for bcrypt and PBKDF2 are different by a factor of millions. That gap is the whole point of a <strong>password hashing function</strong>: it is slow <strong>on purpose</strong>, and the slowness is a setting (a <strong>work factor</strong> or <strong>cost</strong>) that you raise as hardware gets faster. For bcrypt the cost is an exponent: cost 10 means 2^10 = 1,024 rounds of its expensive inner step, and each +1 doubles the work (cost 11 = 2,048 rounds). Argon2id and scrypt also use a lot of <strong>memory</strong> per guess, which hurts GPUs most, because a GPU has thousands of cores but little memory per core.</p>
+<p>One login check at about 50 ms is nothing for your user. For an attacker who needs billions of checks, it is a wall.</p>
+<h2 id="salt-and-pepper">Salt and pepper</h2>
+<p>Look at two rows of an old DocShare table that used plain MD5:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>username    password_md5
+tuan.pham   692dfc7aa51167945e69820090a733f4
+quoc.ly     692dfc7aa51167945e69820090a733f4
+</code></pre></div>
+
+<p>Same hash, so same password. Crack one, get both. Worse, attackers keep huge precomputed tables of "hash to password" for common passwords, so they may not need to compute anything at all.</p>
+<p>A <strong>salt</strong> fixes this. It is a random value, unique for every user (16 bytes is typical), that is mixed in before hashing. It is stored next to the hash and is <strong>not secret</strong>. Its job is to make every stored hash unique:</p>
+<ul>
+<li>precomputed tables become useless</li>
+<li>two users with the same password get different hashes</li>
+<li>the attacker must guess <strong>each user separately</strong>, so a table of 1 million users costs 1 million times more work</li>
+</ul>
+<p>A <strong>pepper</strong> is an extra <strong>secret</strong> key that is the same for all users and is stored <strong>outside</strong> the database, in a secrets vault or an HSM (hardware security module: a tamper-resistant device that keeps keys inside it; module 03). If only the database leaks, the attacker cannot even start guessing without the pepper. The OWASP cheat sheet calls a pepper defense in depth: useful, but not a replacement for a good hash and salt. Plan how you would rotate it before you add one.</p>
+<figure><a href="files/salt-and-pepper.svg" target="_blank" rel="noopener"><img src="files/salt-and-pepper.svg" alt="Salt and pepper, and how to read a stored Argon2id hash"></a><figcaption>Salt and pepper, and how to read a stored Argon2id hash <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Good news: modern password hashing libraries create the salt for you and store it, with the settings, inside the result string. You never handle the salt yourself.</p>
+<h2 id="the-owasp-settings">The OWASP settings</h2>
+<p>The <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a> gives minimum settings. Learn the first line by heart.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>When</th>
+<th>Minimum settings (OWASP)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Argon2id</strong></td>
+<td>First choice for new systems</td>
+<td>m=19456 (19 MiB), t=2, p=1. Equal alternatives: m=47104 (46 MiB) t=1; m=12288 (12 MiB) t=3; m=9216 (9 MiB) t=4; m=7168 (7 MiB) t=5; all with p=1</td>
+</tr>
+<tr>
+<td><strong>scrypt</strong></td>
+<td>If Argon2id is not available</td>
+<td>N=2^17 (128 MiB), r=8, p=1</td>
+</tr>
+<tr>
+<td><strong>bcrypt</strong></td>
+<td>Legacy systems</td>
+<td>Work factor 10 or more; input limited to 72 bytes</td>
+</tr>
+<tr>
+<td><strong>PBKDF2</strong></td>
+<td>When FIPS 140 compliance is required (FIPS 140 is the US government standard for approved crypto modules)</td>
+<td>600,000 iterations with HMAC-SHA-256 (220,000 with HMAC-SHA-512)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In OWASP's own words: <em>"Use Argon2id with a minimum configuration of 19 MiB of memory, an iteration count of 2, and 1 degree of parallelism."</em> As a rule, one hash should still take <strong>less than one second</strong> on your server. Measure it on your production hardware and go as high as you can afford.</p>
+<p><strong>The bcrypt 72-byte limit</strong> is a real trap. Bytes beyond 72 are ignored by many implementations (newer versions of Python's <code>bcrypt</code> raise an error instead). In 2024 Okta disclosed a login bypass: they ran bcrypt over user ID + username + password, so when the username was 52 characters or longer, the password fell past the limit and was never checked.</p>
+<p>Fixed: Argon2id with explicit OWASP settings, in three languages.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Node.js: npm install argon2</span>
+<span style="color: #8B949E; font-style: italic">// (its defaults, m=64 MiB, t=3, p=4, are above the OWASP minimum)</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">argon2</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'argon2'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">OPTS</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">type</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">argon2.argon2id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">memoryCost</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">19456</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">timeCost</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">2</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">parallelism</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">stored</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">argon2.hash(password,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">OPTS);</span><span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// "$argon2id$v=19$m=19456,..."</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ok</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">argon2.verify(stored,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">attempt);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// true or false</span>
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(ok</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&amp;&amp;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">argon2.needsRehash(stored,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">OPTS))</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// the settings changed since this hash was made: hash again and save</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># Python: pip install argon2-cffi</span>
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">argon2</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">PasswordHasher</span>
+<span style="color: #E6EDF3">ph</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">PasswordHasher(time_cost</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">2</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">memory_cost</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">19456</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">parallelism</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">1</span><span style="color: #E6EDF3">)</span>
+<span style="color: #E6EDF3">stored</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">ph</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">hash(password)</span>
+<span style="color: #E6EDF3">ph</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">verify(stored,</span> <span style="color: #E6EDF3">attempt)</span>          <span style="color: #8B949E; font-style: italic"># raises VerifyMismatchError if wrong</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Java, Spring Security (needs Bouncy Castle on the classpath)</span>
+<span style="color: #8B949E; font-style: italic">// arguments: saltLength, hashLength, parallelism, memory (KiB), iterations</span>
+<span style="color: #E6EDF3">PasswordEncoder</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encoder</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Argon2PasswordEncoder(</span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">32</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">19456</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">2</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">stored</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encoder.encode(password);</span>
+<span style="color: #FF7B72">boolean</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ok</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encoder.matches(attempt,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">stored);</span>
+</code></pre></div>
+
+<p>Always use the library's <code>verify</code> or <code>matches</code> function. It reads the salt and settings from the stored string and compares in constant time.</p>
+<p><strong>Upgrading an old MD5 or SHA-1 table</strong> without forcing everyone to reset at once: wrap the old hashes now (<code>argon2id(md5_hash)</code>), so the weak values disappear from the database today, then replace each one with a plain <code>argon2id(password)</code> the next time that user logs in. The cheat sheet describes this "layering" approach.</p>
+<h2 id="randomness-prng-versus-csprng">Randomness: PRNG versus CSPRNG</h2>
+<p>Passwords are not the only secrets you make. Session IDs, password reset tokens, API keys, invitation links, CSRF tokens, encryption keys and nonces all come from a random number generator. If an attacker can predict the generator, they can predict your secrets.</p>
+<p>There are two kinds:</p>
+<ul>
+<li>A <strong>PRNG</strong> (pseudo-random number generator) such as <code>Math.random()</code> is designed to be fast and statistically even, for games, simulations and shuffling a playlist. Its output comes from a small internal state. Given a few outputs, free tools (search "Math.random predictor z3") rebuild that state and print every future value.</li>
+<li>A <strong>CSPRNG</strong> (cryptographically secure PRNG) is seeded from the operating system's <strong>entropy</strong>, unpredictable data that the OS collects from hardware events such as timing noise (the last section shows how entropy is measured). It is designed so that past outputs reveal nothing about future ones.</li>
+</ul>
+<figure><a href="files/prng-vs-csprng.svg" target="_blank" rel="noopener"><img src="files/prng-vs-csprng.svg" alt="A PRNG can be predicted from its own output; a CSPRNG cannot"></a><figcaption>A PRNG can be predicted from its own output; a CSPRNG cannot <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Never for security</th>
+<th>Use this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js</td>
+<td><code>Math.random()</code></td>
+<td><code>crypto.randomBytes(32)</code>, <code>crypto.randomUUID()</code>, <code>crypto.randomInt(min, max)</code></td>
+</tr>
+<tr>
+<td>Browser</td>
+<td><code>Math.random()</code></td>
+<td><code>crypto.getRandomValues()</code>, <code>crypto.randomUUID()</code></td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>java.util.Random</code>, <code>Math.random()</code>, <code>ThreadLocalRandom</code></td>
+<td><code>java.security.SecureRandom</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>the <code>random</code> module</td>
+<td>the <code>secrets</code> module (<code>secrets.token_urlsafe(32)</code>), <code>os.urandom()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>How predictable are the bad ones? <code>java.util.Random</code> is a 48-bit linear generator: two consecutive <code>nextInt()</code> values are enough to recover its seed. Python's <code>random</code> (Mersenne Twister) is fully predictable after 624 outputs of 32 bits. V8's <code>Math.random()</code> needs only a handful of outputs.</p>
+<p>Vulnerable: a DocShare password reset token.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Math.random().toString(</span><span style="color: #A5D6FF">36</span><span style="color: #E6EDF3">).slice(</span><span style="color: #A5D6FF">2</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// about 10 characters, predictable</span>
+</code></pre></div>
+
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.randomBytes(</span><span style="color: #A5D6FF">32</span><span style="color: #E6EDF3">).toString(</span><span style="color: #A5D6FF">'base64url'</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// 256 bits, unpredictable</span>
+<span style="color: #8B949E; font-style: italic">// store only sha256(token) in the database, with an expiry time</span>
+</code></pre></div>
+
+<p>The same in Java and Python:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">SecureRandom</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rng</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SecureRandom();</span>
+<span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">bytes</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[</span><span style="color: #A5D6FF">32</span><span style="color: #FF7B72; font-weight: bold">]</span><span style="color: #E6EDF3">;</span>
+<span style="color: #E6EDF3">rng.nextBytes(bytes);</span>
+<span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">secrets</span>
+<span style="color: #E6EDF3">token</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">secrets</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">token_urlsafe(</span><span style="color: #A5D6FF">32</span><span style="color: #E6EDF3">)</span>   <span style="color: #8B949E; font-style: italic"># 32 random bytes, URL-safe text</span>
+</code></pre></div>
+
+<p>Why is a plain SHA-256 fine for storing a reset token, when it is wrong for passwords? Because the token is 256 random bits, not a word a human chose. There is no wordlist to try, so a fast hash is enough to stop someone who reads the table from using live tokens.</p>
+<h2 id="how-long-is-long-enough-entropy">How long is long enough? Entropy</h2>
+<p><strong>Entropy</strong> measures how hard a value is to guess, in <strong>bits</strong>. A value with <em>n</em> bits of entropy is one of 2^n equally likely options. Each extra bit doubles the attacker's work.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Entropy</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6-digit code from a CSPRNG</td>
+<td>about 20 bits (1 million options)</td>
+<td>Only with a short expiry and strict attempt limits</td>
+</tr>
+<tr>
+<td><code>Math.random().toString(36).slice(2)</code></td>
+<td>at most about 52 bits, and predictable</td>
+<td>Never</td>
+</tr>
+<tr>
+<td><code>crypto.randomUUID()</code> (UUID version 4)</td>
+<td>122 bits</td>
+<td>Fine as an ID; acceptable as a token</td>
+</tr>
+<tr>
+<td><code>crypto.randomBytes(16)</code></td>
+<td>128 bits</td>
+<td>Our minimum for any security token</td>
+</tr>
+<tr>
+<td><code>crypto.randomBytes(32)</code> / <code>secrets.token_urlsafe(32)</code></td>
+<td>256 bits</td>
+<td>Good default for keys and long-lived tokens</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two traps:</p>
+<ul>
+<li><strong>Length is not entropy.</strong> A 64-character hex string made from <code>Date.now()</code> and a user ID has almost no entropy, because an attacker can list all likely inputs.</li>
+<li><strong>Encoding does not add entropy.</strong> 16 random bytes are 128 bits whether you show them as 32 hex characters or 22 Base64 characters.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Rule of thumb</p>
+<p>Security tokens, session IDs and keys: at least 128 bits (16 bytes) from a CSPRNG. When in doubt, use 32 bytes. It costs nothing.</p>
+</div>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a></li>
+<li><a href="https://nodejs.org/api/crypto.html">Node.js crypto: randomBytes and randomUUID</a></li>
+<li><a href="https://docs.python.org/3/library/secrets.html">Python secrets module</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916: Use of Password Hash With Insufficient Computational Effort</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#the-day-the-database-leaks">The day the database leaks</a></li><li class="l2"><a href="#never-encrypt-passwords">Never encrypt passwords</a></li><li class="l2"><a href="#why-fast-hashes-fail">Why fast hashes fail</a></li><li class="l2"><a href="#salt-and-pepper">Salt and pepper</a></li><li class="l2"><a href="#the-owasp-settings">The OWASP settings</a></li><li class="l2"><a href="#randomness-prng-versus-csprng">Randomness: PRNG versus CSPRNG</a></li><li class="l2"><a href="#how-long-is-long-enough-entropy">How long is long enough? Entropy</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

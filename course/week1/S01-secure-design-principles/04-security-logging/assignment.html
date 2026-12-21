@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the logs, fix the logger</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 1, module 04: Read the logs, fix the logger. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S01-M04" data-title="Read the logs, fix the logger" data-session="Session 1: Secure design principles" data-module-title="04 Security logging and alerting">
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 04</p><h1>Read the logs, fix the logger</h1><p class="meta"><span>Assignment</span><span>About 35 min</span><span>Lab + write-up</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#part-a-what-happened-on-the-night-of-14-november">Part A: What happened on the night of 14 November?</a></li><li class="l2"><a href="#part-b-fix-a-bad-logger">Part B: Fix a bad logger</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Rebuild an attack on DocShare from its log file, line by line, then fix the logger that made a different incident impossible to investigate.</p>
+<h2 id="part-a-what-happened-on-the-night-of-14-november">Part A: What happened on the night of 14 November?</h2>
+<p>On 15 November, a support manager notices that DocShare's user list (names, emails, roles) is being sold on a forum. You get the API log of the night before: <a href="files/docshare-app.log">docshare-app.log</a>. It has 42 lines. Times are in UTC; the company works in UTC+7, so 16:00 UTC is 23:00 local time.</p>
+<p>Open it in VS Code (line numbers are on the left) or read the numbered copy below. Each line is one event: <code>time level key=value key=value ...</code>. Long lines wrap; each event starts with its line number.</p>
+<style>.logview{white-space:normal}.logview span{display:block;white-space:pre-wrap;padding-left:4ch;text-indent:-4ch}</style>
+<pre class="logview">
+<span> 1  2026-11-14T15:40:02Z INFO  event=sys_startup service=docshare-api version=2.4.1 host=api-2</span>
+<span> 2  2026-11-14T15:41:15Z INFO  event=authn_login_success user=chi.le@corp.example ip=192.0.2.77 reqid=52e6b438 ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"</span>
+<span> 3  2026-11-14T15:41:52Z INFO  event=upload_complete user=chi.le@corp.example ip=192.0.2.77 reqid=f2a74de4 doc=d-7731 size=482113</span>
+<span> 4  2026-11-14T15:42:30Z INFO  event=thumbnail_done service=thumb-worker doc=d-7731 ms=840</span>
+<span> 5  2026-11-14T15:47:31Z WARN  event=authn_login_fail user=dung.pham@corp.example ip=192.0.2.140 reqid=269e0d37 reason=bad_password ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15"</span>
+<span> 6  2026-11-14T15:47:44Z INFO  event=authn_login_success user=dung.pham@corp.example ip=192.0.2.140 reqid=6513270e ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15"</span>
+<span> 7  2026-11-14T15:47:44Z DEBUG event=session_created user=dung.pham@corp.example sid=s%3AkP9vQ2mX7rLw0bT4yZc1nH8dE5aJ.Gq3VtS0fR2u</span>
+<span> 8  2026-11-14T15:52:10Z WARN  event=authz_fail user=chi.le@corp.example ip=192.0.2.77 reqid=a6a3a450 action=doc.read doc=d-5521 reason=not_shared</span>
+<span> 9  2026-11-14T15:58:03Z INFO  event=share_link_created user=dung.pham@corp.example ip=192.0.2.140 reqid=0c5c7fd0 doc=d-6012 visibility=internal expires=7d</span>
+<span>10  2026-11-14T16:01:47Z INFO  event=http_request method=GET path=/login status=200 ip=203.0.113.45 reqid=128b2f33 ua="python-requests/2.32.3"</span>
+<span>11  2026-11-14T16:02:11Z WARN  event=authn_login_fail user=an.ho@corp.example ip=203.0.113.45 reqid=d23f0824 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>12  2026-11-14T16:02:12Z WARN  event=authn_login_fail user=bao.nguyen@corp.example ip=203.0.113.45 reqid=892f902b reason=bad_password ua="python-requests/2.32.3"</span>
+<span>13  2026-11-14T16:02:13Z WARN  event=authn_login_fail user=chi.le@corp.example ip=203.0.113.45 reqid=1818e811 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>14  2026-11-14T16:02:14Z WARN  event=authn_login_fail user=dung.pham@corp.example ip=203.0.113.45 reqid=5d9dc9f8 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>15  2026-11-14T16:02:15Z WARN  event=authn_login_fail user=giang.do@corp.example ip=203.0.113.45 reqid=9531985d reason=bad_password ua="python-requests/2.32.3"</span>
+<span>16  2026-11-14T16:02:16Z WARN  event=authn_login_fail user=hoa.vu@corp.example ip=203.0.113.45 reqid=0ed90475 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>17  2026-11-14T16:02:17Z WARN  event=authn_login_fail user=khanh.bui@corp.example ip=203.0.113.45 reqid=e8e25d94 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>18  2026-11-14T16:02:18Z WARN  event=authn_login_fail user=long.ta@corp.example ip=203.0.113.45 reqid=81e74ef5 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>19  2026-11-14T16:02:19Z WARN  event=authn_login_fail user=minh.vo@corp.example ip=203.0.113.45 reqid=36f675cc reason=bad_password ua="python-requests/2.32.3"</span>
+<span>20  2026-11-14T16:02:20Z WARN  event=authn_login_fail user=nam.dang@corp.example ip=203.0.113.45 reqid=099950d8 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>21  2026-11-14T16:05:40Z INFO  event=thumbnail_done service=thumb-worker doc=d-6012 ms=1210</span>
+<span>22  2026-11-14T16:09:12Z INFO  event=authn_login_success user=bao.nguyen@corp.example ip=198.51.100.23 reqid=1600a35a ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"</span>
+<span>23  2026-11-14T16:14:30Z INFO  event=share_link_created user=bao.nguyen@corp.example ip=198.51.100.23 reqid=6f03675a doc=d-6120 visibility=internal expires=7d</span>
+<span>24  2026-11-14T16:20:58Z INFO  event=http_request method=GET path=/login status=200 ip=203.0.113.45 reqid=6b0d549b ua="python-requests/2.32.3"</span>
+<span>25  2026-11-14T16:21:03Z WARN  event=authn_login_fail user=an.ho@corp.example ip=203.0.113.45 reqid=11e20b8f reason=bad_password ua="python-requests/2.32.3"</span>
+<span>26  2026-11-14T16:21:04Z WARN  event=authn_login_fail user=bao.nguyen@corp.example ip=203.0.113.45 reqid=3d9c1724 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>27  2026-11-14T16:21:05Z WARN  event=authn_login_fail user=chi.le@corp.example ip=203.0.113.45 reqid=1738f7d9 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>28  2026-11-14T16:21:06Z WARN  event=authn_login_fail user=dung.pham@corp.example ip=203.0.113.45 reqid=8d116ece reason=bad_password ua="python-requests/2.32.3"</span>
+<span>29  2026-11-14T16:21:07Z WARN  event=authn_login_fail user=giang.do@corp.example ip=203.0.113.45 reqid=6cad4a26 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>30  2026-11-14T16:21:08Z INFO  event=authn_login_success user=hoa.vu@corp.example ip=203.0.113.45 reqid=0f21ddb6 ua="python-requests/2.32.3"</span>
+<span>31  2026-11-14T16:21:09Z WARN  event=authn_login_fail user=khanh.bui@corp.example ip=203.0.113.45 reqid=d3ac94af reason=bad_password ua="python-requests/2.32.3"</span>
+<span>32  2026-11-14T16:21:10Z WARN  event=authn_login_fail user=long.ta@corp.example ip=203.0.113.45 reqid=90c192cf reason=bad_password ua="python-requests/2.32.3"</span>
+<span>33  2026-11-14T16:21:11Z WARN  event=authn_login_fail user=minh.vo@corp.example ip=203.0.113.45 reqid=1fb17c23 reason=bad_password ua="python-requests/2.32.3"</span>
+<span>34  2026-11-14T16:21:12Z WARN  event=authn_login_fail user=nam.dang@corp.example ip=203.0.113.45 reqid=f28c105d reason=bad_password ua="python-requests/2.32.3"</span>
+<span>35  2026-11-14T16:23:40Z INFO  event=authz_admin user=hoa.vu@corp.example ip=203.0.113.45 reqid=39263059 action=admin.users.list page=1</span>
+<span>36  2026-11-14T16:24:02Z INFO  event=authz_admin user=hoa.vu@corp.example ip=203.0.113.45 reqid=a170b338 action=admin.users.export format=csv records=4213</span>
+<span>37  2026-11-14T16:24:05Z INFO  event=sensitive_read user=hoa.vu@corp.example ip=203.0.113.45 reqid=a09f76b5 file=users-export-20261114.csv bytes=1187340</span>
+<span>38  2026-11-14T16:26:31Z INFO  event=authn_token_created user=hoa.vu@corp.example ip=203.0.113.45 reqid=953f48f1 token=sync-job scope=admin expires=never</span>
+<span>39  2026-11-14T16:30:12Z INFO  event=thumbnail_done service=thumb-worker doc=d-6120 ms=930</span>
+<span>40  2026-11-14T16:35:09Z WARN  event=authz_fail user=hoa.vu@corp.example ip=203.0.113.45 reqid=f29d0da9 action=billing.invoices.export reason=role_support_not_allowed</span>
+<span>41  2026-11-14T16:38:44Z INFO  event=authn_login_success user=giang.do@corp.example ip=198.51.100.40 reqid=0fd630f1 ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"</span>
+<span>42  2026-11-14T16:40:02Z INFO  event=thumbnail_done service=thumb-worker doc=d-7740 ms=1015</span>
+</pre>
+
+<div class="admonition tip">
+<p class="admonition-title">Searching a log</p>
+<p>With 42 lines you can read everything. Real logs have millions, so practise searching now. macOS or Linux: <code>grep -n "authn_login_fail" docshare-app.log</code>. Windows PowerShell: <code>Select-String -Path docshare-app.log -Pattern "authn_login_fail"</code>. Then search for an IP address or a user name you find.</p>
+</div>
+<p><strong>A1.</strong> Look at all the failed logins. What kind of attack is this?</p>
+<fieldset class="field" data-field="A1" data-type="choice" data-label="A1 Type of attack"><legend>A1 Type of attack</legend><div class="opts"><label><input type="radio" name="f-A1" value="Brute force against one account"> Brute force against one account</label><label><input type="radio" name="f-A1" value="Password spraying"> Password spraying</label><label><input type="radio" name="f-A1" value="Credential stuffing"> Credential stuffing</label><label><input type="radio" name="f-A1" value="Denial of service"> Denial of service</label></div></fieldset>
+<details>
+<summary>Hint</summary>
+<p>Count how many different accounts are tried, how many times each one is tried, and from how many IP addresses. Compare with the three shapes in the theory figure.</p>
+</details>
+<p><strong>A2.</strong> Which IP address does the attack come from, and what tool does it seem to use? Say which field tells you.</p>
+<div class="field" data-field="A2" data-type="text" data-label="A2 Attacker IP and tool (with the field that shows it)"><label class="lbl" for="f-A2">A2 Attacker IP and tool (with the field that shows it)</label><input type="text" id="f-A2" autocomplete="off"></div>
+<p><strong>A3.</strong> Give the line numbers of the attacker's failed login attempts. Ranges are fine (for example "12-15, 20").</p>
+<div class="field" data-field="A3" data-type="text" data-label="A3 Line numbers of the attacker&#x27;s failed logins"><label class="lbl" for="f-A3">A3 Line numbers of the attacker&#x27;s failed logins</label><input type="text" id="f-A3" autocomplete="off"></div>
+<p><strong>A4.</strong> Which account did the attacker get into, and on which line?</p>
+<div class="field" data-field="A4" data-type="text" data-label="A4 Account taken over, and line number"><label class="lbl" for="f-A4">A4 Account taken over, and line number</label><input type="text" id="f-A4" autocomplete="off"></div>
+<p><strong>A5.</strong> Give two clues that the login on that line was not the real employee. The log holds more than two; any two count. One line each.</p>
+<div class="field" data-field="A5" data-type="area" data-label="A5 Two clues that it was not the real employee"><label class="lbl" for="f-A5">A5 Two clues that it was not the real employee</label><textarea id="f-A5" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>A6.</strong> Write the timeline of what the attacker did <em>after</em> getting in, in order. One row per step, a few words each: <code>line | what happened | why it matters</code>. You do not need to copy the times.</p>
+<div class="field" data-field="A6" data-type="area" data-label="A6 Timeline after the takeover (line, what happened, why it matters)"><label class="lbl" for="f-A6">A6 Timeline after the takeover (line, what happened, why it matters)</label><textarea id="f-A6" rows="7" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>A7.</strong> Lines 5 and 8 also show a failed login and a denied access. Are they part of the attack? Answer yes or no, and give the evidence in one or two sentences.</p>
+<div class="field" data-field="A7" data-type="area" data-label="A7 Are lines 5 and 8 part of the attack?"><label class="lbl" for="f-A7">A7 Are lines 5 and 8 part of the attack?</label><textarea id="f-A7" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>A8.</strong> Use the alert rules from the theory. Which rule would have fired first, and at which line? What could the on-call engineer still have prevented if it had? Two or three sentences.</p>
+<div class="field" data-field="A8" data-type="area" data-label="A8 First alert rule to fire, line number, what it could have prevented"><label class="lbl" for="f-A8">A8 First alert rule to fire, line number, what it could have prevented</label><textarea id="f-A8" rows="4" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>A9.</strong> One line in this log contains something that must never be logged. Give the line number, what it is, and what someone who reads the log could do with it.</p>
+<div class="field" data-field="A9" data-type="text" data-label="A9 Line that must never be in a log: number, what, and the risk"><label class="lbl" for="f-A9">A9 Line that must never be in a log: number, what, and the risk</label><input type="text" id="f-A9" autocomplete="off"></div>
+<h2 id="part-b-fix-a-bad-logger">Part B: Fix a bad logger</h2>
+<p>Before the structured log above existed, DocShare used the logger in <a href="files/bad-logger.js">bad-logger.js</a>. When an earlier incident happened, the team could not answer a single one of the three questions from the theory.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1</span><span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// lib/log.js: the logger every DocShare route uses</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">2</span><span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'fs'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">3</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">4</span><span style="color: #6E7681">  </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">log(msg)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">5</span><span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">line</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Date().toLocaleString()</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">' '</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">msg</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'\n'</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">6</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">fs.appendFileSync(</span><span style="color: #A5D6FF">'/tmp/docshare.log'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">line);</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">7</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">8</span>
+<span style="color: #6E7681"> </span><span style="color: #A5D6FF">9</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">module.exports</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">log</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+<span style="color: #A5D6FF">10</span>
+<span style="color: #A5D6FF">11</span>
+<span style="color: #A5D6FF">12</span><span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// routes/auth.js</span>
+<span style="color: #A5D6FF">13</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">router.post(</span><span style="color: #A5D6FF">'/login'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #A5D6FF">14</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">log(</span><span style="color: #A5D6FF">'login attempt email='</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.email</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">' password='</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.password);</span>
+<span style="color: #A5D6FF">15</span><span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users.verify(req.body.email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.password);</span>
+<span style="color: #A5D6FF">16</span><span style="color: #6E7681">    </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">user)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #A5D6FF">17</span><span style="color: #6E7681">      </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">401</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Email or password is incorrect'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #A5D6FF">18</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #A5D6FF">19</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">req.session.userId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user.id;</span>
+<span style="color: #A5D6FF">20</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">log(</span><span style="color: #A5D6FF">'user '</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.email</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">' logged in, session '</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.sessionID);</span>
+<span style="color: #A5D6FF">21</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">res.json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ok</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #A5D6FF">22</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">});</span>
+<span style="color: #A5D6FF">23</span>
+<span style="color: #A5D6FF">24</span>
+<span style="color: #A5D6FF">25</span><span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// routes/admin.js</span>
+<span style="color: #A5D6FF">26</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">router.post(</span><span style="color: #A5D6FF">'/admin/users/export'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireAdmin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #A5D6FF">27</span><span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">csv</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users.exportAll();</span>
+<span style="color: #A5D6FF">28</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">res.type(</span><span style="color: #A5D6FF">'text/csv'</span><span style="color: #E6EDF3">).send(csv);</span>
+<span style="color: #A5D6FF">29</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p><strong>B1.</strong> List five problems in this code. The code has more than five; any five count. For each one, give the line number and say why it is a problem in one sentence.</p>
+<div class="field" data-field="B1.1" data-type="text" data-label="B1.1 Problem 1 (line and why)"><label class="lbl" for="f-B1-1">B1.1 Problem 1 (line and why)</label><input type="text" id="f-B1-1" autocomplete="off"></div>
+<div class="field" data-field="B1.2" data-type="text" data-label="B1.2 Problem 2 (line and why)"><label class="lbl" for="f-B1-2">B1.2 Problem 2 (line and why)</label><input type="text" id="f-B1-2" autocomplete="off"></div>
+<div class="field" data-field="B1.3" data-type="text" data-label="B1.3 Problem 3 (line and why)"><label class="lbl" for="f-B1-3">B1.3 Problem 3 (line and why)</label><input type="text" id="f-B1-3" autocomplete="off"></div>
+<div class="field" data-field="B1.4" data-type="text" data-label="B1.4 Problem 4 (line and why)"><label class="lbl" for="f-B1-4">B1.4 Problem 4 (line and why)</label><input type="text" id="f-B1-4" autocomplete="off"></div>
+<div class="field" data-field="B1.5" data-type="text" data-label="B1.5 Problem 5 (line and why)"><label class="lbl" for="f-B1-5">B1.5 Problem 5 (line and why)</label><input type="text" id="f-B1-5" autocomplete="off"></div>
+<p><strong>B2.</strong> Rewrite it with structured (JSON) logging. Use <code>pino</code> or any JSON logger you know. Your version must:</p>
+<ul>
+<li>write one JSON object per event, with the fields from the theory: time (UTC), level, event, user, IP, request ID, outcome</li>
+<li>log failed logins, successful logins and the admin export, using the event names from the theory</li>
+<li>never log passwords, session IDs or other secrets</li>
+<li>be safe against log injection</li>
+</ul>
+<p>Paste only the logger setup and the two routes (about 30 lines). No tests, no request-ID middleware.</p>
+<div class="field" data-field="B2" data-type="code" data-label="B2 Structured logging version (logger setup and the two routes)"><label class="lbl" for="f-B2">B2 Structured logging version (logger setup and the two routes)</label><textarea id="f-B2" rows="24" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#part-a-what-happened-on-the-night-of-14-november">Part A: What happened on the night of 14 November?</a></li><li class="l2"><a href="#part-b-fix-a-bad-logger">Part B: Fix a bad logger</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review the DocShare v2 design</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 1, module 05: Review the DocShare v2 design. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S01-M05" data-title="Review the DocShare v2 design" data-session="Session 1: Secure design principles" data-module-title="05 Reviewing a design">
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 05</p><h1>Review the DocShare v2 design</h1><p class="meta"><span>Assignment</span><span>About 60 min</span><span>Write-up</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#part-a-map-the-design">Part A: Map the design</a></li><li class="l2"><a href="#part-b-report-five-issues">Part B: Report five issues</a></li><li class="l3"><a href="#issue-1">Issue 1</a></li><li class="l3"><a href="#issue-2">Issue 2</a></li><li class="l3"><a href="#issue-3">Issue 3</a></li><li class="l3"><a href="#issue-4">Issue 4</a></li><li class="l3"><a href="#issue-5">Issue 5</a></li><li class="l2"><a href="#part-c-one-abuse-case">Part C: One abuse case</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Review a design document the way an AppSec engineer does before a release: map the system, find its security issues, and report each one so that the team can fix it.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>Open the design document: <strong><a href="files/docshare-v2-design.html">DocShare v2: design overview</a></strong>. It is one page with an architecture diagram, notes on how each feature works, and three code samples. Read it twice: first to understand what the system does, then to look for problems.</p>
+<div class="admonition note">
+<p class="admonition-title">What you are looking for</p>
+<p>The design contains several security issues of different kinds. Together they touch most of the ten principles (module 01), error handling (module 03) and logging (module 04). It also describes things the team did well: do not report those. You report <strong>five</strong> issues. The design has more than five, so any five real ones count; choose the five with the highest risk, most serious first (the theory's rule of thumb helps).</p>
+</div>
+<figure><a href="files/docshare-v2-architecture.svg" target="_blank" rel="noopener"><img src="files/docshare-v2-architecture.svg" alt="DocShare v2 architecture, from the design document"></a><figcaption>DocShare v2 architecture, from the design document <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The three code samples from the design:</p>
+<p><strong><a href="files/v2-download.js">v2-download.js</a></strong></p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare v2 API: download a file</span>
+<span style="color: #8B949E; font-style: italic">// GET /api/files/:id/download</span>
+<span style="color: #E6EDF3">router.get(</span><span style="color: #A5D6FF">'/api/files/:id/download'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">file</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.files.findById(Number(req.params.id));</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">file)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">      </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">404</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">stream</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">storage.getObjectStream(</span><span style="color: #A5D6FF">'docshare-files'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">file.storageKey);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">res.attachment(file.name);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">stream.pipe(res);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">next(err);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p><strong><a href="files/v2-share.js">v2-share.js</a></strong></p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare v2 API: create a share link for a file</span>
+<span style="color: #8B949E; font-style: italic">// POST /api/files/:id/share   body: { "visibility": "...", "expiresAt": "..." }</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #E6EDF3">router.post(</span><span style="color: #A5D6FF">'/api/files/:id/share'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">file</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.files.findById(Number(req.params.id));</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">file</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">file.ownerId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.user.id)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">      </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">404</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createHash(</span><span style="color: #A5D6FF">'md5'</span><span style="color: #E6EDF3">).update(String(file.id)).digest(</span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">link</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.shareLinks.create({</span>
+<span style="color: #6E7681">      </span><span style="color: #E6EDF3">fileId</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">file.id,</span>
+<span style="color: #6E7681">      </span><span style="color: #E6EDF3">token,</span>
+<span style="color: #6E7681">      </span><span style="color: #E6EDF3">visibility</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.visibility</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'anyone_with_link'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">      </span><span style="color: #E6EDF3">expiresAt</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.expiresAt</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">      </span><span style="color: #E6EDF3">createdBy</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.user.id,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">201</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">url</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`https://docshare.example/s/${</span><span style="color: #E6EDF3">link.token</span><span style="color: #A5D6FF">}`</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">next(err);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p><strong><a href="files/v2-worker-config.yaml">v2-worker-config.yaml</a></strong></p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># docshare-worker/config.yaml</span>
+<span style="color: #8B949E; font-style: italic"># Committed to the docshare-worker Git repository (40 developers have access).</span>
+
+<span style="color: #7EE787">queue</span><span style="color: #E6EDF3">:</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">url</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">redis://queue.internal:6379/0</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">list</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">thumbnail-jobs</span>
+
+<span style="color: #7EE787">storage</span><span style="color: #E6EDF3">:</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">endpoint</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">https://storage.example-cloud.com</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">bucket</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">docshare-files</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">access_key</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">DSK-API-PROD-7Q2M9X4T</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">secret_key</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">9f8Kq2vX7mL0pR3sT6uW1yZ4bC5dE8gH0jK2nM6q</span>
+
+<span style="color: #7EE787">api</span><span style="color: #E6EDF3">:</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">base_url</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">http://api.internal:3000</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">thumbnail_callback</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">/internal/thumbnails/{file_id}</span>
+
+<span style="color: #7EE787">image</span><span style="color: #E6EDF3">:</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">base</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">docshare/worker-base:2016.04</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">imagemagick</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">6.9.2</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">max_pixels</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">100000000</span>
+</code></pre></div>
+
+<h2 id="part-a-map-the-design">Part A: Map the design</h2>
+<p>Steps 1 to 3 of the method. Short lists are fine.</p>
+<div class="field" data-field="A1" data-type="area" data-label="A1 Assets (at least 4)"><label class="lbl" for="f-A1">A1 Assets (at least 4)</label><textarea id="f-A1" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="A2" data-type="area" data-label="A2 Entry points (at least 5)"><label class="lbl" for="f-A2">A2 Entry points (at least 5)</label><textarea id="f-A2" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="A3" data-type="area" data-label="A3 Trust boundaries: where data or requests cross into a more trusted zone (at least 3)"><label class="lbl" for="f-A3">A3 Trust boundaries: where data or requests cross into a more trusted zone (at least 3)</label><textarea id="f-A3" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h2 id="part-b-report-five-issues">Part B: Report five issues</h2>
+<p>For each issue, fill in the five parts from the theory. One root cause per issue. Several principles and categories can be right for one issue: choose the one that fits best, and mention a second one in the risk or fix if you like. Risk and fix: two or three sentences each.</p>
+<details>
+<summary>Hint: questions to ask of every section</summary>
+<ul>
+<li>Who can call this, and where exactly is that checked?</li>
+<li>What happens when a call fails or times out?</li>
+<li>Which secrets does this part hold, and who else can see them?</li>
+<li>What does a user get if nobody changes any setting?</li>
+<li>If someone abused this, would the logs show it, and who can read those logs?</li>
+</ul>
+</details>
+<h3 id="issue-1">Issue 1</h3>
+<div class="field" data-field="I1.title" data-type="text" data-label="Issue 1: title"><label class="lbl" for="f-I1-title">Issue 1: title</label><input type="text" id="f-I1-title" autocomplete="off"></div>
+<div class="field" data-field="I1.principle" data-type="select" data-label="Issue 1: principle broken"><label class="lbl" for="f-I1-principle">Issue 1: principle broken</label><select id="f-I1-principle"><option value="">Choose...</option><option>Least privilege</option><option>Defense in depth</option><option>Fail secure</option><option>Secure defaults</option><option>Separation of duties</option><option>Minimize the attack surface</option><option>Keep it simple</option><option>Complete mediation</option><option>No security by obscurity</option><option>Zero trust and trust boundaries</option></select></div>
+<div class="field" data-field="I1.category" data-type="select" data-label="Issue 1: Top 10:2025 category"><label class="lbl" for="f-I1-category">Issue 1: Top 10:2025 category</label><select id="f-I1-category"><option value="">Choose...</option><option>A01 Broken Access Control</option><option>A02 Security Misconfiguration</option><option>A03 Software Supply Chain Failures</option><option>A04 Cryptographic Failures</option><option>A05 Injection</option><option>A06 Insecure Design</option><option>A07 Authentication Failures</option><option>A08 Software or Data Integrity Failures</option><option>A09 Security Logging and Alerting Failures</option><option>A10 Mishandling of Exceptional Conditions</option></select></div>
+<div class="field" data-field="I1.risk" data-type="area" data-label="Issue 1: risk (who could attack, what they gain, how easy)"><label class="lbl" for="f-I1-risk">Issue 1: risk (who could attack, what they gain, how easy)</label><textarea id="f-I1-risk" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="I1.fix" data-type="area" data-label="Issue 1: fix"><label class="lbl" for="f-I1-fix">Issue 1: fix</label><textarea id="f-I1-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h3 id="issue-2">Issue 2</h3>
+<div class="field" data-field="I2.title" data-type="text" data-label="Issue 2: title"><label class="lbl" for="f-I2-title">Issue 2: title</label><input type="text" id="f-I2-title" autocomplete="off"></div>
+<div class="field" data-field="I2.principle" data-type="select" data-label="Issue 2: principle broken"><label class="lbl" for="f-I2-principle">Issue 2: principle broken</label><select id="f-I2-principle"><option value="">Choose...</option><option>Least privilege</option><option>Defense in depth</option><option>Fail secure</option><option>Secure defaults</option><option>Separation of duties</option><option>Minimize the attack surface</option><option>Keep it simple</option><option>Complete mediation</option><option>No security by obscurity</option><option>Zero trust and trust boundaries</option></select></div>
+<div class="field" data-field="I2.category" data-type="select" data-label="Issue 2: Top 10:2025 category"><label class="lbl" for="f-I2-category">Issue 2: Top 10:2025 category</label><select id="f-I2-category"><option value="">Choose...</option><option>A01 Broken Access Control</option><option>A02 Security Misconfiguration</option><option>A03 Software Supply Chain Failures</option><option>A04 Cryptographic Failures</option><option>A05 Injection</option><option>A06 Insecure Design</option><option>A07 Authentication Failures</option><option>A08 Software or Data Integrity Failures</option><option>A09 Security Logging and Alerting Failures</option><option>A10 Mishandling of Exceptional Conditions</option></select></div>
+<div class="field" data-field="I2.risk" data-type="area" data-label="Issue 2: risk (who could attack, what they gain, how easy)"><label class="lbl" for="f-I2-risk">Issue 2: risk (who could attack, what they gain, how easy)</label><textarea id="f-I2-risk" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="I2.fix" data-type="area" data-label="Issue 2: fix"><label class="lbl" for="f-I2-fix">Issue 2: fix</label><textarea id="f-I2-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h3 id="issue-3">Issue 3</h3>
+<div class="field" data-field="I3.title" data-type="text" data-label="Issue 3: title"><label class="lbl" for="f-I3-title">Issue 3: title</label><input type="text" id="f-I3-title" autocomplete="off"></div>
+<div class="field" data-field="I3.principle" data-type="select" data-label="Issue 3: principle broken"><label class="lbl" for="f-I3-principle">Issue 3: principle broken</label><select id="f-I3-principle"><option value="">Choose...</option><option>Least privilege</option><option>Defense in depth</option><option>Fail secure</option><option>Secure defaults</option><option>Separation of duties</option><option>Minimize the attack surface</option><option>Keep it simple</option><option>Complete mediation</option><option>No security by obscurity</option><option>Zero trust and trust boundaries</option></select></div>
+<div class="field" data-field="I3.category" data-type="select" data-label="Issue 3: Top 10:2025 category"><label class="lbl" for="f-I3-category">Issue 3: Top 10:2025 category</label><select id="f-I3-category"><option value="">Choose...</option><option>A01 Broken Access Control</option><option>A02 Security Misconfiguration</option><option>A03 Software Supply Chain Failures</option><option>A04 Cryptographic Failures</option><option>A05 Injection</option><option>A06 Insecure Design</option><option>A07 Authentication Failures</option><option>A08 Software or Data Integrity Failures</option><option>A09 Security Logging and Alerting Failures</option><option>A10 Mishandling of Exceptional Conditions</option></select></div>
+<div class="field" data-field="I3.risk" data-type="area" data-label="Issue 3: risk (who could attack, what they gain, how easy)"><label class="lbl" for="f-I3-risk">Issue 3: risk (who could attack, what they gain, how easy)</label><textarea id="f-I3-risk" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="I3.fix" data-type="area" data-label="Issue 3: fix"><label class="lbl" for="f-I3-fix">Issue 3: fix</label><textarea id="f-I3-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h3 id="issue-4">Issue 4</h3>
+<div class="field" data-field="I4.title" data-type="text" data-label="Issue 4: title"><label class="lbl" for="f-I4-title">Issue 4: title</label><input type="text" id="f-I4-title" autocomplete="off"></div>
+<div class="field" data-field="I4.principle" data-type="select" data-label="Issue 4: principle broken"><label class="lbl" for="f-I4-principle">Issue 4: principle broken</label><select id="f-I4-principle"><option value="">Choose...</option><option>Least privilege</option><option>Defense in depth</option><option>Fail secure</option><option>Secure defaults</option><option>Separation of duties</option><option>Minimize the attack surface</option><option>Keep it simple</option><option>Complete mediation</option><option>No security by obscurity</option><option>Zero trust and trust boundaries</option></select></div>
+<div class="field" data-field="I4.category" data-type="select" data-label="Issue 4: Top 10:2025 category"><label class="lbl" for="f-I4-category">Issue 4: Top 10:2025 category</label><select id="f-I4-category"><option value="">Choose...</option><option>A01 Broken Access Control</option><option>A02 Security Misconfiguration</option><option>A03 Software Supply Chain Failures</option><option>A04 Cryptographic Failures</option><option>A05 Injection</option><option>A06 Insecure Design</option><option>A07 Authentication Failures</option><option>A08 Software or Data Integrity Failures</option><option>A09 Security Logging and Alerting Failures</option><option>A10 Mishandling of Exceptional Conditions</option></select></div>
+<div class="field" data-field="I4.risk" data-type="area" data-label="Issue 4: risk (who could attack, what they gain, how easy)"><label class="lbl" for="f-I4-risk">Issue 4: risk (who could attack, what they gain, how easy)</label><textarea id="f-I4-risk" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="I4.fix" data-type="area" data-label="Issue 4: fix"><label class="lbl" for="f-I4-fix">Issue 4: fix</label><textarea id="f-I4-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h3 id="issue-5">Issue 5</h3>
+<div class="field" data-field="I5.title" data-type="text" data-label="Issue 5: title"><label class="lbl" for="f-I5-title">Issue 5: title</label><input type="text" id="f-I5-title" autocomplete="off"></div>
+<div class="field" data-field="I5.principle" data-type="select" data-label="Issue 5: principle broken"><label class="lbl" for="f-I5-principle">Issue 5: principle broken</label><select id="f-I5-principle"><option value="">Choose...</option><option>Least privilege</option><option>Defense in depth</option><option>Fail secure</option><option>Secure defaults</option><option>Separation of duties</option><option>Minimize the attack surface</option><option>Keep it simple</option><option>Complete mediation</option><option>No security by obscurity</option><option>Zero trust and trust boundaries</option></select></div>
+<div class="field" data-field="I5.category" data-type="select" data-label="Issue 5: Top 10:2025 category"><label class="lbl" for="f-I5-category">Issue 5: Top 10:2025 category</label><select id="f-I5-category"><option value="">Choose...</option><option>A01 Broken Access Control</option><option>A02 Security Misconfiguration</option><option>A03 Software Supply Chain Failures</option><option>A04 Cryptographic Failures</option><option>A05 Injection</option><option>A06 Insecure Design</option><option>A07 Authentication Failures</option><option>A08 Software or Data Integrity Failures</option><option>A09 Security Logging and Alerting Failures</option><option>A10 Mishandling of Exceptional Conditions</option></select></div>
+<div class="field" data-field="I5.risk" data-type="area" data-label="Issue 5: risk (who could attack, what they gain, how easy)"><label class="lbl" for="f-I5-risk">Issue 5: risk (who could attack, what they gain, how easy)</label><textarea id="f-I5-risk" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<div class="field" data-field="I5.fix" data-type="area" data-label="Issue 5: fix"><label class="lbl" for="f-I5-fix">Issue 5: fix</label><textarea id="f-I5-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h2 id="part-c-one-abuse-case">Part C: One abuse case</h2>
+<p>Write one abuse case for DocShare v2 in the form <em>"As a ..., I want to ..., so that ..."</em> that the design does <strong>not</strong> stop. Then say which of your issues it uses, or describe the new issue it reveals.</p>
+<div class="field" data-field="C1" data-type="area" data-label="C1 Abuse case and the issue it uses"><label class="lbl" for="f-C1">C1 Abuse case and the issue it uses</label><textarea id="f-C1" rows="4" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#part-a-map-the-design">Part A: Map the design</a></li><li class="l2"><a href="#part-b-report-five-issues">Part B: Report five issues</a></li><li class="l3"><a href="#issue-1">Issue 1</a></li><li class="l3"><a href="#issue-2">Issue 2</a></li><li class="l3"><a href="#issue-3">Issue 3</a></li><li class="l3"><a href="#issue-4">Issue 4</a></li><li class="l3"><a href="#issue-5">Issue 5</a></li><li class="l2"><a href="#part-c-one-abuse-case">Part C: One abuse case</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

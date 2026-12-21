@@ -1,0 +1,21 @@
+# docshare-worker/config.yaml
+# Committed to the docshare-worker Git repository (40 developers have access).
+
+queue:
+  url: redis://queue.internal:6379/0
+  list: thumbnail-jobs
+
+storage:
+  endpoint: https://storage.example-cloud.com
+  bucket: docshare-files
+  access_key: DSK-API-PROD-7Q2M9X4T
+  secret_key: 9f8Kq2vX7mL0pR3sT6uW1yZ4bC5dE8gH0jK2nM6q
+
+api:
+  base_url: http://api.internal:3000
+  thumbnail_callback: /internal/thumbnails/{file_id}
+
+image:
+  base: docshare/worker-base:2016.04
+  imagemagick: 6.9.2
+  max_pixels: 100000000

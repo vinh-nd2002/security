@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error handling and failing safely</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 1, module 03: Error handling and failing safely. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 03</p><h1>Error handling and failing safely</h1><p class="meta"><span>Theory</span><span>About 25 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-attackers-love-errors">Why attackers love errors</a></li><li class="l2"><a href="#fail-open-versus-fail-closed">Fail open versus fail closed</a></li><li class="l2"><a href="#verbose-errors-and-stack-traces">Verbose errors and stack traces</a></li><li class="l2"><a href="#swallowed-exceptions">Swallowed exceptions</a></li><li class="l2"><a href="#half-done-work-transactions-and-rollback">Half-done work: transactions and rollback</a></li><li class="l2"><a href="#one-global-error-handler">One global error handler</a></li><li class="l2"><a href="#testing-the-unhappy-path">Testing the unhappy path</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Why the error path is a favourite place for attackers, and what A10:2025 covers</li>
+<li>Fail open versus fail closed, and how a catch-all can let anyone in</li>
+<li>Why stack traces and detailed error messages must never reach users</li>
+<li>How swallowed exceptions and half-done transactions break security</li>
+<li>How to build one global error handler with a reference ID in Express, Spring and Flask</li>
+</ul>
+<h2 id="why-attackers-love-errors">Why attackers love errors</h2>
+<p>A lift has brakes that hold it by default. Power is needed to <em>release</em> them, so when the power fails, the brakes clamp on and the lift stops. Nobody designs a lift that drops when the power goes. Software needs the same thinking: what happens when something goes wrong decides whether a failure is an outage or a breach.</p>
+<p>Developers test the happy path: valid input, a working database, a fast network. Attackers test everything else. They leave out parameters, send text where a number belongs, send huge values, use an expired session, or make a service slow on purpose. Every <code>catch</code>, <code>else</code> and <code>default</code> is code that runs rarely and gets few tests. That is where they look.</p>
+<p>The OWASP Top 10:2025 added a category for exactly this: <strong>A10 Mishandling of Exceptional Conditions</strong> (24 CWEs). It covers three moments: the app does not <em>prevent</em> an unusual situation, does not <em>notice</em> it, or <em>reacts badly</em> once it happens.</p>
+<p>This module covers the four mistakes you will find most often in code reviews, and one pattern that fixes most of them.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Typical CWE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Failing open</td>
+<td>An error in a security check lets the request through</td>
+<td>CWE-636</td>
+</tr>
+<tr>
+<td>Verbose errors</td>
+<td>Stack traces, SQL and file paths go to the user</td>
+<td>CWE-209</td>
+</tr>
+<tr>
+<td>Swallowed exceptions</td>
+<td>The error is caught and ignored; the app carries on</td>
+<td>CWE-390</td>
+</tr>
+<tr>
+<td>Half-done work</td>
+<td>Some steps are saved, others are not</td>
+<td>CWE-460</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fail-open-versus-fail-closed">Fail open versus fail closed</h2>
+<p>You met the <strong>fail secure</strong> principle in module 01: when something goes wrong, end up in a safe state. For access control, that means <em>deny</em>.</p>
+<p>Here is DocShare's admin check. It looks careful: it even catches errors.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireAdmin(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users.findById(req.session.userId);</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(user.role</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'admin'</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">      </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">403</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">console.error(</span><span style="color: #A5D6FF">'admin check failed'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">err);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">next();</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Now follow a visitor who is <strong>not logged in</strong>. There is no session, so <code>req.session.userId</code> is <code>undefined</code>. <code>findById(undefined)</code> returns <code>null</code>. Then <code>user.role</code> throws a <code>TypeError</code>. The <code>catch</code> block logs it, and the code continues to <code>next()</code>. The anonymous visitor is now inside the admin panel.</p>
+<figure><a href="files/fail-open-vs-closed.svg" target="_blank" rel="noopener"><img src="files/fail-open-vs-closed.svg" alt="The same crash can end in a breach or in a safe error"></a><figcaption>The same crash can end in a breach or in a safe error <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The attacker did not break anything. They simply did not log in. The bug is the shape of the code: <code>next()</code> is the default, and only a successful "not admin" check stops the request.</p>
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireAdmin(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">userId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.session.userId;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">userId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">?</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users.findById(userId)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(user</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&amp;&amp;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user.role</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'admin'</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">      </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next();</span><span style="color: #6E7681">               </span><span style="color: #8B949E; font-style: italic">// the only way in</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">403</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// everything else is "no"</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next(err);</span><span style="color: #6E7681">              </span><span style="color: #8B949E; font-style: italic">// to the error handler: no access</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>The pattern to remember: <strong>deny unless proven allowed</strong>. The "allow" path is one explicit line inside a positive check. Every other path, including every error, ends in "no".</p>
+<div class="admonition tip">
+<p class="admonition-title">Express 5 and async errors</p>
+<p>In Express 5, if an <code>async</code> handler or middleware throws, Express passes the error to your error handler for you. In Express 4 it does not: an unhandled rejection in an <code>async</code> handler is not caught by Express, so you must catch it and call <code>next(err)</code> yourself.</p>
+</div>
+<p><strong>How to test it:</strong> call the protected route with no cookie, with an expired session, and as a user who was deleted. In a test environment, stop the database or the permission service and send the request again. The only acceptable answers are 401, 403 or 5xx with no data.</p>
+<h2 id="verbose-errors-and-stack-traces">Verbose errors and stack traces</h2>
+<p>When something breaks, developers want details. So they send the details where they can see them easily: in the response.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">500</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">err.message,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">query</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">stack</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">err.stack</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>An attacker sends <code>GET /api/docs/abc</code> (not a valid ID) and gets this:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span> <span style="color: #A5D6FF">500</span> <span style="color: #F0883E; font-weight: bold">Internal Server Error</span>
+<span style="color: #E6EDF3">Content-Type</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">application/json</span>
+
+<span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">"error"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"invalid input syntax for type uuid: \"abc\""</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">"query"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"SELECT id, title, storage_key FROM documents WHERE id = $1 AND owner_id = $2"</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #7EE787">"stack"</span><span style="color: #E6EDF3">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"error: invalid input syntax for type uuid: \"abc\"\n    at /srv/docshare/node_modules/pg/lib/client.js:545:17\n    at async /srv/docshare/src/routes/docs.js:14:22"</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>From one bad request the attacker learns:</p>
+<ul>
+<li>the database is PostgreSQL, and document IDs are UUIDs</li>
+<li>the table is <code>documents</code>, with columns <code>owner_id</code> and <code>storage_key</code></li>
+<li>the code lives in <code>/srv/docshare/src/</code> and uses the <code>pg</code> library</li>
+<li>which input reaches the database, so where to try SQL injection next (Session 4)</li>
+</ul>
+<p>None of this is a vulnerability on its own. It is a free map for the next attack.</p>
+<p>Verbose errors come from three places:</p>
+<ol>
+<li><strong>Code that sends details on purpose</strong>, like the example above.</li>
+<li><strong>Framework debug modes left on.</strong> Express's built-in error handler sends the stack trace unless <code>NODE_ENV=production</code>. Flask's debug mode shows an interactive debugger. Spring Boot hides stack traces by default, but someone can turn them back on with <code>spring.web.error.include-stacktrace=always</code> (<code>server.error.include-stacktrace</code> before Spring Boot 4) while debugging and forget it.</li>
+<li><strong>Library messages passed through as they are.</strong> A database or parser error message often contains the query, the file path or part of the data.</li>
+</ol>
+<p>There is a quieter leak, too. A login form that answers "No account with this email" for one address and "Wrong password" for another tells an attacker which emails have accounts. Give one message for both: "Email or password is incorrect."</p>
+<p>The rule: <strong>users get a generic message and a reference ID; developers get the details in the server logs.</strong> You will build that below.</p>
+<h2 id="swallowed-exceptions">Swallowed exceptions</h2>
+<p>A <strong>swallowed</strong> exception is caught and then ignored. The program carries on as if nothing happened, and nobody ever learns that it failed.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">delete_account</span><span style="color: #E6EDF3">(user_id):</span>
+    <span style="color: #FF7B72">try</span><span style="color: #E6EDF3">:</span>
+        <span style="color: #E6EDF3">storage</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">delete_prefix(</span><span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"users/{</span><span style="color: #E6EDF3">user_id</span><span style="color: #A5D6FF">}/"</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #FF7B72">except</span> <span style="color: #F0883E; font-weight: bold">Exception</span><span style="color: #E6EDF3">:</span>
+        <span style="color: #FF7B72">pass</span>                          <span style="color: #8B949E; font-style: italic"># deleting files sometimes fails, ignore it</span>
+    <span style="color: #E6EDF3">db</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">users</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">delete(user_id)</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"status"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">"deleted"</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>When storage has a problem, the files stay. The account record is deleted, so the files have no owner any more, and no future access check or clean-up job knows they exist. The user was told their data is gone. In many countries, that promise is a legal duty.</p>
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">delete_account</span><span style="color: #E6EDF3">(user_id):</span>
+    <span style="color: #FF7B72">try</span><span style="color: #E6EDF3">:</span>
+        <span style="color: #E6EDF3">storage</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">delete_prefix(</span><span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"users/{</span><span style="color: #E6EDF3">user_id</span><span style="color: #A5D6FF">}/"</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #FF7B72">except</span> <span style="color: #E6EDF3">StorageError:</span>
+        <span style="color: #E6EDF3">log</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">error(</span><span style="color: #A5D6FF">"account_delete_failed user_id=%s"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">user_id)</span>
+        <span style="color: #FF7B72">raise</span>                         <span style="color: #8B949E; font-style: italic"># stop here: keep the account until the files are gone</span>
+    <span style="color: #E6EDF3">db</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">users</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">delete(user_id)</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"status"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">"deleted"</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Two rules for every <code>catch</code>:</p>
+<ul>
+<li><strong>Catch only what you can handle.</strong> <code>except Exception</code> and <code>catch (Exception e)</code> also catch bugs you never expected, such as a <code>TypeError</code>, and hide them.</li>
+<li><strong>If you catch it, do something on purpose:</strong> retry, use a safe fallback, or log and re-throw. An empty <code>catch {}</code> or <code>except: pass</code> is almost always a bug.</li>
+</ul>
+<p>The same goes for return values that carry errors. Ignoring the <code>err</code> in a Node.js callback, or writing <code>_ = os.Remove(path)</code> in Go, is a swallowed exception in another form.</p>
+<h2 id="half-done-work-transactions-and-rollback">Half-done work: transactions and rollback</h2>
+<p>Think of a bank transfer: take 100 from account A, add 100 to account B. If the system crashes between the two steps, the money disappears. Attackers look for ways to make a multi-step operation fail in the middle, and then check what was left behind.</p>
+<p>DocShare lets a team buy extra storage with prepaid credits. The service is written in Spring:</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">class</span> <span style="color: #F0883E; font-weight: bold">PaymentException</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">extends</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// a checked exception</span>
+
+<span style="color: #D2A8FF; font-weight: bold">@Transactional</span>
+<span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">buyStorage</span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72">long</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">teamId,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">int</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">PaymentException</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">quota.increase(teamId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb);</span><span style="color: #6E7681">                  </span><span style="color: #8B949E; font-style: italic">// 1. give the storage</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">credits.debit(teamId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">*</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">PRICE_PER_GB);</span><span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// 2. throws PaymentException: credits too low</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">invoices.create(teamId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb);</span><span style="color: #6E7681">                 </span><span style="color: #8B949E; font-style: italic">// 3. record the purchase</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>It has <code>@Transactional</code>, so it looks safe. But by default, Spring rolls a transaction back only for <strong>unchecked</strong> exceptions (<code>RuntimeException</code> and <code>Error</code>). <code>PaymentException</code> is a <strong>checked</strong> exception, so Spring <strong>commits</strong> steps that already ran. A team with zero credits sends the request, step 2 fails, and the 100 GB from step 1 stays. They can repeat it forever.</p>
+<figure><a href="files/transaction-rollback.svg" target="_blank" rel="noopener"><img src="files/transaction-rollback.svg" alt="If nothing rolls back, a failure in step 2 leaves step 1 saved"></a><figcaption>If nothing rolls back, a failure in step 2 leaves step 1 saved <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">@Transactional</span><span style="color: #E6EDF3">(rollbackFor</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception.class)</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// roll back on any exception</span>
+<span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">buyStorage</span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72">long</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">teamId,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">int</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">PaymentException</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">credits.debit(teamId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">*</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">PRICE_PER_GB);</span><span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// take payment first</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">quota.increase(teamId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">invoices.create(teamId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">gb);</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Two more traps: a <code>try</code>/<code>catch</code> <em>inside</em> a transactional method that swallows the exception also stops the rollback, and calling a <code>@Transactional</code> method from another method of the same class skips the transaction altogether.</p>
+<p>In Node.js with PostgreSQL (the <code>pg</code> library), you write the transaction yourself, on one client:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">client</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pool.connect();</span>
+<span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">client.query(</span><span style="color: #A5D6FF">'BEGIN'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// ... every step of the change, using client.query ...</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">client.query(</span><span style="color: #A5D6FF">'COMMIT'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">client.query(</span><span style="color: #A5D6FF">'ROLLBACK'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">throw</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">err;</span><span style="color: #6E7681">                       </span><span style="color: #8B949E; font-style: italic">// do not hide it: let the error handler respond</span>
+<span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">finally</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">client.release();</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">Use the same connection for every step</p>
+<p><code>pool.query()</code> can run each statement on a different connection, and each one is saved on its own. A <code>BEGIN</code> sent through the pool does not protect the statements after it. Take one client with <code>pool.connect()</code> and send every step through it.</p>
+</div>
+<h2 id="one-global-error-handler">One global error handler</h2>
+<p>Each part of your code should handle the errors it expects: invalid input becomes a 400, a missing document a 404, a refused permission a 403. But some errors will always slip through. A <strong>global error handler</strong> is the safety net at the edge of the app: it catches whatever was not handled, and it handles it the same safe way every time.</p>
+<p>It does three things:</p>
+<ol>
+<li>Creates a <strong>reference ID</strong> (also called a correlation ID or request ID).</li>
+<li>Logs the full details on the server, with that ID.</li>
+<li>Sends the user a generic message with the same ID, and status 500.</li>
+</ol>
+<figure><a href="files/correlation-id.svg" target="_blank" rel="noopener"><img src="files/correlation-id.svg" alt="The user gets a reference ID, the logs get the details"></a><figcaption>The user gets a reference ID, the logs get the details <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>When a user reports "it broke, reference 7f3c9a2e", support searches the logs for that ID and sees everything. The attacker sees nothing useful.</p>
+<p><strong>Express</strong> (an error-handling middleware has four arguments and goes after all routes):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #E6EDF3">app.use((req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681">              </span><span style="color: #8B949E; font-style: italic">// first: give every request an ID</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">req.id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.randomUUID();</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">next();</span>
+<span style="color: #E6EDF3">});</span>
+
+<span style="color: #8B949E; font-style: italic">// ... all routes ...</span>
+
+<span style="color: #E6EDF3">app.use((err,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681">         </span><span style="color: #8B949E; font-style: italic">// last: the safety net</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(res.headersSent)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next(err);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">logger.error({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">reqId</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.user</span><span style="color: #FF7B72; font-weight: bold">?</span><span style="color: #E6EDF3">.id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">path</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.path,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">err</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'unhandled_error'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">500</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Something went wrong.'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">reference</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.id</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p><strong>Spring</strong> (<code>@RestControllerAdvice</code> is <code>@ControllerAdvice</code> plus <code>@ResponseBody</code>):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">@RestControllerAdvice</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// the parent class keeps Spring's own 4xx answers (bad JSON, 404, 405)</span>
+<span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">class</span> <span style="color: #F0883E; font-weight: bold">GlobalErrorHandler</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">extends</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ResponseEntityExceptionHandler</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">private</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">final</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Logger</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">log</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">LoggerFactory.getLogger(GlobalErrorHandler.class);</span>
+
+<span style="color: #6E7681">    </span><span style="color: #D2A8FF; font-weight: bold">@ExceptionHandler</span><span style="color: #E6EDF3">(Exception.class)</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ResponseEntity</span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #E6EDF3">Map</span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #E6EDF3">String,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #FF7B72; font-weight: bold">&gt;&gt;</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">handle</span><span style="color: #E6EDF3">(Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">e)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ref</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">UUID.randomUUID().toString();</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">log.error(</span><span style="color: #A5D6FF">"unhandled_error ref={}"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ref,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">e);</span><span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// full stack trace, server side only</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ResponseEntity.status(</span><span style="color: #A5D6FF">500</span><span style="color: #E6EDF3">)</span>
+<span style="color: #6E7681">                </span><span style="color: #E6EDF3">.body(Map.of(</span><span style="color: #A5D6FF">"error"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"Something went wrong."</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"reference"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ref));</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p><strong>Flask:</strong></p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">uuid</span>
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">werkzeug.exceptions</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">HTTPException</span>
+
+<span style="color: #D2A8FF; font-weight: bold">@app</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">errorhandler(</span><span style="color: #F0883E; font-weight: bold">Exception</span><span style="color: #E6EDF3">)</span>
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">handle_error</span><span style="color: #E6EDF3">(e):</span>
+    <span style="color: #FF7B72">if</span> <span style="color: #E6EDF3">isinstance(e,</span> <span style="color: #E6EDF3">HTTPException):</span>           <span style="color: #8B949E; font-style: italic"># 404, 405...: keep the status, no details</span>
+        <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"error"</span><span style="color: #E6EDF3">:</span> <span style="color: #E6EDF3">e</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">name},</span> <span style="color: #E6EDF3">e</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">code</span>
+    <span style="color: #E6EDF3">ref</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">uuid</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">uuid4()</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">hex</span>
+    <span style="color: #E6EDF3">app</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">logger</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">exception(</span><span style="color: #A5D6FF">"unhandled_error ref=%s"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">ref)</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"error"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">"Something went wrong."</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"reference"</span><span style="color: #E6EDF3">:</span> <span style="color: #E6EDF3">ref},</span> <span style="color: #A5D6FF">500</span>
+</code></pre></div>
+
+<p>Then switch off every debug output in production: <code>NODE_ENV=production</code> for Express, debug mode off for Flask, and leave Spring Boot's <code>spring.web.error.include-stacktrace</code> (<code>server.error.include-stacktrace</code> in Spring Boot 2.3 to 3.x) at its default, <code>never</code>. (Spring Boot DevTools sets it to <code>always</code> on a developer's machine. That is fine: DevTools does not run in a packaged app.)</p>
+<h2 id="testing-the-unhappy-path">Testing the unhappy path</h2>
+<p>When you test an app, or review your own code, spend time on the error paths:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Send this</th>
+<th>Look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A missing parameter, an empty body, invalid JSON</td>
+<td>500 errors, stack traces, framework names in the response</td>
+</tr>
+<tr>
+<td>Wrong types: <code>"id": []</code>, <code>"id": "abc'"</code>, a 10,000-character string</td>
+<td>SQL text, file paths, library versions in the error</td>
+</tr>
+<tr>
+<td>No session, an expired session, a deleted user</td>
+<td>Any 200 response with data where you expected 401 or 403</td>
+</tr>
+<tr>
+<td>The same request while a dependency is down (test environment)</td>
+<td>Access granted, payments skipped, checks marked "passed"</td>
+</tr>
+<tr>
+<td>A request that fails half way (for example an invalid second field)</td>
+<td>Data that changed even though the response was an error</td>
+</tr>
+</tbody>
+</table></div>
+<p>You will practise this with a proxy tool in Session 2. Logging the errors you catch, without leaking secrets into the logs, is the topic of module 04.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/">OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html">OWASP Error Handling Cheat Sheet</a></li>
+<li><a href="https://expressjs.com/en/guide/error-handling.html">Express: Error handling</a></li>
+<li><a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html">Spring Framework: Rolling back a declarative transaction</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-attackers-love-errors">Why attackers love errors</a></li><li class="l2"><a href="#fail-open-versus-fail-closed">Fail open versus fail closed</a></li><li class="l2"><a href="#verbose-errors-and-stack-traces">Verbose errors and stack traces</a></li><li class="l2"><a href="#swallowed-exceptions">Swallowed exceptions</a></li><li class="l2"><a href="#half-done-work-transactions-and-rollback">Half-done work: transactions and rollback</a></li><li class="l2"><a href="#one-global-error-handler">One global error handler</a></li><li class="l2"><a href="#testing-the-unhappy-path">Testing the unhappy path</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

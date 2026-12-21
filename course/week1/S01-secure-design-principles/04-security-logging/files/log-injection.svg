@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="li-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="960" height="500" fill="#ffffff"/>
+
+  <!-- attacker input -->
+  <rect x="150" y="12" width="660" height="92" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="480" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">The attacker types this into the email field of the login form</text>
+  <g font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace">
+    <text x="216" y="68" fill="#1e293b">x</text>
+    <rect x="230" y="52" width="30" height="22" rx="4" fill="#dc2626"/>
+    <text x="245" y="68" text-anchor="middle" fill="#ffffff" font-weight="700">\n</text>
+    <text x="268" y="68" fill="#1e293b">09:13:00 INFO login_success user=admin</text>
+  </g>
+  <text x="480" y="92" text-anchor="middle" font-size="13" fill="#991b1b">\n is a real newline character, sent as %0a in a form or as \n inside JSON</text>
+
+  <!-- row 1: text logger -->
+  <rect x="20" y="122" width="300" height="136" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="38" y="150" font-size="16" font-weight="700" fill="#1e293b">Text logger</text>
+  <text x="38" y="180" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">log(time + " WARN</text>
+  <text x="54" y="200" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">login_fail user="</text>
+  <text x="54" y="220" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">+ email)</text>
+  <text x="38" y="246" font-size="13" fill="#475569">pastes the input into the line</text>
+
+  <rect x="380" y="122" width="560" height="136" rx="12" fill="#0f172a"/>
+  <text x="398" y="148" font-size="13" font-weight="700" fill="#94a3b8">auth.log</text>
+  <g font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace">
+    <text x="398" y="182" fill="#e2e8f0">09:12:58 WARN login_fail user=x</text>
+    <rect x="392" y="196" width="400" height="26" rx="4" fill="#7f1d1d"/>
+    <text x="398" y="214" fill="#fecaca">09:13:00 INFO login_success user=admin</text>
+  </g>
+  <text x="806" y="214" font-size="13" font-weight="700" fill="#fca5a5">forged line</text>
+  <text x="398" y="246" font-size="13" fill="#94a3b8">Looks like admin logged in. Nobody did.</text>
+
+  <!-- row 2: JSON logger -->
+  <rect x="20" y="290" width="300" height="136" rx="12" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
+  <text x="38" y="318" font-size="16" font-weight="700" fill="#166534">JSON logger</text>
+  <text x="38" y="348" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">logger.warn({</text>
+  <text x="54" y="368" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">event: "login_fail",</text>
+  <text x="54" y="388" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">user: email })</text>
+  <text x="38" y="414" font-size="13" fill="#475569">puts the input inside one field</text>
+
+  <rect x="380" y="290" width="560" height="136" rx="12" fill="#0f172a"/>
+  <text x="398" y="316" font-size="13" font-weight="700" fill="#94a3b8">auth.log</text>
+  <g font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace">
+    <text x="398" y="350" fill="#e2e8f0">{"event":"login_fail","user":"x<tspan fill="#86efac" font-weight="700">\n</tspan>09:13:00</text>
+    <text x="414" y="372" fill="#e2e8f0">INFO login_success user=admin"}</text>
+  </g>
+  <text x="398" y="414" font-size="13" fill="#94a3b8">One line in the file (wrapped here to fit). The newline became the two characters <tspan font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#86efac">\n</tspan>.</text>
+
+  <!-- arrows -->
+  <line x1="322" y1="190" x2="376" y2="190" stroke="#475569" stroke-width="2.5" marker-end="url(#li-grey)"/>
+  <line x1="322" y1="358" x2="376" y2="358" stroke="#475569" stroke-width="2.5" marker-end="url(#li-grey)"/>
+
+  <text x="480" y="470" text-anchor="middle" font-size="16" fill="#0f172a">Text logs let input start a new line. JSON keeps every value inside its own field.</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="500" fill="#ffffff"/>
+
+  <!-- level labels -->
+  <g font-size="15">
+    <text x="20" y="62" font-weight="700" fill="#1e293b">Top 10 category</text>
+    <text x="20" y="84" font-size="13" fill="#475569">10 in the list</text>
+    <text x="20" y="200" font-weight="700" fill="#1e293b">CWE</text>
+    <text x="20" y="222" font-size="13" fill="#475569">a type of weakness,</text>
+    <text x="20" y="240" font-size="13" fill="#475569">900+ in the catalogue</text>
+    <text x="20" y="346" font-weight="700" fill="#1e293b">A real bug</text>
+    <text x="20" y="368" font-size="13" fill="#475569">one place in one app</text>
+    <text x="20" y="386" font-size="13" fill="#475569">(a CVE if the app is</text>
+    <text x="20" y="404" font-size="13" fill="#475569">a public product)</text>
+  </g>
+
+  <!-- connectors -->
+  <g stroke="#94a3b8" stroke-width="2" fill="none">
+    <path d="M570,104 L570,130 L314,130 L314,164"/>
+    <path d="M570,104 L570,164"/>
+    <path d="M570,130 L826,130 L826,164"/>
+    <line x1="314" y1="244" x2="314" y2="310"/>
+    <line x1="570" y1="244" x2="570" y2="310"/>
+    <line x1="826" y1="244" x2="826" y2="310"/>
+  </g>
+
+  <!-- category -->
+  <rect x="410" y="30" width="320" height="74" rx="12" fill="#1e293b"/>
+  <text x="570" y="62" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">A05:2025 Injection</text>
+  <text x="570" y="86" text-anchor="middle" font-size="14" fill="#cbd5e1">groups more than 30 related CWEs</text>
+
+  <!-- CWEs -->
+  <g text-anchor="middle">
+    <rect x="196" y="164" width="236" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="314" y="196" font-size="18" font-weight="700" fill="#1e40af">CWE-89</text>
+    <text x="314" y="222" font-size="15" fill="#1e293b">SQL Injection</text>
+
+    <rect x="452" y="164" width="236" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="570" y="196" font-size="18" font-weight="700" fill="#1e40af">CWE-78</text>
+    <text x="570" y="222" font-size="15" fill="#1e293b">OS Command Injection</text>
+
+    <rect x="708" y="164" width="236" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="826" y="196" font-size="18" font-weight="700" fill="#1e40af">CWE-79</text>
+    <text x="826" y="222" font-size="15" fill="#1e293b">Cross-site Scripting</text>
+  </g>
+
+  <!-- real bugs -->
+  <g text-anchor="middle" font-size="14">
+    <rect x="196" y="310" width="236" height="104" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="314" y="344" font-weight="700" fill="#991b1b">DocShare search</text>
+    <text x="314" y="368" fill="#334155">glues the search text</text>
+    <text x="314" y="388" fill="#334155">into a SQL query</text>
+
+    <rect x="452" y="310" width="236" height="104" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="570" y="344" font-weight="700" fill="#991b1b">Thumbnail worker</text>
+    <text x="570" y="368" fill="#334155">puts the file name into</text>
+    <text x="570" y="388" fill="#334155">a shell command</text>
+
+    <rect x="708" y="310" width="236" height="104" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="826" y="344" font-weight="700" fill="#991b1b">Shared-file page</text>
+    <text x="826" y="368" fill="#334155">shows the file name</text>
+    <text x="826" y="388" fill="#334155">without encoding it</text>
+  </g>
+
+  <text x="480" y="470" text-anchor="middle" font-size="16" fill="#0f172a">The category is the drawer, the CWE is the folder, the bug is one page inside it.</text>
+</svg>

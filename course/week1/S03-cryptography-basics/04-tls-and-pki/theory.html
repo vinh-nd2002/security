@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS and PKI</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 3, module 04: TLS and PKI. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 04</p><h1>TLS and PKI</h1><p class="meta"><span>Theory</span><span>About 30 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#what-tls-gives-you">What TLS gives you</a></li><li class="l2"><a href="#the-handshake-at-a-high-level">The handshake, at a high level</a></li><li class="l2"><a href="#cipher-suites">Cipher suites</a></li><li class="l2"><a href="#forward-secrecy">Forward secrecy</a></li><li class="l2"><a href="#certificates-and-the-chain-of-trust">Certificates and the chain of trust</a></li><li class="l3"><a href="#what-the-client-must-check">What the client must check</a></li><li class="l3"><a href="#self-signed-certificates">Self-signed certificates</a></li><li class="l2"><a href="#developer-mistakes-that-switch-tls-off">Developer mistakes that switch TLS off</a></li><li class="l2"><a href="#server-configuration-the-mozilla-profiles">Server configuration: the Mozilla profiles</a></li><li class="l2"><a href="#old-attacks-by-name">Old attacks, by name</a></li><li class="l2"><a href="#testing-a-tls-configuration">Testing a TLS configuration</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>What TLS protects, and how the TLS 1.2 and TLS 1.3 handshakes differ</li>
+<li>How to read a cipher suite name, and why forward secrecy matters</li>
+<li>How certificates, CAs and the chain of trust work, and what a client must check</li>
+<li>The developer mistakes that turn TLS off without anyone noticing</li>
+<li>What a good server configuration looks like (the Mozilla profiles), and the old attacks it prevents</li>
+</ul>
+<h2 id="what-tls-gives-you">What TLS gives you</h2>
+<p>Traffic from a browser to <code>https://docshare.example.com</code> crosses Wi-Fi, office switches, ISPs and cloud load balancers, and anyone on that path could read or change it. <strong>TLS</strong> (Transport Layer Security, the "S" in HTTPS) puts three of the building blocks from module 01 together to stop that:</p>
+<ul>
+<li><strong>Confidentiality:</strong> symmetric AEAD encryption (AES-GCM or ChaCha20-Poly1305) of all data.</li>
+<li><strong>Integrity:</strong> the same AEAD tag detects any change in transit.</li>
+<li><strong>Authentication of the server:</strong> a certificate, signed by a certificate authority, proves you are talking to the real <code>docshare.example.com</code> and not to someone in the middle.</li>
+</ul>
+<p>TLS does <strong>not</strong> protect data after it arrives (module 03), does not fix bugs in the app, and is only as strong as the checks the client makes. That last point is where most developer mistakes live.</p>
+<p><strong>SSL</strong> is the old name: SSL 2.0 and 3.0 are long dead, but people still say "SSL certificate". TLS 1.0 and 1.1 were formally deprecated in 2021 (RFC 8996). Today you want <strong>TLS 1.2 and 1.3</strong> only.</p>
+<h2 id="the-handshake-at-a-high-level">The handshake, at a high level</h2>
+<p>Before any data flows, client and server run a <strong>handshake</strong>. In it they agree on a version and a cipher suite, the server proves who it is with its certificate, and both sides derive the same session keys with a key exchange (module 01). Next to ECDHE you will see <strong>DHE</strong>, the same exchange with classic Diffie-Hellman maths instead of elliptic curves; "(EC)DHE" means either.</p>
+<figure><a href="files/tls-handshake.svg" target="_blank" rel="noopener"><img src="files/tls-handshake.svg" alt="The TLS 1.2 and TLS 1.3 handshakes side by side"></a><figcaption>The TLS 1.2 and TLS 1.3 handshakes side by side <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The differences that matter to you:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>TLS 1.2</th>
+<th>TLS 1.3 (RFC 8446, 2018)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round trips before data</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Key exchange</td>
+<td>RSA key transport or (EC)DHE, depending on config</td>
+<td>(EC)DHE in every normal handshake, so forward secrecy</td>
+</tr>
+<tr>
+<td>Ciphers</td>
+<td>Anything from strong AEAD to CBC with SHA-1, depending on config</td>
+<td>Only AEAD: AES-GCM, ChaCha20-Poly1305 (and rarely AES-CCM)</td>
+</tr>
+<tr>
+<td>Certificate on the wire</td>
+<td>In clear text</td>
+<td>Encrypted</td>
+</tr>
+<tr>
+<td>Room to misconfigure</td>
+<td>Large</td>
+<td>Small</td>
+</tr>
+</tbody>
+</table></div>
+<p>TLS 1.3 removed every option that had led to an attack. So the best single improvement for most servers is: turn TLS 1.3 on, and keep TLS 1.2 only with strong settings for older clients.</p>
+<h2 id="cipher-suites">Cipher suites</h2>
+<p>A <strong>cipher suite</strong> names the algorithms for one connection. In TLS 1.2 the OpenSSL-style name packs four choices together:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>ECDHE - RSA - AES128-GCM - SHA256
+  |      |        |          |
+  |      |        |          +-- hash used to derive the keys in the handshake
+  |      |        +------------- bulk encryption: AES-128 in GCM mode (AEAD)
+  |      +---------------------- authentication: the certificate has an RSA key
+  +----------------------------- key exchange: ephemeral elliptic-curve Diffie-Hellman
+</code></pre></div>
+
+<p>Now compare a suite that you will find on the lab server:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>AES128-SHA      = TLS_RSA_WITH_AES_128_CBC_SHA
+</code></pre></div>
+
+<p>No key exchange part in the short name means <strong>RSA key transport</strong>: the client encrypts the session secret with the server's RSA public key. The cipher is AES-128 in <strong>CBC</strong> mode with HMAC-SHA1 (module 01: CBC needs care, and these suites have a long history of padding attacks).</p>
+<p>TLS 1.3 suites are shorter, because the key exchange is always (EC)DHE and the certificate type is negotiated separately: <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, <code>TLS_CHACHA20_POLY1305_SHA256</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Two naming styles</p>
+<p>OpenSSL and nginx write <code>ECDHE-RSA-AES128-GCM-SHA256</code>. The official IANA name (IANA, the Internet Assigned Numbers Authority, keeps the registry of protocol names) is <code>TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256</code>, which Java and Go use. Same suite, two spellings.</p>
+</div>
+<details>
+<summary>Optional: what the hash in a TLS 1.2 suite name does</summary>
+<p>The last part of a TLS 1.2 suite name (<code>SHA256</code> in the example) is the hash used by the handshake's <strong>PRF</strong> (pseudo-random function): the recipe that stretches the shared secret from the key exchange into all the session keys. In old CBC suites such as <code>AES128-SHA</code>, the same <code>SHA</code> also names the HMAC that protects each record. TLS 1.3 uses HKDF, a standard key derivation function built from HMAC, for the same job.</p>
+</details>
+<h2 id="forward-secrecy">Forward secrecy</h2>
+<p>Imagine an attacker records all encrypted traffic to DocShare for a year, unreadable. Then they steal the server's private key, perhaps from an old backup.</p>
+<ul>
+<li>With <strong>RSA key transport</strong>, every session secret was encrypted with that one RSA key. The attacker decrypts the recorded handshakes, gets every session key, and reads <strong>a year of traffic</strong>.</li>
+<li>With <strong>ECDHE</strong>, every session used a fresh, throw-away key pair. The server's private key was only used to <em>sign</em> the handshake, not to protect the secret. The recorded traffic stays unreadable.</li>
+</ul>
+<p>That property is <strong>forward secrecy</strong> (sometimes "perfect forward secrecy", PFS). "Record now, decrypt later" is a real strategy for well-funded attackers, so forward secrecy is a must. In TLS 1.2 you get it only when the connection ends up on an ECDHE or DHE suite: the server must offer them and, if it imposes its own order, put them first. In TLS 1.3 you get it by default.</p>
+<h2 id="certificates-and-the-chain-of-trust">Certificates and the chain of trust</h2>
+<p>A <strong>certificate</strong> (in the X.509 format, the standard layout for certificates) is a signed statement: "this public key belongs to <code>docshare.example.com</code>, valid from date A to date B". The important fields:</p>
+<ul>
+<li><strong>Subject</strong> and <strong>Subject Alternative Name (SAN):</strong> the names the certificate is valid for. Browsers only look at the SAN; the old Common Name (CN) is ignored for hostname checks.</li>
+<li><strong>Issuer:</strong> who signed it.</li>
+<li><strong>Validity:</strong> not before, not after.</li>
+<li><strong>Public key:</strong> RSA 2048+ or ECDSA P-256 today.</li>
+<li><strong>Signature:</strong> the issuer's signature over all of the above.</li>
+</ul>
+<p>Who signs certificates? A <strong>certificate authority (CA)</strong>. Your operating system, browser and Java runtime ship a <strong>trust store</strong> with about 150 root certificates from CAs that were audited. Roots are kept offline, so they sign <strong>intermediate</strong> CAs, which sign server certificates:</p>
+<figure><a href="files/chain-of-trust.svg" target="_blank" rel="noopener"><img src="files/chain-of-trust.svg" alt="The chain of trust from a root CA to the server certificate"></a><figcaption>The chain of trust from a root CA to the server certificate <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>During the handshake the server sends its own certificate <strong>plus the intermediate(s)</strong>, but not the root: the client already has it. A common deployment bug is a server that forgets the intermediate. Browsers often hide this by fetching it themselves, but <code>curl</code>, Java and mobile apps fail. That is why an nginx <code>ssl_certificate</code> file should contain the full chain.</p>
+<p>Public certificates now live at most 200 days, and soon less, so renew them automatically with <strong>ACME</strong>, the protocol that lets a server request and renew its own certificates (Let's Encrypt uses it).</p>
+<details>
+<summary>Optional: who sets certificate lifetimes, and how ACME is used</summary>
+<p>The CA/Browser Forum (the group of certificate authorities and browser makers that writes the rules for public certificates) cut the maximum lifetime of public TLS certificates to 200 days from March 2026, and will cut it to 100 days in 2027 and 47 days in 2029. Manual renewal does not scale to that. ACME clients do it for you: certbot on a single server, cert-manager in Kubernetes, or your cloud's certificate service.</p>
+</details>
+<h3 id="what-the-client-must-check">What the client must check</h3>
+<p>Browsers and the usual HTTP clients (<code>curl</code>, Python <code>requests</code>, Node.js <code>https</code>, Java <code>HttpClient</code>) do checks 1, 2, 3 and 5 <strong>by default</strong>:</p>
+<ol>
+<li><strong>Chain:</strong> each signature is valid, up to a root in the trust store.</li>
+<li><strong>Hostname:</strong> the name you connected to is in the SAN.</li>
+<li><strong>Validity dates:</strong> today is between "not before" and "not after" for every certificate.</li>
+<li><strong>Revocation:</strong> the certificate was not cancelled (revoked) before its end date. This is the weak spot: most libraries skip this check unless you turn it on, which is one reason lifetimes keep getting shorter.</li>
+<li><strong>Usage:</strong> the certificate is meant for TLS server authentication.</li>
+</ol>
+<details>
+<summary>Optional: CRL, OCSP and stapling</summary>
+<p>There are two ways to publish revocations. A <strong>CRL</strong> is a list of revoked certificates that the CA publishes. <strong>OCSP</strong> is an online lookup for one certificate; a server can "staple" a fresh OCSP answer to its handshake so that clients do not have to ask. Browsers rely on their own pushed revocation lists, and Let's Encrypt shut down its OCSP service in 2025 in favour of CRLs. nginx's <code>ssl_stapling</code> setting only works with a certificate that names an OCSP responder.</p>
+</details>
+<h3 id="self-signed-certificates">Self-signed certificates</h3>
+<p>A <strong>self-signed</strong> certificate is signed by its own key: there is no CA vouching for it. Any attacker can make one for any name in one command. That is why clients reject them unless you <strong>explicitly</strong> trust that one certificate or your own private CA.</p>
+<p>The right ways to deal with them:</p>
+<ul>
+<li><strong>Local development:</strong> use a tool such as <code>mkcert</code>, which creates a local CA and adds it to your machine's trust store. Your code keeps full verification.</li>
+<li><strong>Internal services:</strong> run a private CA (for example HashiCorp Vault PKI, AWS Private CA, or step-ca) and give clients that CA's certificate as their trust anchor.</li>
+<li><strong>Never:</strong> turn verification off.</li>
+</ul>
+<details>
+<summary>Optional: mTLS in one paragraph</summary>
+<p>Normal TLS authenticates only the server. In <strong>mutual TLS (mTLS)</strong> the client also presents a certificate, and the server checks it against a CA it trusts. Service meshes (platform layers that handle traffic between internal services) use mTLS so that every service proves who it is (zero trust, Session 1). You will meet it again with API security in Session 11.</p>
+</details>
+<h2 id="developer-mistakes-that-switch-tls-off">Developer mistakes that switch TLS off</h2>
+<p>The most common TLS bug in application code is not a weak cipher. It is a developer who hit <code>certificate verify failed</code> on a test server and pasted the first answer from the web.</p>
+<figure><a href="files/verify-off-mitm.svg" target="_blank" rel="noopener"><img src="files/verify-off-mitm.svg" alt="What happens when a client stops checking certificates"></a><figcaption>What happens when a client stops checking certificates <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Vulnerable (Python):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">requests</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"https://reports.internal/api"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">verify</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #79C0FF">False</span><span style="color: #E6EDF3">)</span>
+</code></pre></div>
+
+<p>Vulnerable (Node.js), two ways:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">https.request({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">host</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'reports.internal'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rejectUnauthorized</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">false</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cb);</span>
+<span style="color: #8B949E; font-style: italic">// or, for the whole process, in a start script or Dockerfile:</span>
+<span style="color: #8B949E; font-style: italic">// NODE_TLS_REJECT_UNAUTHORIZED=0 node server.js</span>
+</code></pre></div>
+
+<p>Vulnerable (Java): a "trust everything" manager and a hostname verifier that always says yes.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">TrustManager</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">trustAll</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">X509TrustManager()</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">checkClientTrusted</span><span style="color: #E6EDF3">(X509Certificate</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">a)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{}</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">checkServerTrusted</span><span style="color: #E6EDF3">(X509Certificate</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">a)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{}</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// accepts anything</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">X509Certificate</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">getAcceptedIssuers</span><span style="color: #E6EDF3">()</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">X509Certificate</span><span style="color: #FF7B72; font-weight: bold">[</span><span style="color: #A5D6FF">0</span><span style="color: #FF7B72; font-weight: bold">]</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}};</span>
+<span style="color: #E6EDF3">HttpsURLConnection.setDefaultHostnameVerifier((host,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">session)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-&gt;</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>Others: <code>curl -k</code> (<code>--insecure</code>) in scripts, <code>InsecureSkipVerify: true</code> in Go, a <code>ServerCertificateValidationCallback</code> returning <code>true</code> in .NET. All are <strong>CWE-295: Improper Certificate Validation</strong>.</p>
+<p>Fixed: keep verification on, and tell the client which <strong>extra</strong> CA to trust if the server uses a private one.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">requests</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"https://reports.internal/api"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">verify</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">"/etc/docshare/internal-ca.pem"</span><span style="color: #E6EDF3">)</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ca</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fs.readFileSync(</span><span style="color: #A5D6FF">'/etc/docshare/internal-ca.pem'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">https.request({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">host</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'reports.internal'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ca</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cb);</span><span style="color: #6E7681">     </span><span style="color: #8B949E; font-style: italic">// rejectUnauthorized stays true</span>
+</code></pre></div>
+
+<p>In Java, import the internal CA into a trust store file and point the JVM or your HTTP client at it (<code>-Djavax.net.ssl.trustStore=...</code>), instead of writing a TrustManager.</p>
+<div class="admonition warning">
+<p class="admonition-title">Search your code base for these strings</p>
+<p><code>verify=False</code>, <code>rejectUnauthorized: false</code>, <code>NODE_TLS_REJECT_UNAUTHORIZED</code>, <code>X509TrustManager</code>, <code>setDefaultHostnameVerifier</code>, <code>InsecureSkipVerify</code>, <code>curl -k</code>. Each hit needs a reason in writing, or a fix. They often hide in test helpers that later get copied into production code.</p>
+</div>
+<h2 id="server-configuration-the-mozilla-profiles">Server configuration: the Mozilla profiles</h2>
+<p>Choosing versions and suites by hand is error-prone. Mozilla's server-side TLS guidelines give ready-made profiles, and a generator writes the config for nginx, Apache, HAProxy and many more. The project now lives with the community <strong>TLSRef</strong> group: <a href="https://ssl-config.mozilla.org/">ssl-config.mozilla.org</a> redirects to <a href="https://configurator.tlsref.org/">configurator.tlsref.org</a>. The current guidelines (version 6.0) recommend two profiles:</p>
+<ul>
+<li><strong>Modern:</strong> TLS 1.3 only. For services whose clients are all recent.</li>
+<li><strong>Intermediate:</strong> the recommended default for general-purpose servers.</li>
+</ul>
+<p>The generator still offers a third profile, <strong>Old</strong>, as a last resort for very old clients. Do not use it.</p>
+<p>The <strong>intermediate</strong> profile, in short:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Intermediate (guidelines 6.0)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protocols</td>
+<td>TLS 1.2 and TLS 1.3</td>
+</tr>
+<tr>
+<td>TLS 1.3 suites</td>
+<td><code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, <code>TLS_CHACHA20_POLY1305_SHA256</code></td>
+</tr>
+<tr>
+<td>TLS 1.2 suites</td>
+<td>ECDHE only, with AES-GCM or ChaCha20-Poly1305, for ECDSA and RSA certificates (six suites)</td>
+</tr>
+<tr>
+<td>Key exchange groups</td>
+<td>X25519MLKEM768, X25519, P-256 (prime256v1), P-384 (secp384r1)</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>ECDSA P-256 (preferred) or RSA 2048</td>
+</tr>
+<tr>
+<td>Certificate lifetime</td>
+<td>90 days recommended, at most 366</td>
+</tr>
+<tr>
+<td>Cipher order</td>
+<td>Client chooses (<code>ssl_prefer_server_ciphers off</code>): every suite on the list is strong</td>
+</tr>
+<tr>
+<td>HSTS</td>
+<td><code>max-age=63072000</code> (two years)</td>
+</tr>
+<tr>
+<td>OCSP stapling</td>
+<td>On</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>X25519MLKEM768</code> is a newer key exchange group built to resist future quantum computers. It needs OpenSSL 3.5 or newer: on older builds, leave it out of the list.</p>
+<details>
+<summary>Optional: more on X25519MLKEM768 and DHE parameters</summary>
+<p><code>X25519MLKEM768</code> is a <em>hybrid</em> post-quantum key exchange: it runs classic X25519 and the new ML-KEM-768 side by side, so the connection stays safe as long as either one holds. "Record now, decrypt later" attackers are the reason to start early. The generator leaves the group out when you enter an OpenSSL version older than 3.5. There are no DHE suites in the intermediate profile, so no <code>ssl_dhparam</code> file is needed.</p>
+</details>
+<p><strong>HSTS</strong> (HTTP Strict Transport Security) is a response header, not a TLS setting, but it belongs here. It tells the browser: "for the next two years, only ever connect to me over HTTPS". Without it, the first request a user types as <code>docshare.example.com</code> goes out over plain HTTP, and an attacker on the network can keep the user on HTTP (<strong>SSL stripping</strong>).</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Strict-Transport-Security: max-age=63072000; includeSubDomains</span>
+</code></pre></div>
+
+<p>Add <code>includeSubDomains</code> only when every subdomain serves HTTPS.</p>
+<h2 id="old-attacks-by-name">Old attacks, by name</h2>
+<p>Scanners and audit reports use these names. You only need to know what each attack needed, so you can tell whether a finding is real:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Year</th>
+<th>What it needed</th>
+<th>Gone if you...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BEAST</strong></td>
+<td>2011</td>
+<td>TLS 1.0 with CBC suites (predictable IV)</td>
+<td>disable TLS 1.0</td>
+</tr>
+<tr>
+<td><strong>LUCKY13</strong></td>
+<td>2013</td>
+<td>CBC suites in any TLS version: tiny timing differences in the padding and MAC check</td>
+<td>remove CBC suites (use only AEAD)</td>
+</tr>
+<tr>
+<td><strong>Heartbleed</strong> (CVE-2014-0160)</td>
+<td>2014</td>
+<td>A bug in OpenSSL 1.0.1 to 1.0.1f: the heartbeat extension leaked server memory, including private keys</td>
+<td>patch OpenSSL (a library bug, not a protocol flaw)</td>
+</tr>
+<tr>
+<td><strong>POODLE</strong></td>
+<td>2014</td>
+<td>SSL 3.0 with CBC padding, often reached by forcing a downgrade</td>
+<td>disable SSL 3.0</td>
+</tr>
+<tr>
+<td><strong>SWEET32</strong></td>
+<td>2016</td>
+<td>64-bit block ciphers (3DES, Blowfish) and long connections</td>
+<td>remove 3DES</td>
+</tr>
+<tr>
+<td><strong>Downgrade attacks</strong> (FREAK, Logjam, POODLE's fallback)</td>
+<td>2014-2015</td>
+<td>Servers that still accept old versions or "export" ciphers (suites made deliberately weak in the 1990s for US export rules)</td>
+<td>offer only TLS 1.2+ with strong suites; TLS 1.3 also signs the whole handshake</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pattern: every one of them is prevented by the intermediate profile plus up-to-date libraries.</p>
+<h2 id="testing-a-tls-configuration">Testing a TLS configuration</h2>
+<p>In this course you test by hand with two tools that are already on most machines: <strong>openssl s_client</strong>, which makes one TLS connection with the settings you choose and prints what happened, and <strong>curl</strong>, which shows what a normal client sees (certificate errors, response headers).</p>
+<details>
+<summary>Optional: TLS scanners</summary>
+<p>Scanners run hundreds of such checks in one go and give a grade. <strong>testssl.sh</strong> is a free command-line scanner that checks protocols, cipher suites, the certificate, HSTS and known attacks. <strong>SSL Labs Server Test</strong> does the same as a website, for public servers only. <strong>sslyze</strong> and <strong>nmap</strong> (<code>--script ssl-enum-ciphers</code>) are good for scripting. In a scanner report, "offered" next to an old protocol or weak suite is a finding and "not offered (OK)" is good.</p>
+</details>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># does the server still accept TLS 1.1? (OpenSSL 3 needs SECLEVEL=0 to even try;</span>
+<span style="color: #8B949E; font-style: italic"># macOS's built-in LibreSSL does not know that option: leave the -cipher part out)</span>
+openssl<span style="color: #6E7681"> </span>s_client<span style="color: #6E7681"> </span>-connect<span style="color: #6E7681"> </span>docshare.example.com:443<span style="color: #6E7681"> </span>-servername<span style="color: #6E7681"> </span>docshare.example.com<span style="color: #6E7681"> </span>-tls1_1<span style="color: #6E7681"> </span>-cipher<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'DEFAULT:@SECLEVEL=0'</span>
+<span style="color: #8B949E; font-style: italic"># show the certificate chain the server sends</span>
+openssl<span style="color: #6E7681"> </span>s_client<span style="color: #6E7681"> </span>-connect<span style="color: #6E7681"> </span>docshare.example.com:443<span style="color: #6E7681"> </span>-servername<span style="color: #6E7681"> </span>docshare.example.com<span style="color: #6E7681"> </span>-showcerts
+</code></pre></div>
+
+<p><code>-servername</code> sends <strong>SNI</strong> (Server Name Indication): the host name the client wants, so that a server hosting many sites can pick the right certificate. You can leave it out when you connect to an IP address.</p>
+<p>How to read a result:</p>
+<ul>
+<li>With <code>openssl s_client</code>, an accepted connection shows a real cipher name (<code>Cipher is AES128-SHA</code>). A refused one prints an error line, often with <code>alert</code>, and <code>Cipher is (NONE)</code>. <code>no protocols available</code> means your own client refused before sending anything, which proves nothing about the server.</li>
+<li>A server whose <strong>first choice</strong> has no forward secrecy is a finding even if it also supports ECDHE suites: clients get what the server prefers. Connect with a modern client and read the <code>Cipher</code> line.</li>
+<li>Certificate findings (expired, self-signed, wrong name) break every real client, so they rank high.</li>
+<li>A scanner's "VULNERABLE" line needs thought: scanners often add "likely mitigated". Check whether the attack's precondition really applies (see the table above).</li>
+</ul>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://configurator.tlsref.org/">TLSRef (formerly Mozilla) SSL Configuration Generator</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html">OWASP Transport Layer Security Cheat Sheet</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446: TLS 1.3</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/295.html">CWE-295: Improper Certificate Validation</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#what-tls-gives-you">What TLS gives you</a></li><li class="l2"><a href="#the-handshake-at-a-high-level">The handshake, at a high level</a></li><li class="l2"><a href="#cipher-suites">Cipher suites</a></li><li class="l2"><a href="#forward-secrecy">Forward secrecy</a></li><li class="l2"><a href="#certificates-and-the-chain-of-trust">Certificates and the chain of trust</a></li><li class="l3"><a href="#what-the-client-must-check">What the client must check</a></li><li class="l3"><a href="#self-signed-certificates">Self-signed certificates</a></li><li class="l2"><a href="#developer-mistakes-that-switch-tls-off">Developer mistakes that switch TLS off</a></li><li class="l2"><a href="#server-configuration-the-mozilla-profiles">Server configuration: the Mozilla profiles</a></li><li class="l2"><a href="#old-attacks-by-name">Old attacks, by name</a></li><li class="l2"><a href="#testing-a-tls-configuration">Testing a TLS configuration</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

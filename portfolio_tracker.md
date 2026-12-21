@@ -1,57 +1,41 @@
-# Bảng theo dõi Portfolio thực chiến
+# Bảng theo dõi tiến độ học AppSec
 
-> Lưu lại toàn bộ bằng chứng thực hành cụ thể (Lab, Custom Semgrep Rules, Threat Model, DevSecOps Pipeline, Pilot công ty, Chứng chỉ) để đo tiến bộ thực tế, báo cáo định kỳ cho sếp cùng xây dựng hồ sơ AppSec / DevSecOps.
-
----
-
-## 1. Mục tiêu Reskill theo cột mốc
-
-- **Mốc 1 (Tháng 1–2):**
-  - Hoàn thành Chương 1 (`01_web_foundation/`) cùng các bài cốt lõi Chương 2 (`02_app_vulnerabilities/`).
-  - Hoàn thành 30+ bài lab trên PortSwigger Web Security Academy (Access Control, SQLi, XSS, SSRF, Auth, JWT, CORS).
-  - Hoàn thành dự án pilot gắn Secret Scanning + SAST + SCA ở chế độ cảnh báo (`Warn`) trên 1 repository nội bộ.
-- **Mốc 2 (Tháng 3–5):**
-  - Hoàn thành Chương 3 (`03_appsec_process/`) cùng Chương 4 (`04_devsecops/`).
-  - Tự viết 1 bản Threat Model (DFD + STRIDE-A) cho hệ thống Web/AWS thực tế.
-  - Tự viết bộ tối thiểu 5 Custom Semgrep Rules (kèm file test `ruleid:` / `ok:`) cho Node.js/TypeScript.
-- **Mốc 3 (Tháng 6–12):**
-  - Hoàn thành Chương 5 (`05_container_security/`), Chương 6 (`06_aws_security/`) cùng Chương 7 (`07_ai_security/`).
-  - Đạt chứng chỉ **`AWS Certified Security – Specialty (SCS-C03)`**.
-  - Thực hiện 1 bài đánh giá bảo mật ứng dụng AI/LLM kèm kiểm thử Promptfoo.
+> Theo dõi tiến độ hoàn thiện toàn bộ **7 tuần tài liệu học tập kèm bài tập thực hành thiết kế mới (24 session / 53 file Markdown)** trong `output/` cùng các tài sản kỹ thuật tự xây dựng và lộ trình chứng chỉ nghề nghiệp.
 
 ---
 
-## 2. Tiến độ bài thực hành
+## 1. Tiến độ tài liệu lý thuyết 7 tuần (`output/`)
 
-| # | Bài thực hành | Chương liên quan | Kỹ năng kiểm chứng | Trạng thái | Đường dẫn |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Local Lab: HTTP, Cookie, JWT, CORS | `01_web_foundation/05_labs.md` | Quan sát HTTP bằng Burp Suite | Chưa làm | `labs/` |
-| 2 | Local Lab: Access Control (BOLA / IDOR) | `02_app_vulnerabilities/09_labs.md` | Exploit → Detect → Fix → Semgrep | Chưa làm | `labs/` |
-| 3 | Local Lab: SSRF trên Node.js | `02_app_vulnerabilities/09_labs.md` | Exploit → Allowlist → IMDSv2 | Chưa làm | `labs/` |
-| 4 | Local Lab: SQL Injection | `02_app_vulnerabilities/09_labs.md` | Exploit → Parameterized Query | Chưa làm | `labs/` |
-| 5 | PortSwigger Web Security Academy | Chương 1–2 | Manual testing bằng Burp Suite | 0 / 30 labs | `memo/portswigger/` |
-| 6 | DevSecOps Pipeline mẫu | `04_devsecops/07_labs.md` | Gitleaks + Semgrep + Trivy Pass/Fail | Chưa làm | `templates/devsecops_github_actions.yml` |
+| Tuần | Thư mục `output/` | Session lý thuyết | Số file mục tiêu | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tuần 1** | `output/week_01_foundations/` | `S01` Secure Design, `S02` Web Basics, `S03` Cryptography, `S04` Injection | 19 file | Đã hoàn thành (19/19 file) |
+| **Tuần 2** | `output/week_02_web_vulnerabilities/` | `S06` Browser-Side, `S07` Server-Side, `S08` Authorization, `S09` Authentication | 12 file | Chưa viết lại |
+| **Tuần 3** | `output/week_03_api_ai_threat_modeling/` | `S11` API Security, `S12` LLM Security, `S13` Agentic AI, `S14` Threat Modeling | 7 file | Chưa viết |
+| **Tuần 4** | `output/week_04_code_review_pentest/` | `S16` Secure Code Review (4 ngôn ngữ), `S17` SAST/Codex Security, `S18` Pentest Method | 6 file | Chưa viết |
+| **Tuần 5** | `output/week_05_devsecops/` | `S21` DevSecOps CI/CD, `S22` Pipeline Scanners, `S23` Supply Chain, `S24` Containers/K8s | 6 file | Chưa viết |
+| **Tuần 6** | `output/week_06_cloud_vuln_management/` | `S26` Cloud/IaC/Vault/OIDC, `S27` Vuln Mgmt, `S28` Triage, `S29` Communication | 6 file | Chưa viết |
+| **Tuần 7** | `output/week_07_appsec_role/` | `S31` AppSec Engineer Role, Compliance/Privacy, AI Governance | 3 file | Chưa viết |
 
 ---
 
-## 3. Tài sản kỹ thuật tự xây dựng
+## 2. Tài sản kỹ thuật tự xây dựng
 
 | Hạng mục | Mô tả sản phẩm | Đường dẫn lưu trữ | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| **Threat Model thực chiến #1** | DFD Mermaid + bảng STRIDE-A + ánh xạ ASVS 5.0 cho hệ thống Web/AWS | `memo/threat-models/` | Chưa làm |
-| **Bộ Custom Semgrep Rules** | 5+ rules phát hiện lỗ hổng Node.js/TypeScript kèm file test `ruleid:` / `ok:` | `labs/semgrep-rules/` | Chưa làm |
-| **Template DevSecOps Pipeline** | GitHub Actions hoàn chỉnh: Gitleaks + Semgrep + Trivy + SBOM | `templates/devsecops_github_actions.yml` | Đã có bản mẫu |
-| **Báo cáo Code Audit thực chiến** | Báo cáo review PR/Repo theo quy trình 5 pha lọc False Positive | `memo/audits/` | Chưa làm |
-| **Dự án Pilot tại công ty** | Báo cáo áp dụng DevSecOps scan chế độ `Warn` trên 1 repo nội bộ | `memo/company-pilot/` | Chưa làm |
+| **Hệ thống 11 Security Skills** | Phủ trọn 24 session lý thuyết AppSec Training cùng chuẩn chính thống cuối 2026 | `.agents/skills/` | Đã hoàn thiện |
+| **Local Docker Labs (`127.0.0.1`)** | Chuỗi lab `app-vulnerable` đối chiếu `app-fixed` kèm automated security tests | `labs/` | Chưa làm |
+| **Bộ Custom Semgrep Rules** | Custom rules cho Node.js/Java/Python/Go kèm file test `ruleid:` / `ok:` | `labs/semgrep-rules/` | Chưa làm |
+| **Template DevSecOps Pipeline** | GitHub Actions / GitLab CI hoàn chỉnh: Gitleaks + Semgrep + Trivy + SBOM | `templates/devsecops_github_actions.yml` | Đã có bản mẫu |
+| **Threat Model thực chiến** | DFD Mermaid + bảng STRIDE-A + ánh xạ ASVS `v5.0.0` | `memo/threat-models/` | Chưa làm |
 | **Bộ test Promptfoo** | Kiểm thử chống Prompt Injection cho ứng dụng LLM mẫu | `labs/ai-security/` | Chưa làm |
 
 ---
 
-## 4. Tiến độ Chứng chỉ
+## 3. Tiến độ Chứng chỉ nghề nghiệp
 
 | Chứng chỉ | Mục tiêu thời gian | Ghi chú chuẩn bị | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| **AWS Certified Security – Specialty (`SCS-C03`)** | Tháng 6–9 | Dùng đúng khung đề `SCS-C03` hiện hành (không dùng `SCS-C02`) | Chưa thi |
+| **AWS Certified Security – Specialty (`SCS-C03`)** | Tháng 6–9 | Dùng đúng khung `SCS-C03` hiện hành (không dùng `SCS-C02`) | Chưa thi |
 | **PortSwigger BSCP** | Tháng 6–10 | Luyện trọn bộ Apprentice/Practitioner trên PortSwigger Academy | Chưa thi |
 | **CKS (Kubernetes Security)** | Tháng 10–15 | Phụ thuộc nhu cầu Kubernetes/EKS thực tế | Dự phòng |
 | **IPA 情報処理安全確保支援士 (`RISS / SC`)** | Tùy thị trường Nhật | Trao đổi chế độ hỗ trợ chứng chỉ với công ty | Dự phòng |

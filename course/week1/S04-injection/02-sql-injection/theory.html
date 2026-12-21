@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL injection</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 4, module 02: SQL injection. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 4</b> · Injection · Module 02</p><h1>SQL injection</h1><p class="meta"><span>Theory</span><span>About 40 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#sql-in-ten-minutes-for-testers">SQL in ten minutes, for testers</a></li><li class="l3"><a href="#select-and-where">SELECT and WHERE</a></li><li class="l3"><a href="#comments">Comments</a></li><li class="l3"><a href="#union">UNION</a></li><li class="l3"><a href="#order-by-a-number">ORDER BY a number</a></li><li class="l3"><a href="#the-database-describes-itself">The database describes itself</a></li><li class="l3"><a href="#dialect-differences-you-will-need">Dialect differences you will need</a></li><li class="l2"><a href="#finding-the-injection-point">Finding the injection point</a></li><li class="l3"><a href="#where-to-look">Where to look</a></li><li class="l2"><a href="#the-kinds-of-sql-injection">The kinds of SQL injection</a></li><li class="l3"><a href="#in-band-error-based">In-band: error-based</a></li><li class="l3"><a href="#in-band-union-based">In-band: UNION-based</a></li><li class="l3"><a href="#blind-boolean-based">Blind: boolean-based</a></li><li class="l3"><a href="#blind-time-based">Blind: time-based</a></li><li class="l3"><a href="#out-of-band">Out-of-band</a></li><li class="l2"><a href="#login-bypass">Login bypass</a></li><li class="l2"><a href="#second-order-sql-injection">Second-order SQL injection</a></li><li class="l2"><a href="#what-an-attacker-can-do-with-it">What an attacker can do with it</a></li><li class="l2"><a href="#fixing-sql-injection">Fixing SQL injection</a></li><li class="l3"><a href="#node-js">Node.js</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#when-a-value-cannot-be-a-parameter">When a value cannot be a parameter</a></li><li class="l3"><a href="#layers-that-limit-the-damage">Layers that limit the damage</a></li><li class="l2"><a href="#proving-the-fix">Proving the fix</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Enough SQL to read and write injection payloads: <code>SELECT</code>, <code>WHERE</code>, <code>UNION</code>, comments and the tables that describe the database</li>
+<li>The main kinds of SQL injection: in-band (error and UNION), blind (boolean and time) and out-of-band</li>
+<li>Two classic patterns you will meet in real apps: login bypass and second-order injection</li>
+<li>What an attacker can do with SQL injection, and why least privilege matters</li>
+<li>How to fix it in Node.js and Java (Python, Go and stored procedures for reference), including the parts of a query that cannot be parameters</li>
+</ul>
+<h2 id="sql-in-ten-minutes-for-testers">SQL in ten minutes, for testers</h2>
+<p>You have written SQL before, so this is a refresher with a tester's eye. A relational database keeps <strong>tables</strong>; each table has <strong>columns</strong>; each record is a <strong>row</strong>. Here is part of the DocShare <code>users</code> table:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>email</th>
+<th>password_hash</th>
+<th>role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>admin@docshare.local</td>
+<td>$2b$12$Kq3…</td>
+<td>admin</td>
+</tr>
+<tr>
+<td>2</td>
+<td>alice@docshare.local</td>
+<td>$2b$12$Zz9…</td>
+<td>user</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="select-and-where">SELECT and WHERE</h3>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">WHERE</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">role</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'admin'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">AND</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&gt;</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">;</span>
+</code></pre></div>
+
+<p>Three details matter for injection:</p>
+<ul>
+<li><strong>Text values sit inside single quotes</strong> (<code>'admin'</code>). Numbers do not (<code>id &gt; 0</code>). So the first question for any injection point is: is my input inside quotes or not? Inside quotes, you need a <code>'</code> to break out. Outside quotes, you do not need anything: <code>5 OR 1=1</code> is already code.</li>
+<li><strong><code>AND</code> is evaluated before <code>OR</code></strong>, just like <code>*</code> before <code>+</code> in arithmetic. <code>a AND b OR c</code> means <code>(a AND b) OR c</code>. Many payloads depend on this.</li>
+<li><strong>A condition that is always true</strong> (<code>1=1</code>, <code>'a'='a'</code>) makes <code>WHERE</code> match every row.</li>
+</ul>
+<h3 id="comments">Comments</h3>
+<p>A comment tells the database to ignore the rest of the line. Attackers use it to cut off the part of the query that comes after their input.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Database</th>
+<th>Line comment</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MySQL, MariaDB</td>
+<td><code>--</code> or <code>#</code></td>
+<td><code>--</code> needs a space after it</td>
+</tr>
+<tr>
+<td>PostgreSQL, SQLite, SQL Server, Oracle</td>
+<td><code>--</code></td>
+<td>no space needed</td>
+</tr>
+<tr>
+<td>all of them</td>
+<td><code>/* ... */</code></td>
+<td>block comment</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="union">UNION</h3>
+<p><code>UNION</code> glues the rows of two <code>SELECT</code> statements into one result:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">documents</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">WHERE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">owner_id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">2</span>
+<span style="color: #FF7B72">UNION</span>
+<span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users;</span>
+</code></pre></div>
+
+<p>The second <code>SELECT</code> must return the <strong>same number of columns</strong> as the first, and in most databases the <strong>types must be compatible</strong> (text under text, numbers under numbers). <code>NULL</code> fits any type, which is why attackers fill unused columns with <code>NULL</code>. SQLite, which Juice Shop uses, does not care about types at all.</p>
+<h3 id="order-by-a-number">ORDER BY a number</h3>
+<p><code>ORDER BY 2</code> sorts by the second column of the result. If you ask for a column that does not exist, the database complains (MariaDB says <code>Unknown column '3' in 'ORDER BY'</code>). Testers use this to count the columns of a query they cannot see: <code>ORDER BY 1</code>, <code>ORDER BY 2</code>, and so on until it fails.</p>
+<h3 id="the-database-describes-itself">The database describes itself</h3>
+<p>Every database keeps tables about its own tables. Once you can run your own <code>SELECT</code>, these tell you what else there is to read:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Database</th>
+<th>List tables</th>
+<th>List columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MySQL, PostgreSQL, SQL Server</td>
+<td><code>information_schema.tables</code></td>
+<td><code>information_schema.columns</code></td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td><code>sqlite_master</code> (also called <code>sqlite_schema</code>)</td>
+<td>the <code>sql</code> column holds each <code>CREATE TABLE</code> statement</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td><code>all_tables</code></td>
+<td><code>all_tab_columns</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dialect-differences-you-will-need">Dialect differences you will need</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>MySQL, MariaDB</th>
+<th>PostgreSQL</th>
+<th>SQL Server</th>
+<th>SQLite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Join two strings</td>
+<td><code>CONCAT(a, b)</code></td>
+<td><code>a || b</code></td>
+<td><code>a + b</code></td>
+<td><code>a || b</code></td>
+</tr>
+<tr>
+<td>Version</td>
+<td><code>@@version</code></td>
+<td><code>version()</code></td>
+<td><code>@@version</code></td>
+<td><code>sqlite_version()</code></td>
+</tr>
+<tr>
+<td>Wait 5 seconds</td>
+<td><code>SLEEP(5)</code></td>
+<td><code>pg_sleep(5)</code></td>
+<td><code>WAITFOR DELAY '0:0:5'</code></td>
+<td>no built-in sleep</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note that <code>||</code> means "or" in MySQL by default, not "join strings". Error messages and these differences are how testers work out which database is behind an app.</p>
+<h2 id="finding-the-injection-point">Finding the injection point</h2>
+<p>In module 01 you met the four signals: special characters, errors, true/false differences and time differences. With SQL, the first probe is almost always a single quote. Then you work out the <strong>shape</strong> of the query around your input, because your payload must leave a valid query behind.</p>
+<p>Take the DocShare search from module 01. It now returns four columns, and the query is:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">size_bytes,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">created_at</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">documents</span>
+<span style="color: #FF7B72">WHERE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">owner_id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">7</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">AND</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">LIKE</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'%&lt;your input&gt;%'</span>
+</code></pre></div>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>You send</th>
+<th>The database sees the end of the query as</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>budget</code></td>
+<td><code>title LIKE '%budget%'</code></td>
+<td>normal results</td>
+</tr>
+<tr>
+<td><code>'</code></td>
+<td><code>title LIKE '%'%'</code></td>
+<td>syntax error: an extra quote</td>
+</tr>
+<tr>
+<td><code>' --</code></td>
+<td><code>title LIKE '%' --%'</code></td>
+<td>valid again: every document of user 7</td>
+</tr>
+<tr>
+<td><code>' OR 1=1 --</code></td>
+<td><code>title LIKE '%' OR 1=1 --%'</code></td>
+<td>every document of every user</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third line is the key step: you broke the query with a quote, then <strong>repaired</strong> it with a comment. A query you can break and repair at will is a query you control.</p>
+<p>Real queries are often more complex. If your input sits inside parentheses, you also have to close them before you add your own SQL, or the database reports an unbalanced bracket. When you have the source code, as you will in the lab, read the query and count the quotes and brackets around the input.</p>
+<h3 id="where-to-look">Where to look</h3>
+<p>Test every input that might reach a query, not only the search box:</p>
+<ul>
+<li><strong>Query parameters and form fields:</strong> search, filters, <code>id=42</code>, <code>page=2</code>.</li>
+<li><strong>JSON fields:</strong> including numbers. <code>{"productId": 5}</code> may be glued into SQL as <code>5 OR 1=1</code>.</li>
+<li><strong>Sort and filter options:</strong> <code>sort=price</code>, <code>order=desc</code>, <code>columns=name,email</code>. These often go into parts of the query that developers cannot parameterize, so they are built with strings.</li>
+<li><strong>Cookies and headers:</strong> a tracking cookie or <code>X-Forwarded-For</code> that gets logged to a database table.</li>
+<li><strong>Values saved earlier:</strong> a username or address that another feature reads back later (second-order, below).</li>
+</ul>
+<p>For each input, compare three requests: the normal value, the value with a quote, and the value with a quote plus a repair (a comment, or a second quote). If the second fails and the third works again, you have found an injection point.</p>
+<div class="admonition tip">
+<p class="admonition-title">Encode your payloads in URLs</p>
+<p>In a query string, spaces, <code>#</code>, <code>&amp;</code> and <code>+</code> have special meanings. In Burp Repeater, select the payload and press Ctrl+U (Cmd+U on macOS) to URL-encode it, or use <code>+</code> or <code>%20</code> for spaces. If a payload "does nothing", check the encoding first.</p>
+</div>
+<h2 id="the-kinds-of-sql-injection">The kinds of SQL injection</h2>
+<p>SQL injection is one bug with several ways to get the data out. Testers name them by the channel the data travels through.</p>
+<figure><a href="files/sqli-types.svg" target="_blank" rel="noopener"><img src="files/sqli-types.svg" alt="In-band, blind and out-of-band SQL injection"></a><figcaption>In-band, blind and out-of-band SQL injection <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<h3 id="in-band-error-based">In-band: error-based</h3>
+<p>Some apps show database errors to the user. You can turn that into a data leak by making the database put the value you want <strong>inside</strong> the error message. In PostgreSQL, converting text to a number does it:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">AND</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">CAST</span><span style="color: #E6EDF3">((</span><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">LIMIT</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">AS</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">int)</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">--</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>ERROR: invalid input syntax for type integer: "admin@docshare.local"
+</code></pre></div>
+
+<p>MySQL has its own tricks, such as <code>EXTRACTVALUE</code>, which reports <code>XPATH syntax error: '~admin@docshare.local'</code>. One request leaks one value. The fix is the same as for every kind: parameters. Hiding errors from users is a good second layer, but it only pushes the attacker towards blind techniques.</p>
+<h3 id="in-band-union-based">In-band: UNION-based</h3>
+<p>If the page shows the rows a query returns, you can add rows of your own with <code>UNION</code>. It takes three steps:</p>
+<ol>
+<li><strong>Count the columns</strong> of the original query with <code>ORDER BY n</code>, or by adding <code>NULL</code>s to a <code>UNION SELECT</code> until the error stops.</li>
+<li><strong>Find the columns the page displays.</strong> Put recognisable values in each position (<code>1, 2, 3, ...</code> or <code>'aaa'</code>) and see which ones appear.</li>
+<li><strong>Read the data.</strong> First the list of tables, then the columns of the interesting table, then the rows.</li>
+</ol>
+<figure><a href="files/union-columns.svg" target="_blank" rel="noopener"><img src="files/union-columns.svg" alt="A UNION payload must match the number and types of the original columns"></a><figcaption>A UNION payload must match the number and types of the original columns <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>For the DocShare search (four columns, PostgreSQL), the steps look like this:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">-- 1. count: ORDER BY 4 works, ORDER BY 5 fails</span>
+<span style="color: #A5D6FF">' ORDER BY 5 --</span>
+<span style="color: #A5D6FF">-- 2 and 3. list the tables, then read the users table</span>
+<span style="color: #A5D6FF">zzz'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">UNION</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">NULL</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">table_name</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">NULL</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">NULL</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">information_schema.tables</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">WHERE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">table_schema</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'public'</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">--</span>
+<span style="color: #E6EDF3">zzz</span><span style="color: #A5D6FF">' UNION SELECT NULL, email || '</span><span style="color: #E6EDF3">:</span><span style="color: #F85149">'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">password_hash,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">NULL</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">NULL</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">--</span>
+</code></pre></div>
+
+<p>The <code>zzz</code> makes the original part of the query return nothing, so only your rows are left in the response. Joining two columns into one text value (<code>||</code>, or <code>CONCAT</code> in MySQL) lets you read two columns through a single displayed column.</p>
+<h3 id="blind-boolean-based">Blind: boolean-based</h3>
+<p>Often the page shows no data from the query at all. DocShare has an endpoint used by the signup form:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">GET</span> <span style="color: #FF7B72">/api/users/exists?email=alice@docshare.local</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+
+HTTP/1.1 200 OK
+{"exists": true}
+</code></pre></div>
+
+<p>If <code>email</code> is injectable, the response is a one-bit answer to any question you can write in SQL. Say this endpoint runs on MySQL. You ask "is the first character of the admin's password hash a <code>$</code>?":</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">alice</span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">docshare.</span><span style="color: #FF7B72">local</span><span style="color: #A5D6FF">' AND SUBSTRING((SELECT password_hash FROM users WHERE email='</span><span style="color: #FF7B72">admin</span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">docshare.</span><span style="color: #FF7B72">local</span><span style="color: #A5D6FF">'),1,1) = '</span><span style="color: #F85149">$'</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">-- -</span>
+</code></pre></div>
+
+<p>The <code>-- -</code> at the end is a MySQL comment. MySQL needs a space after <code>--</code>, and the last dash only makes that space visible.</p>
+<p><code>{"exists": true}</code> means yes, <code>{"exists": false}</code> means no. Character by character, hundreds of requests later, you have the whole hash. Nobody does that by hand: a short script, or a binary search with <code>&gt;</code> instead of <code>=</code>, cuts the work down.</p>
+<h3 id="blind-time-based">Blind: time-based</h3>
+<p>Sometimes even the true and false answers look identical. Then you make the database <strong>wait</strong> when the answer is yes:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">alice</span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">docshare.</span><span style="color: #FF7B72">local</span><span style="color: #A5D6FF">' AND IF(SUBSTRING((SELECT password_hash FROM users WHERE email='</span><span style="color: #FF7B72">admin</span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">docshare.</span><span style="color: #FF7B72">local</span><span style="color: #A5D6FF">'),1,1) = '</span><span style="color: #F85149">$'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SLEEP(</span><span style="color: #A5D6FF">5</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">-- -</span>
+</code></pre></div>
+
+<p>A yes takes about 5 seconds; a no comes back at once. Networks are noisy, so repeat a test before you trust it, and use a delay that stands out from the app's normal response time. Time-based tests are slow and they load the server, which is one more reason to keep them away from shared systems.</p>
+<h3 id="out-of-band">Out-of-band</h3>
+<p>Out-of-band means the database server sends the data somewhere else: it looks up a DNS name such as <code>&lt;stolen-value&gt;.attacker.example</code>, or makes an HTTP request to a server the attacker controls. This needs database features that can reach the network (for example <code>xp_dirtree</code> in SQL Server or <code>UTL_HTTP</code> in Oracle) and a database server that is allowed to talk to the internet. It is rare, but it is fast when blind extraction is too slow, and it works when the query runs in a background job whose result you never see. Blocking outbound traffic from database servers stops it.</p>
+<h2 id="login-bypass">Login bypass</h2>
+<p>Here is an older DocShare login. It hashes the password, then asks the database for a user with that email and hash:</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.post(</span><span style="color: #A5D6FF">'/api/login'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">password</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body;</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`SELECT id, role FROM users</span>
+<span style="color: #A5D6FF">               WHERE email = '${</span><span style="color: #E6EDF3">email</span><span style="color: #A5D6FF">}' AND password_hash = '${</span><span style="color: #E6EDF3">fastHash(password)</span><span style="color: #A5D6FF">}'`</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(sql);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(rows.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">401</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Invalid email or password'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">req.session.userId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows[</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">].id;</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ok</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>The code trusts one idea: "if the query returns a row, the password was right". Injection breaks exactly that idea.</p>
+<figure><a href="files/login-query-tree.svg" target="_blank" rel="noopener"><img src="files/login-query-tree.svg" alt="The same login query before and after injection"></a><figcaption>The same login query before and after injection <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<ul>
+<li><code>' OR 1=1--</code> as the email makes <code>WHERE</code> true for every row. The app takes the first row, which is very often the first account ever created: the admin.</li>
+<li><code>admin@docshare.local'--</code> logs in as that one chosen user: the comment removes the password check.</li>
+</ul>
+<p>Notice which field is injectable. The password goes through <code>fastHash()</code> first, so the attacker's quotes never reach the query: a hash contains only hex characters. The email goes in as it is. When you test a login, try every field, and when you read the code, check what happens to each field before it reaches the query.</p>
+<div class="admonition note">
+<p class="admonition-title">Two bugs in one login</p>
+<p>This login also compares a fast hash inside the database. Session 3 explains why password hashes must be slow and salted (bcrypt, scrypt, Argon2) and checked in code with the library's compare function. A login that first loads the user by email, then calls <code>bcrypt.compare()</code>, is also much harder to bypass with injection.</p>
+</div>
+<h2 id="second-order-sql-injection">Second-order SQL injection</h2>
+<p>Second-order injection is stored first and fires later. The first query is safe; the second one trusts data that came from your own database.</p>
+<p>DocShare lets users pick a username at signup. The signup code uses parameters, so the value <code>admin'--</code> is stored exactly as typed. Weeks later, the user changes their password:</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.post(</span><span style="color: #A5D6FF">'/api/password'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">me</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(</span><span style="color: #A5D6FF">'SELECT username FROM users WHERE id = $1'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[req.user.id]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">username</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">me.rows[</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">].username;</span><span style="color: #6E7681">          </span><span style="color: #8B949E; font-style: italic">// "it comes from our database, so it is safe"</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">newHash</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">bcrypt.hash(req.body.newPassword,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(</span><span style="color: #A5D6FF">`UPDATE users SET password_hash = '${</span><span style="color: #E6EDF3">newHash</span><span style="color: #A5D6FF">}' WHERE username = '${</span><span style="color: #E6EDF3">username</span><span style="color: #A5D6FF">}'`</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">204</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>The <code>UPDATE</code> becomes <code>... WHERE username = 'admin'--'</code>, and the attacker has just set the admin's password. A scanner that only looks at the response of the signup request finds nothing, because the bug fires in a different request.</p>
+<p>The lesson: <strong>parameterize every query</strong>, not only the ones that touch the request. Data that a user wrote yesterday is still user data today.</p>
+<h2 id="what-an-attacker-can-do-with-it">What an attacker can do with it</h2>
+<p>SQL injection gives the attacker the database rights of your application. What that means depends on what those rights are:</p>
+<ul>
+<li><strong>Read data</strong>: every table the app account can read. Users, password hashes, tokens, personal data, other customers' records.</li>
+<li><strong>Bypass logic</strong>: log in as anyone, skip checks that are done in SQL.</li>
+<li><strong>Change data</strong>: when the injection is in an <code>UPDATE</code> or <code>INSERT</code>, or the driver allows several statements in one call (stacked queries).</li>
+<li><strong>Deny service</strong>: heavy queries and <code>SLEEP</code> calls tie up the database.</li>
+<li><strong>Reach the server</strong>: with high privileges, some databases can read or write files or run commands: <code>LOAD_FILE</code> and <code>INTO OUTFILE</code> in MySQL, <code>COPY ... FROM PROGRAM</code> in PostgreSQL, <code>xp_cmdshell</code> in SQL Server. All of these need privileges a normal app account should never have.</li>
+</ul>
+<p>This is not theory. In 2023, a SQL injection in the MOVEit Transfer file-sharing product (CVE-2023-34362) was used by a ransomware group to steal data from a very large number of organisations worldwide. It was one injectable query in a product that many companies trusted with sensitive files.</p>
+<h2 id="fixing-sql-injection">Fixing SQL injection</h2>
+<p>The fix is the same in every language: <strong>send the SQL text and the values separately</strong>. The database driver calls this a parameterized query, a prepared statement or bind parameters. The SQL text contains only placeholders, and the values can never change its structure.</p>
+<h3 id="node-js">Node.js</h3>
+<p>Fixed, with mysql2 (MySQL, MariaDB):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[rows]</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pool.execute(</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">'SELECT id, role FROM users WHERE email = ? AND status = ?'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">[email,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'active'</span><span style="color: #E6EDF3">]</span>
+<span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>Fixed, with pg (PostgreSQL):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pool.query(</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">'SELECT id, role FROM users WHERE email = $1 AND status = $2'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">[email,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'active'</span><span style="color: #E6EDF3">]</span>
+<span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>Fixed, with a Sequelize raw query (Juice Shop uses Sequelize):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// replacements: Sequelize escapes the values and puts them in the SQL text</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sequelize.query(</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">'SELECT id, role FROM users WHERE email = :email'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">replacements</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">type</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">QueryTypes.SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">);</span>
+
+<span style="color: #8B949E; font-style: italic">// bind: the values travel to the database separately from the SQL text</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users2</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sequelize.query(</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">'SELECT id, role FROM users WHERE email = $email'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">bind</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">type</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">QueryTypes.SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>Both options are safe for values. Bind parameters are the "real" separation done by the database; replacements are escaping done carefully by the library. The danger is always the same line: a template literal (<code>`... '${email}'`</code>) passed to <code>query()</code>.</p>
+<h3 id="java">Java</h3>
+<p>Fixed, with JDBC:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"SELECT id, role FROM users WHERE email = ? AND status = ?"</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(PreparedStatement</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ps</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">conn.prepareStatement(sql))</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">ps.setString(</span><span style="color: #A5D6FF">1</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">ps.setString(</span><span style="color: #A5D6FF">2</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"active"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(ResultSet</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ps.executeQuery())</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #8B949E; font-style: italic">// read rows</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p><code>prepareStatement</code> only protects you if the SQL string itself has no user data in it. <code>conn.prepareStatement("... '" + email + "'")</code> is just as vulnerable as before.</p>
+<p>Fixed, with JPA and Spring Data:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">List</span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #E6EDF3">User</span><span style="color: #FF7B72; font-weight: bold">&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">em.createQuery(</span>
+<span style="color: #6E7681">        </span><span style="color: #A5D6FF">"SELECT u FROM User u WHERE u.email = :email"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">User.class)</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">.setParameter(</span><span style="color: #A5D6FF">"email"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email)</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">.getResultList();</span>
+
+<span style="color: #8B949E; font-style: italic">// Spring Data: a derived query, or @Query with a named parameter</span>
+<span style="color: #E6EDF3">User</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">findByEmail</span><span style="color: #E6EDF3">(String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email);</span>
+
+<span style="color: #D2A8FF; font-weight: bold">@Query</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">"SELECT u FROM User u WHERE u.email = :email"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #E6EDF3">User</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">findUser</span><span style="color: #E6EDF3">(</span><span style="color: #D2A8FF; font-weight: bold">@Param</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">"email"</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email);</span>
+</code></pre></div>
+
+<p>JPQL and HQL are query languages too: building them with <code>+</code> causes the same bug. Module 03 covers ORMs in detail.</p>
+<details>
+<summary>Other languages (skim)</summary>
+<p>The same rule in Python, Go and SQL Server stored procedures. Read it closely when you work in one of them.</p>
+<h3 id="python">Python</h3>
+<p>Fixed, with a DB-API driver such as psycopg (PostgreSQL):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">cur</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">execute(</span>
+    <span style="color: #A5D6FF">"SELECT id, role FROM users WHERE email = %s AND status = %s"</span><span style="color: #E6EDF3">,</span>
+    <span style="color: #E6EDF3">(email,</span> <span style="color: #A5D6FF">"active"</span><span style="color: #E6EDF3">),</span>
+<span style="color: #E6EDF3">)</span>
+</code></pre></div>
+
+<p>The <code>%s</code> here is a placeholder for the driver, not Python string formatting. The values go in the second argument. These two lines look almost the same and are completely different:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">cur</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">execute(</span><span style="color: #A5D6FF">"SELECT id FROM users WHERE email = %s"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">(email,))</span>    <span style="color: #8B949E; font-style: italic"># safe: driver binds email</span>
+<span style="color: #E6EDF3">cur</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">execute(</span><span style="color: #A5D6FF">"SELECT id FROM users WHERE email = '%s'"</span> <span style="color: #FF7B72; font-weight: bold">%</span> <span style="color: #E6EDF3">email)</span>    <span style="color: #8B949E; font-style: italic"># vulnerable: Python builds the string</span>
+</code></pre></div>
+
+<p>The <code>sqlite3</code> module uses <code>?</code> instead of <code>%s</code>. Never use f-strings, <code>%</code> or <code>.format()</code> to build SQL.</p>
+<p>Fixed, with SQLAlchemy:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">sqlalchemy</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">select,</span> <span style="color: #E6EDF3">text</span>
+
+<span style="color: #E6EDF3">user</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">session</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">execute(select(User)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">where(User</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">email</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #E6EDF3">email))</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">scalar_one_or_none()</span>
+
+<span style="color: #E6EDF3">rows</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">session</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">execute(</span>
+    <span style="color: #E6EDF3">text(</span><span style="color: #A5D6FF">"SELECT id, role FROM users WHERE email = :email"</span><span style="color: #E6EDF3">),</span>
+    <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"email"</span><span style="color: #E6EDF3">:</span> <span style="color: #E6EDF3">email},</span>
+<span style="color: #E6EDF3">)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">all()</span>
+</code></pre></div>
+
+<h3 id="go">Go</h3>
+<p>Fixed, with <code>database/sql</code>:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">var</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">int</span>
+<span style="color: #FF7B72">var</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">role</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">string</span>
+<span style="color: #E6EDF3">err</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">:=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.QueryRowContext(ctx,</span>
+<span style="color: #6E7681">    </span><span style="color: #A5D6FF">"SELECT id, role FROM users WHERE email = $1"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">// PostgreSQL drivers use $1</span>
+<span style="color: #E6EDF3">).Scan(</span><span style="color: #FF7B72; font-weight: bold">&amp;</span><span style="color: #E6EDF3">id,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&amp;</span><span style="color: #E6EDF3">role)</span>
+<span style="color: #8B949E; font-style: italic">// MySQL drivers use ? instead: "... WHERE email = ?"</span>
+</code></pre></div>
+
+<p>The vulnerable Go version uses <code>fmt.Sprintf("... WHERE email = '%s'", email)</code>. If you see <code>Sprintf</code> near <code>Query</code>, look closer.</p>
+<h3 id="stored-procedures-are-not-automatically-safe">Stored procedures are not automatically safe</h3>
+<p>A stored procedure is SQL code saved in the database. Calling one with parameters is safe, but only if the procedure does not build SQL from strings inside itself.</p>
+<p>Vulnerable (SQL Server):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">CREATE</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">PROCEDURE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SearchDocs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">term</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">NVARCHAR(</span><span style="color: #A5D6FF">100</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">AS</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">EXEC</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'SELECT id, title FROM documents WHERE title LIKE ''%'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">term</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'%'''</span><span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">CREATE</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">PROCEDURE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SearchDocs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">term</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">NVARCHAR(</span><span style="color: #A5D6FF">100</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">AS</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">FROM</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">documents</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">WHERE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">LIKE</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'%'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">@</span><span style="color: #E6EDF3">term</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'%'</span><span style="color: #E6EDF3">;</span>
+</code></pre></div>
+
+<p>In the fixed version <code>@term</code> is a value in a normal query. If you truly need dynamic SQL inside a procedure, use <code>sp_executesql</code> with parameters. And the app must call the procedure with parameters too: building <code>"EXEC SearchDocs '" + term + "'"</code> in application code is still injection.</p>
+</details>
+<h3 id="when-a-value-cannot-be-a-parameter">When a value cannot be a parameter</h3>
+<p>Placeholders stand for <strong>values</strong>. They cannot stand for table names, column names, <code>ASC</code>/<code>DESC</code> or SQL keywords. That is why sorting is a common place for injection that survives a "we use prepared statements everywhere" policy.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// /api/docs?sort=created_at  -&gt; the column name comes from the URL</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`SELECT id, title FROM documents WHERE owner_id = $1 ORDER BY ${</span><span style="color: #E6EDF3">req.query.sort</span><span style="color: #A5D6FF">}`</span><span style="color: #E6EDF3">;</span>
+</code></pre></div>
+
+<p>Fixed, with an allowlist:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SORTS</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Map([</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">[</span><span style="color: #A5D6FF">'name'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'title ASC'</span><span style="color: #E6EDF3">],</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">[</span><span style="color: #A5D6FF">'newest'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'created_at DESC'</span><span style="color: #E6EDF3">],</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">[</span><span style="color: #A5D6FF">'largest'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'size_bytes DESC'</span><span style="color: #E6EDF3">],</span>
+<span style="color: #E6EDF3">]);</span>
+
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">orderBy</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SORTS.get(req.query.sort)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">??</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'created_at DESC'</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">`SELECT id, title FROM documents WHERE owner_id = $1 ORDER BY ${</span><span style="color: #E6EDF3">orderBy</span><span style="color: #A5D6FF">}`</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">[req.user.id]</span>
+<span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>The user picks a <strong>key</strong>; the SQL comes from a value you wrote. Nothing the user types ever reaches the query. Use the same approach for table names, for example when a report lets users choose a dataset.</p>
+<p>One more trap: in a <code>LIKE</code> search, the characters <code>%</code> and <code>_</code> keep their wildcard meaning even inside a parameter. That is not injection (the user cannot add SQL), but if a search must match literally, escape those two characters in the value.</p>
+<h3 id="layers-that-limit-the-damage">Layers that limit the damage</h3>
+<p>Parameters fix the bug. These layers make the next bug less harmful:</p>
+<ul>
+<li><strong>Least privilege:</strong> the app's database account reads and writes only its own tables. No schema changes, no file access, no superuser. A separate account for migrations.</li>
+<li><strong>No database errors in responses:</strong> log them on the server, show users a generic message.</li>
+<li><strong>Type and format validation:</strong> an <code>id</code> is an integer, a <code>sort</code> key is in the list. Validate JSON bodies with a schema; module 03 shows why types matter.</li>
+<li><strong>One statement per call:</strong> mysql2 refuses multiple statements unless you set <code>multipleStatements: true</code>. Leave it off.</li>
+<li><strong>Detection:</strong> a WAF or database activity monitoring can alert on attacks. They are alarms, not fixes.</li>
+</ul>
+<h2 id="proving-the-fix">Proving the fix</h2>
+<p>A fix you have not tested is a guess. For SQL injection, a good test has three parts:</p>
+<ol>
+<li><strong>Normal input still works:</strong> the right password logs in, a normal search finds the right products.</li>
+<li><strong>The payloads are now plain data:</strong> <code>admin@docshare.local'--</code> with a wrong password gets a 401; a search for <code>' OR 1=1 --</code> returns nothing.</li>
+<li><strong>It runs in CI</strong>, so nobody brings the bug back next year.</li>
+</ol>
+<p>In the lab you read such a test and work out which of its cases the vulnerable code fails. Session 17 shows how to catch string-built queries automatically with SAST rules.</p>
+<div class="admonition note">
+<p class="admonition-title">About sqlmap</p>
+<p>sqlmap is an open-source tool that automates finding and exploiting SQL injection, including the blind kinds. Pentesters use it on systems they are allowed to test. In this session you do everything by hand with Burp Repeater, so you understand what such a tool does. Never run sqlmap or any scanner against the shared labs: it sends thousands of requests.</p>
+</div>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP SQL Injection Prevention Cheat Sheet</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html">OWASP Query Parameterization Cheat Sheet</a></li>
+<li><a href="https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05-Testing_for_SQL_Injection">OWASP WSTG: Testing for SQL Injection</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/89.html">CWE-89: SQL Injection</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#sql-in-ten-minutes-for-testers">SQL in ten minutes, for testers</a></li><li class="l3"><a href="#select-and-where">SELECT and WHERE</a></li><li class="l3"><a href="#comments">Comments</a></li><li class="l3"><a href="#union">UNION</a></li><li class="l3"><a href="#order-by-a-number">ORDER BY a number</a></li><li class="l3"><a href="#the-database-describes-itself">The database describes itself</a></li><li class="l3"><a href="#dialect-differences-you-will-need">Dialect differences you will need</a></li><li class="l2"><a href="#finding-the-injection-point">Finding the injection point</a></li><li class="l3"><a href="#where-to-look">Where to look</a></li><li class="l2"><a href="#the-kinds-of-sql-injection">The kinds of SQL injection</a></li><li class="l3"><a href="#in-band-error-based">In-band: error-based</a></li><li class="l3"><a href="#in-band-union-based">In-band: UNION-based</a></li><li class="l3"><a href="#blind-boolean-based">Blind: boolean-based</a></li><li class="l3"><a href="#blind-time-based">Blind: time-based</a></li><li class="l3"><a href="#out-of-band">Out-of-band</a></li><li class="l2"><a href="#login-bypass">Login bypass</a></li><li class="l2"><a href="#second-order-sql-injection">Second-order SQL injection</a></li><li class="l2"><a href="#what-an-attacker-can-do-with-it">What an attacker can do with it</a></li><li class="l2"><a href="#fixing-sql-injection">Fixing SQL injection</a></li><li class="l3"><a href="#node-js">Node.js</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#when-a-value-cannot-be-a-parameter">When a value cannot be a parameter</a></li><li class="l3"><a href="#layers-that-limit-the-damage">Layers that limit the damage</a></li><li class="l2"><a href="#proving-the-fix">Proving the fix</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

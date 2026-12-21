@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security headers</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 2, module 02: Security headers. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 2</b> · Web basics and OWASP standards · Module 02</p><h1>Security headers</h1><p class="meta"><span>Theory</span><span>About 25 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#headers-are-instructions-to-the-browser">Headers are instructions to the browser</a></li><li class="l2"><a href="#strict-transport-security-hsts">Strict-Transport-Security (HSTS)</a></li><li class="l2"><a href="#content-security-policy-csp">Content-Security-Policy (CSP)</a></li><li class="l2"><a href="#x-content-type-options">X-Content-Type-Options</a></li><li class="l2"><a href="#frame-ancestors-and-x-frame-options-clickjacking">frame-ancestors and X-Frame-Options (clickjacking)</a></li><li class="l2"><a href="#referrer-policy">Referrer-Policy</a></li><li class="l2"><a href="#permissions-policy">Permissions-Policy</a></li><li class="l2"><a href="#cache-control-for-private-pages">Cache-Control for private pages</a></li><li class="l2"><a href="#hiding-server-and-x-powered-by">Hiding Server and X-Powered-By</a></li><li class="l2"><a href="#quick-reference">Quick reference</a></li><li class="l2"><a href="#setting-the-headers">Setting the headers</a></li><li class="l3"><a href="#express-with-helmet">Express with helmet</a></li><li class="l3"><a href="#nginx-in-front-of-any-app">nginx in front of any app</a></li><li class="l2"><a href="#checking-your-work">Checking your work</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>What security headers are and why the browser, not the server, does the protecting</li>
+<li>What HSTS, CSP, <code>X-Content-Type-Options</code>, <code>frame-ancestors</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code> and <code>Cache-Control</code> each stop</li>
+<li>Why you hide <code>Server</code> and <code>X-Powered-By</code>, and how much that really helps</li>
+<li>How to set the headers in Express with helmet and in nginx, and how to check them</li>
+</ul>
+<h2 id="headers-are-instructions-to-the-browser">Headers are instructions to the browser</h2>
+<p>Imagine a parcel with stickers on it: "Fragile", "This way up". A sticker does not protect the parcel by itself. It tells the courier how to handle it, and a good courier follows it.</p>
+<p>Security headers are those stickers. The server adds them to a response, and the browser changes how it handles that response: it refuses plain HTTP, refuses to run an injected script, refuses to show the page inside another site's frame. You get well-tested browser code as a free layer of defense.</p>
+<figure><a href="files/headers-instructions.svg" target="_blank" rel="noopener"><img src="files/headers-instructions.svg" alt="Each security header asks the browser to do one thing"></a><figcaption>Each security header asks the browser to do one thing <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Two things follow from this picture:</p>
+<ul>
+<li><strong>No header, no protection.</strong> Browsers do not guess. A response without the header gets the old, permissive behaviour.</li>
+<li><strong>Headers are a second layer.</strong> A Content Security Policy makes an XSS bug much harder to exploit, but the bug is still there and still has to be fixed (defense in depth, Session 1).</li>
+</ul>
+<p>You check headers the same way you did in module 01, with <code>curl -s -I https://shop.example.com/</code>, and compare what you see with the sections below.</p>
+<h2 id="strict-transport-security-hsts">Strict-Transport-Security (HSTS)</h2>
+<p>Most people type <code>shop.example.com</code>, not <code>https://shop.example.com</code>. So the very first request leaves the browser as plain HTTP, and the server answers with a redirect to HTTPS. That first request is the weak spot.</p>
+<figure><a href="files/hsts-flow.svg" target="_blank" rel="noopener"><img src="files/hsts-flow.svg" alt="What changes when the browser has seen HSTS"></a><figcaption>What changes when the browser has seen HSTS <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>An attacker on the same café Wi-Fi can catch that first HTTP request and never let the redirect happen. They talk HTTPS to the real shop and plain HTTP to the victim, reading everything in between. This is called <strong>SSL stripping</strong>, and the user's only clue is a missing padlock.</p>
+<p>HSTS closes the gap. The server sends, over HTTPS:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Strict-Transport-Security: max-age=31536000; includeSubDomains</span>
+</code></pre></div>
+
+<p>From then on the browser remembers, for <code>max-age</code> seconds, that this host is HTTPS-only. It rewrites every <code>http://</code> link to <code>https://</code> <em>before</em> sending anything, and no longer lets the user click through certificate warnings on that host.</p>
+<ul>
+<li><code>max-age=31536000</code> is one year, the minimum ASVS 5.0 asks for.</li>
+<li><code>includeSubDomains</code> applies the rule to every subdomain as well. Check first that all of them really serve HTTPS.</li>
+<li>Browsers <strong>ignore HSTS on plain HTTP responses</strong>. You still need the HTTP-to-HTTPS redirect for the first visit; HSTS protects every visit after it.</li>
+</ul>
+<details>
+<summary>Optional: preload, and HSTS on test servers</summary>
+<p><code>preload</code> is a request to be put on the <strong>HSTS preload list</strong> built into browsers, so even the very first visit is protected. Submit at hstspreload.org only once you are sure, because removal takes months.</p>
+<p>Do not send HSTS with <code>includeSubDomains</code> from a shared development domain unless every host under it has HTTPS. A browser that has seen the header will refuse plain HTTP to all of them, and developers lose access to their own test servers until the max-age runs out.</p>
+</details>
+<h2 id="content-security-policy-csp">Content-Security-Policy (CSP)</h2>
+<p>CSP tells the browser where scripts, styles, images, frames and other content may come from. If an attacker injects <code>&lt;script&gt;</code> into your page (cross-site scripting, Session 6), the browser refuses to run anything the policy does not allow. A simple policy for an app that serves all its own files:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'</span>
+</code></pre></div>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default-src 'self'</code></td>
+<td>Anything not listed elsewhere may come only from this origin</td>
+</tr>
+<tr>
+<td><code>script-src 'self'</code></td>
+<td>Scripts only from files on this origin. Inline <code>&lt;script&gt;</code> blocks and <code>onclick=</code> handlers are blocked</td>
+</tr>
+<tr>
+<td><code>object-src 'none'</code></td>
+<td>No plugins (<code>&lt;object&gt;</code>, <code>&lt;embed&gt;</code>) at all</td>
+</tr>
+<tr>
+<td><code>base-uri 'none'</code></td>
+<td>Stops an injected <code>&lt;base&gt;</code> tag from redirecting relative script URLs</td>
+</tr>
+<tr>
+<td><code>frame-ancestors 'none'</code></td>
+<td>No site may show this page in a frame (see clickjacking below)</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>Optional: rolling out CSP on an existing app</summary>
+<p>The hard part is not writing the header but making an existing app work under it: old code full of inline scripts and inline event handlers breaks. Two tools help. <code>Content-Security-Policy-Report-Only</code> sends the same policy in a "report, but do not block" mode, so you can see what would break before you turn it on. And <strong>nonces</strong> (a random value per response that marks your own inline scripts as allowed) let you keep inline code safely. Session 6 covers both in depth, along with XSS itself.</p>
+</details>
+<h2 id="x-content-type-options">X-Content-Type-Options</h2>
+<p>Older browsers tried to be helpful: if a response <em>looked</em> like HTML, they rendered it as HTML even when <code>Content-Type</code> said <code>image/png</code> or <code>text/plain</code>. This is <strong>MIME sniffing</strong>. Now picture a profile-picture upload: the attacker uploads a file named <code>avatar.png</code> that actually contains HTML and JavaScript. If the server serves it with a vague or wrong type, a sniffing browser runs the script on your domain.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">X-Content-Type-Options: nosniff</span>
+</code></pre></div>
+
+<p>With <code>nosniff</code> the browser trusts the <code>Content-Type</code> exactly, and refuses to load a script or stylesheet whose type is wrong. So the header only works if your <code>Content-Type</code> values are right (module 01).</p>
+<h2 id="frame-ancestors-and-x-frame-options-clickjacking">frame-ancestors and X-Frame-Options (clickjacking)</h2>
+<p><strong>Clickjacking</strong> hides your page inside an invisible frame on the attacker's page, positioned so that the victim's click lands on one of your buttons.</p>
+<figure><a href="files/clickjacking.svg" target="_blank" rel="noopener"><img src="files/clickjacking.svg" alt="How clickjacking works, and what frame-ancestors changes"></a><figcaption>How clickjacking works, and what frame-ancestors changes <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The victim is logged in to the shop, so the click inside the frame is a real, authenticated click. The fix is to tell the browser who may frame your pages:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Content-Security-Policy: frame-ancestors 'none'</span>
+<span style="color: #F85149">X-Frame-Options: DENY</span>
+</code></pre></div>
+
+<ul>
+<li><code>frame-ancestors 'none'</code> forbids all framing; <code>'self'</code> allows only your own pages; you can also list partner origins.</li>
+<li><code>X-Frame-Options</code> is the older header with only <code>DENY</code> and <code>SAMEORIGIN</code>. Current browsers prefer <code>frame-ancestors</code> when both are present. ASVS 5.0 calls <code>X-Frame-Options</code> obsolete, so set <code>frame-ancestors</code> and keep <code>X-Frame-Options</code> only as a fallback for old browsers.</li>
+</ul>
+<p>Clickjacking matters on pages with buttons and forms, but setting the header everywhere is simpler than deciding page by page.</p>
+<h2 id="referrer-policy">Referrer-Policy</h2>
+<p>When a page loads an image, a script or a link from another site, the browser tells that site where the request came from in the <code>Referer</code> header. If the URL holds something secret, it leaks:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>https://shop.example.com/reset-password?token=8f2c91e7d4
+</code></pre></div>
+
+<p>If that page loads a font from another server and the policy sends full URLs, that server's logs now hold a valid password-reset token.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Referrer-Policy: strict-origin-when-cross-origin</span>
+</code></pre></div>
+
+<p>This sends the full URL to your own site, only the origin (<code>https://shop.example.com/</code>) to other sites, and nothing when going from HTTPS to HTTP. It is the default in modern browsers, but setting it explicitly protects older browsers and stops anyone from loosening it by accident. Use <code>no-referrer</code> for very sensitive apps. The real fix is still to keep secrets out of URLs.</p>
+<h2 id="permissions-policy">Permissions-Policy</h2>
+<p>Browsers give pages access to powerful features: camera, microphone, location, payment, USB. <code>Permissions-Policy</code> switches off the ones your app never uses, for your pages and for any iframe inside them:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()</span>
+</code></pre></div>
+
+<p><code>()</code> means "nobody", <code>(self)</code> means "only my own origin". If a third-party ad or widget in an iframe is compromised, it cannot ask the user for their camera. The header rarely breaks anything, because you only list features you do not use.</p>
+<h2 id="cache-control-for-private-pages">Cache-Control for private pages</h2>
+<p>Browsers and proxies keep copies of responses to make pages load faster. For a product image that is good. For <code>/account</code>, with the user's name, address and orders, it is not: on a shared computer the next person can press Back, and a misconfigured proxy or CDN may even serve one user's page to another.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Cache-Control: no-store</span>
+</code></pre></div>
+
+<p><code>no-store</code> tells every cache not to keep the response at all. Note the trap in the name: <code>no-cache</code> does <strong>not</strong> prevent storing. It only means "check with the server before reusing". Set <code>no-store</code> on authenticated pages and API responses with personal data; leave public assets cacheable.</p>
+<h2 id="hiding-server-and-x-powered-by">Hiding Server and X-Powered-By</h2>
+<p>Many servers announce themselves:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Server: Apache/2.4.49 (Unix)</span>
+<span style="color: #F85149">X-Powered-By: Express</span>
+</code></pre></div>
+
+<p>That tells an attacker which exploits to try first. Apache 2.4.49, for example, has a well-known path traversal bug (CVE-2021-41773), and an attacker who sees that banner knows exactly what to send.</p>
+<p>Hiding the banner is cheap: <code>app.disable('x-powered-by')</code> in Express, <code>server_tokens off;</code> in nginx. But it is a small piece of attack surface reduction, not a fix: attackers can still recognise software from error pages, cookie names (<code>connect.sid</code> says Express) and response quirks. If the software is outdated, the only real fix is to update it.</p>
+<h2 id="quick-reference">Quick reference</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>A good starting value</th>
+<th>Makes this harder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Strict-Transport-Security</code></td>
+<td><code>max-age=31536000; includeSubDomains</code></td>
+<td>SSL stripping, cookie theft over plain HTTP</td>
+</tr>
+<tr>
+<td><code>Content-Security-Policy</code></td>
+<td><code>default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'</code></td>
+<td>Exploiting XSS, clickjacking</td>
+</tr>
+<tr>
+<td><code>X-Content-Type-Options</code></td>
+<td><code>nosniff</code></td>
+<td>Uploaded or reflected content run as HTML or script</td>
+</tr>
+<tr>
+<td><code>X-Frame-Options</code></td>
+<td><code>DENY</code> (fallback for <code>frame-ancestors</code>)</td>
+<td>Clickjacking in old browsers</td>
+</tr>
+<tr>
+<td><code>Referrer-Policy</code></td>
+<td><code>strict-origin-when-cross-origin</code></td>
+<td>Tokens and IDs in URLs leaking to other sites</td>
+</tr>
+<tr>
+<td><code>Permissions-Policy</code></td>
+<td><code>camera=(), microphone=(), geolocation=()</code></td>
+<td>A hostile iframe using powerful browser features</td>
+</tr>
+<tr>
+<td><code>Cache-Control</code> (private pages)</td>
+<td><code>no-store</code></td>
+<td>Personal data left in browser and proxy caches</td>
+</tr>
+<tr>
+<td><code>Server</code>, <code>X-Powered-By</code></td>
+<td>Version hidden or header removed</td>
+<td>Fingerprinting the software and its version</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>Optional: X-XSS-Protection</summary>
+<p>You may also meet <code>X-XSS-Protection</code>. It switched on a filter that browsers have since removed, and the filter itself could be abused, so today's advice is <code>X-XSS-Protection: 0</code> or no header at all. Do not count it as protection.</p>
+</details>
+<h2 id="setting-the-headers">Setting the headers</h2>
+<h3 id="express-with-helmet">Express with helmet</h3>
+<p><a href="https://helmetjs.github.io/">helmet</a> is a small middleware that sets a sensible group of headers in one line:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">helmet</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'helmet'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #E6EDF3">app.use(helmet());</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// before your routes</span>
+</code></pre></div>
+
+<p>With helmet 8 or 9 and no options, every response gets, among others:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests</span>
+<span style="color: #F85149">Strict-Transport-Security: max-age=31536000; includeSubDomains</span>
+<span style="color: #F85149">X-Content-Type-Options: nosniff</span>
+<span style="color: #F85149">X-Frame-Options: SAMEORIGIN</span>
+<span style="color: #F85149">Referrer-Policy: no-referrer</span>
+</code></pre></div>
+
+<p>and <code>X-Powered-By</code> is removed. Helmet does <strong>not</strong> set <code>Permissions-Policy</code> or <code>Cache-Control</code>, so add those yourself:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.use((req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.setHeader(</span><span style="color: #A5D6FF">'Permissions-Policy'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'camera=(), microphone=(), geolocation=()'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">next();</span>
+<span style="color: #E6EDF3">});</span>
+
+<span style="color: #E6EDF3">app.use([</span><span style="color: #A5D6FF">'/account'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'/admin'</span><span style="color: #E6EDF3">],</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.setHeader(</span><span style="color: #A5D6FF">'Cache-Control'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'no-store'</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// private pages only</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">next();</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<div class="admonition warning">
+<p class="admonition-title">helmet's CSP on a plain-HTTP server</p>
+<p>helmet's default CSP ends with <code>upgrade-insecure-requests</code>, which makes the browser fetch every CSS, image and script over HTTPS. Chrome and Edge make an exception for <code>localhost</code> and <code>127.0.0.1</code>, but on a plain-HTTP test server under any other name the page loses its styling and forms stop working. Put the test server behind HTTPS, or turn that one directive off: <code>helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } })</code>.</p>
+</div>
+<p>Also check which helmet version your Node.js supports: helmet 9 (December 2026) needs Node.js 22, helmet 8 runs on Node.js 18 and later.</p>
+<h3 id="nginx-in-front-of-any-app">nginx in front of any app</h3>
+<p>When an nginx reverse proxy sits in front of your app, you can set headers there for every backend at once:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">server</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">listen</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">443</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">ssl</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">server_name</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">shop.example.com</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">server_tokens</span><span style="color: #6E7681"> </span><span style="color: #79C0FF; font-weight: bold">off</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681">                 </span><span style="color: #8B949E; font-style: italic"># "Server: nginx" without the version</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">proxy_hide_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">X-Powered-By</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic"># drop the app's banner</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">Strict-Transport-Security</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"max-age=31536000</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">includeSubDomains"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">Content-Security-Policy</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"default-src</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'self'</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">object-src</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'none'</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">base-uri</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'none'</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">frame-ancestors</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'none'"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">X-Content-Type-Options</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"nosniff"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">X-Frame-Options</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"DENY"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">Referrer-Policy</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"strict-origin-when-cross-origin"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">Permissions-Policy</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"camera=(),</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">microphone=(),</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">geolocation=()"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">location</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">/</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">proxy_pass</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">http://app:3000</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Two nginx traps catch almost everyone:</p>
+<ul>
+<li>Without <code>always</code>, <code>add_header</code> only applies to some status codes (200, 201, 204, 206, 301, 302, 303, 304, 307, 308), so your error pages go out unprotected.</li>
+<li>A <code>location</code> block with its own <code>add_header</code> line <strong>drops every <code>add_header</code> inherited from the <code>server</code> block</strong>. Add one <code>Cache-Control</code> header in <code>location /account</code> and that location silently loses all its security headers.</li>
+</ul>
+<p>Set each header in one layer only (app or proxy), or the response carries two copies, sometimes conflicting.</p>
+<details>
+<summary>Optional: other frameworks (Spring Security)</summary>
+<p>Spring Security adds several headers by default: <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Cache-Control: no-cache, no-store, max-age=0, must-revalidate</code> and, on HTTPS requests only, <code>Strict-Transport-Security: max-age=31536000 ; includeSubDomains</code>. You add the rest in the security filter chain:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">@Bean</span>
+<span style="color: #E6EDF3">SecurityFilterChain</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">filterChain</span><span style="color: #E6EDF3">(HttpSecurity</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">http)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">http.headers(headers</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">headers</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">.contentSecurityPolicy(csp</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">csp.policyDirectives(</span>
+<span style="color: #6E7681">            </span><span style="color: #A5D6FF">"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"</span><span style="color: #E6EDF3">))</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">.referrerPolicy(ref</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ref.policy(</span>
+<span style="color: #6E7681">            </span><span style="color: #E6EDF3">ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">.permissionsPolicyHeader(pp</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">pp.policy(</span><span style="color: #A5D6FF">"camera=(), microphone=(), geolocation=()"</span><span style="color: #E6EDF3">)));</span>
+<span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// ... authorization rules, login, etc.</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">http.build();</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p><code>permissionsPolicyHeader</code> is the method name from Spring Security 6.4 on; older versions call it <code>permissionsPolicy</code>.</p>
+</details>
+<h2 id="checking-your-work">Checking your work</h2>
+<ul>
+<li><code>curl -s -I</code> on a public page, a private page, an error page and an API response: headers set in one place often miss the others.</li>
+<li>The DevTools <strong>Console</strong> shows CSP violations (<code>Refused to load the script ... because it violates the following Content Security Policy directive</code>).</li>
+<li>ZAP's passive scan (module 03) reports missing or weak headers on every page it sees.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Headers and cookies go together</p>
+<p>Review the session cookie attributes from module 01 together with the headers. The assignment fixes both in nodejs-goof.</p>
+</div>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html">OWASP HTTP Security Response Headers Cheat Sheet</a></li>
+<li><a href="https://owasp.org/www-project-secure-headers/">OWASP Secure Headers Project</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security">MDN: Strict-Transport-Security</a></li>
+<li><a href="https://helmetjs.github.io/">helmet documentation</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#headers-are-instructions-to-the-browser">Headers are instructions to the browser</a></li><li class="l2"><a href="#strict-transport-security-hsts">Strict-Transport-Security (HSTS)</a></li><li class="l2"><a href="#content-security-policy-csp">Content-Security-Policy (CSP)</a></li><li class="l2"><a href="#x-content-type-options">X-Content-Type-Options</a></li><li class="l2"><a href="#frame-ancestors-and-x-frame-options-clickjacking">frame-ancestors and X-Frame-Options (clickjacking)</a></li><li class="l2"><a href="#referrer-policy">Referrer-Policy</a></li><li class="l2"><a href="#permissions-policy">Permissions-Policy</a></li><li class="l2"><a href="#cache-control-for-private-pages">Cache-Control for private pages</a></li><li class="l2"><a href="#hiding-server-and-x-powered-by">Hiding Server and X-Powered-By</a></li><li class="l2"><a href="#quick-reference">Quick reference</a></li><li class="l2"><a href="#setting-the-headers">Setting the headers</a></li><li class="l3"><a href="#express-with-helmet">Express with helmet</a></li><li class="l3"><a href="#nginx-in-front-of-any-app">nginx in front of any app</a></li><li class="l2"><a href="#checking-your-work">Checking your work</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

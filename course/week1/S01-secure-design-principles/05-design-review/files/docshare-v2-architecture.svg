@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="v2-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="960" height="600" fill="#ffffff"/>
+
+  <!-- zones -->
+  <rect x="10" y="40" width="200" height="520" rx="14" fill="#fef2f2"/>
+  <text x="110" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Internet</text>
+  <rect x="250" y="40" width="700" height="520" rx="14" fill="#eff6ff"/>
+  <text x="600" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">DocShare cloud network</text>
+  <line x1="230" y1="30" x2="230" y2="570" stroke="#dc2626" stroke-width="3" stroke-dasharray="10 7"/>
+  <text x="230" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">Trust boundary</text>
+
+  <!-- internet -->
+  <g text-anchor="middle">
+    <rect x="25" y="120" width="170" height="90" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <text x="110" y="152" font-size="15" font-weight="700" fill="#1e293b">Users</text>
+    <text x="110" y="174" font-size="13" fill="#475569">customers and</text>
+    <text x="110" y="192" font-size="13" fill="#475569">employees</text>
+
+    <rect x="25" y="330" width="170" height="90" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <text x="110" y="362" font-size="15" font-weight="700" fill="#1e293b">Support staff</text>
+    <text x="110" y="384" font-size="13" fill="#475569">admin panel,</text>
+    <text x="110" y="402" font-size="13" fill="#475569">often from home</text>
+  </g>
+
+  <!-- load balancer -->
+  <rect x="268" y="120" width="136" height="300" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="336" y="152" font-size="15" font-weight="700" fill="#0f172a">Load</text>
+    <text x="336" y="172" font-size="15" font-weight="700" fill="#0f172a">balancer</text>
+    <text x="336" y="204" font-size="13" fill="#475569">HTTPS,</text>
+    <text x="336" y="222" font-size="13" fill="#475569">TLS ends here</text>
+    <text x="336" y="262" font-size="13" fill="#475569">forwards</text>
+    <text x="336" y="280" font-size="13" fill="#475569">every path</text>
+    <text x="336" y="298" font-size="13" fill="#475569">to the API</text>
+  </g>
+
+  <!-- API -->
+  <rect x="446" y="160" width="208" height="200" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="550" y="190" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">DocShare API</text>
+  <text x="550" y="210" text-anchor="middle" font-size="13" fill="#475569">Node.js, 3 instances</text>
+  <g font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">
+    <text x="470" y="242">/api/*</text>
+    <text x="470" y="264">/s/:token</text>
+    <text x="470" y="286">/admin/*</text>
+    <text x="470" y="308">/internal/*</text>
+  </g>
+  <g font-size="13" fill="#475569">
+    <text x="566" y="242">app</text>
+    <text x="566" y="264">share links</text>
+    <text x="566" y="286">admin panel</text>
+    <text x="566" y="308">worker calls</text>
+  </g>
+
+  <!-- logs -->
+  <rect x="446" y="430" width="208" height="100" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="550" y="460" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">Central logs</text>
+  <text x="550" y="482" text-anchor="middle" font-size="13" fill="#475569">OpenSearch, kept 1 year,</text>
+  <text x="550" y="500" text-anchor="middle" font-size="13" fill="#475569">readable by all</text>
+  <text x="550" y="518" text-anchor="middle" font-size="13" fill="#475569">60 engineers</text>
+
+  <!-- right column -->
+  <g text-anchor="middle">
+    <rect x="716" y="84" width="216" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="824" y="110" font-size="15" font-weight="700" fill="#1e3a8a">PostgreSQL</text>
+    <text x="824" y="130" font-size="13" fill="#475569">users, files, share links</text>
+
+    <rect x="716" y="160" width="216" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="824" y="186" font-size="15" font-weight="700" fill="#1e3a8a">Object storage</text>
+    <text x="824" y="206" font-size="13" fill="#475569">bucket docshare-files</text>
+
+    <rect x="716" y="236" width="216" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="824" y="262" font-size="15" font-weight="700" fill="#1e3a8a">Virus scanner</text>
+    <text x="824" y="282" font-size="13" fill="#475569">ClamAV, 5 s timeout</text>
+
+    <rect x="716" y="312" width="216" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="824" y="338" font-size="15" font-weight="700" fill="#1e3a8a">Queue</text>
+    <text x="824" y="358" font-size="13" fill="#475569">Redis, thumbnail jobs</text>
+
+    <rect x="716" y="410" width="216" height="80" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="824" y="436" font-size="15" font-weight="700" fill="#1e3a8a">Thumbnail worker</text>
+    <text x="824" y="456" font-size="13" fill="#475569">Python, ImageMagick 6.9.2</text>
+    <text x="824" y="474" font-size="13" fill="#475569">uses the API's storage key</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#475569" stroke-width="2.2" fill="none">
+    <line x1="197" y1="165" x2="264" y2="165" marker-end="url(#v2-grey)"/>
+    <line x1="197" y1="375" x2="264" y2="375" marker-end="url(#v2-grey)"/>
+    <line x1="406" y1="260" x2="442" y2="260" marker-end="url(#v2-grey)"/>
+    <line x1="656" y1="180" x2="712" y2="118" marker-end="url(#v2-grey)"/>
+    <line x1="656" y1="210" x2="712" y2="191" marker-end="url(#v2-grey)"/>
+    <line x1="656" y1="252" x2="712" y2="266" marker-end="url(#v2-grey)"/>
+    <line x1="656" y1="300" x2="712" y2="338" marker-end="url(#v2-grey)"/>
+    <line x1="824" y1="376" x2="824" y2="406" marker-end="url(#v2-grey)"/>
+    <path d="M934,450 L942,450 L942,191 L936,191" marker-end="url(#v2-grey)"/>
+    <line x1="714" y1="430" x2="658" y2="350" marker-end="url(#v2-grey)"/>
+    <line x1="550" y1="362" x2="550" y2="426" stroke-dasharray="6 5" marker-end="url(#v2-grey)"/>
+  </g>
+  <text x="658" y="384" text-anchor="end" font-size="13" fill="#475569">calls /internal/*</text>
+  <text x="540" y="400" text-anchor="end" font-size="13" fill="#475569">every request</text>
+  <text x="540" y="416" text-anchor="end" font-size="13" fill="#475569">is logged</text>
+
+  <text x="480" y="590" text-anchor="middle" font-size="15" fill="#0f172a">DocShare v2 (draft). Read the design notes for what each part does.</text>
+</svg>

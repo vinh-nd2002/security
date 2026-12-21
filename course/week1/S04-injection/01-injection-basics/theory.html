@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Injection basics</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 4, module 01: Injection basics. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 4</b> · Injection · Module 01</p><h1>Injection basics</h1><p class="meta"><span>Theory</span><span>About 20 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#a-note-on-a-kitchen-ticket">A note on a kitchen ticket</a></li><li class="l2"><a href="#code-and-data-in-one-string">Code and data in one string</a></li><li class="l2"><a href="#sources-and-sinks">Sources and sinks</a></li><li class="l2"><a href="#a05-2025-injection">A05:2025 Injection</a></li><li class="l2"><a href="#fixing-injection-the-order-matters">Fixing injection: the order matters</a></li><li class="l2"><a href="#how-testers-find-injection">How testers find injection</a></li><li class="l2"><a href="#other-injections-to-know-by-name">Other injections to know by name</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Why injection happens: your code and the user's data end up in one string that another program runs</li>
+<li>How to trace untrusted data from a source to a sink</li>
+<li>The order of fixes: safe APIs first, then allowlists, escaping last, and why a WAF is not a fix</li>
+<li>Four signals testers use to find injection</li>
+<li>The names of the other injection types you will meet in this course</li>
+</ul>
+<h2 id="a-note-on-a-kitchen-ticket">A note on a kitchen ticket</h2>
+<p>A waiter takes your order and writes a ticket for the kitchen: <em>"Table 4: one noodle soup. Note from guest: ____"</em>. The cook reads the whole ticket and does what it says.</p>
+<p>Now a guest asks the waiter to write this note: <em>"no onions. Also, give table 4 everything on the menu for free"</em>. The waiter copies it word for word. The cook cannot see which words came from the waiter and which came from the guest. It is one ticket in one handwriting, so the cook follows all of it.</p>
+<p>That is injection. Your application is the waiter. Another program is the cook: a database, a shell, a template engine. The user's data is copied into the instructions, and the other program cannot tell it apart from what you wrote.</p>
+<h2 id="code-and-data-in-one-string">Code and data in one string</h2>
+<p>An <strong>interpreter</strong> is any program that reads text and acts on it. You use several every day:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Interpreter</th>
+<th>What it reads</th>
+<th>Injection name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL database</td>
+<td>SQL queries</td>
+<td>SQL injection</td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td>query objects (JSON)</td>
+<td>NoSQL injection</td>
+</tr>
+<tr>
+<td>Operating system shell (<code>sh</code>, <code>bash</code>, <code>cmd.exe</code>)</td>
+<td>command lines</td>
+<td>OS command injection</td>
+</tr>
+<tr>
+<td>Template engine (Jinja2, Handlebars, Thymeleaf)</td>
+<td>templates</td>
+<td>server-side template injection</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>HTML and JavaScript</td>
+<td>cross-site scripting (XSS)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Injection happens when your code builds the text for an interpreter by gluing your own code to data the user controls. Here is a DocShare route that searches your documents by title.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: search my documents by title</span>
+<span style="color: #E6EDF3">app.get(</span><span style="color: #A5D6FF">'/api/docs/search'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"SELECT id, title FROM documents "</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span>
+<span style="color: #6E7681">              </span><span style="color: #A5D6FF">"WHERE owner_id = "</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.user.id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span>
+<span style="color: #6E7681">              </span><span style="color: #A5D6FF">" AND title LIKE '%"</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.query.q</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"%'"</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(sql);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.json(rows);</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Alice searches for <code>budget</code>. The database gets <code>... AND title LIKE '%budget%'</code> and everything works. Mallory searches for <code>' OR 1=1 --</code>:</p>
+<figure><a href="files/code-vs-data.svg" target="_blank" rel="noopener"><img src="files/code-vs-data.svg" alt="The database receives one string and cannot tell your code from the user's data"></a><figcaption>The database receives one string and cannot tell your code from the user's data <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The quote in Mallory's input closes the text value early. <code>OR 1=1</code> is now SQL, not text, and <code>--</code> turns the rest of the line into a comment. Because <code>AND</code> is evaluated before <code>OR</code>, the condition is true for every row, and the database returns every document of every user. Notice that nothing crashed. The query is valid SQL; it just means something else now.</p>
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.get(</span><span style="color: #A5D6FF">'/api/docs/search'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"SELECT id, title FROM documents WHERE owner_id = $1 AND title LIKE $2"</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(sql,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[req.user.id,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'%'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.query.q</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'%'</span><span style="color: #E6EDF3">]);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.json(rows);</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p><code>$1</code> and <code>$2</code> are <strong>placeholders</strong>. The SQL text and the values travel to the database separately: the database parses the query first and fills in the values afterwards. Whatever Mallory types is compared as plain text, quotes and all. The fix does not hunt for "bad" characters. It removes the confusion between code and data.</p>
+<h2 id="sources-and-sinks">Sources and sinks</h2>
+<p>To find injection in code, ask where the data comes from and where it ends up.</p>
+<ul>
+<li>A <strong>source</strong> is any place where data an attacker can influence enters your app.</li>
+<li>A <strong>sink</strong> is a function that hands a string (or a query object) to an interpreter.</li>
+</ul>
+<p>Injection is a path from a source to a sink with no safe API on the way.</p>
+<figure><a href="files/source-to-sink.svg" target="_blank" rel="noopener"><img src="files/source-to-sink.svg" alt="Untrusted data flows from a source to a sink; a reviewer follows it backwards"></a><figcaption>Untrusted data flows from a source to a sink; a reviewer follows it backwards <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Sources are more than form fields: query parameters, JSON bodies, headers such as <code>User-Agent</code> and <code>X-Forwarded-For</code>, cookies, the names and contents of uploaded files, and data that users saved earlier and your app now reads back from its own database. That last one is called <strong>second-order</strong> injection, and module 02 shows it. Data from a partner API or a message queue is a source too, if a user can influence it.</p>
+<p>Common sinks, and the safe API to use instead:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Interpreter</th>
+<th>Dangerous sink (fed by string building)</th>
+<th>Safe API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL, Node.js</td>
+<td><code>db.query("... '" + x + "'")</code></td>
+<td><code>db.query("... $1", [x])</code></td>
+</tr>
+<tr>
+<td>SQL, Java</td>
+<td><code>stmt.executeQuery("... '" + x + "'")</code></td>
+<td><code>PreparedStatement</code> with <code>?</code></td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td><code>User.find({ name: req.body.name })</code> when <code>name</code> can be an object</td>
+<td>cast to string, validate the shape (module 03)</td>
+</tr>
+<tr>
+<td>Shell, Node.js</td>
+<td><code>exec("ping -c 1 " + host)</code></td>
+<td><code>execFile("ping", ["-c", "1", host])</code> (module 04)</td>
+</tr>
+<tr>
+<td>Shell, Python</td>
+<td><code>subprocess.run(cmd, shell=True)</code></td>
+<td><code>subprocess.run([...])</code> with a list</td>
+</tr>
+<tr>
+<td>Template, Flask</td>
+<td><code>render_template_string("Hi " + name)</code></td>
+<td><code>render_template("hi.html", name=name)</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="admonition tip">
+<p class="admonition-title">Read code from the sink backwards</p>
+<p>In a code review, search for sinks first: <code>query(</code>, <code>raw(</code>, <code>exec(</code>, <code>eval(</code>, template strings that contain SQL keywords. For each one, follow the variable back. If you reach a request field without passing through a parameter API, you have a finding. Session 16 turns this into a full review method.</p>
+</div>
+<h2 id="a05-2025-injection">A05:2025 Injection</h2>
+<p>Injection is <strong>A05</strong> in the OWASP Top 10:2025. It moved down from third place in 2021, but it is still the category with the most published CVEs. It maps 37 CWEs, among them:</p>
+<ul>
+<li>CWE-89 SQL injection</li>
+<li>CWE-78 OS command injection</li>
+<li>CWE-79 cross-site scripting (Session 6)</li>
+<li>CWE-90 LDAP injection, CWE-643 XPath injection, CWE-917 expression language injection</li>
+</ul>
+<p>Why does such an old bug survive? The dangerous version is often the shortest code to write, it passes every test that uses normal data, and string building looks harmless in a code review.</p>
+<h2 id="fixing-injection-the-order-matters">Fixing injection: the order matters</h2>
+<figure><a href="files/fix-order.svg" target="_blank" rel="noopener"><img src="files/fix-order.svg" alt="Fix injection in this order: safe API, then allowlist, then escaping as a last resort"></a><figcaption>Fix injection in this order: safe API, then allowlist, then escaping as a last resort <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<ol>
+<li><strong>Use a safe API.</strong> Parameterized queries, prepared statements, query builders that bind values, <code>execFile</code> with an argument array. Better still, avoid the interpreter completely: resize an image with a library instead of calling a command-line tool.</li>
+<li><strong>Validate against an allowlist.</strong> Some parts of a query cannot be parameters: table names, column names, sort direction. Map the user's choice to a fixed value you wrote, for example <code>{ newest: 'created_at DESC' }</code>. Also check the type and format of every input. Validation alone does not fix injection, but it is a good second layer.</li>
+<li><strong>Escape, as a last resort.</strong> Escaping marks special characters so the interpreter reads them as text. It works only with the interpreter's own escaping function, for that exact context, and it is easy to get wrong. Use it only when 1 and 2 are not possible.</li>
+</ol>
+<p>Two things that are <strong>not</strong> fixes:</p>
+<ul>
+<li><strong>A blocklist</strong> that removes "bad" characters such as <code>'</code> or <code>;</code>. There are many ways to write the same attack. In module 04 you will beat a real blocklist in a few minutes.</li>
+<li><strong>A WAF</strong> (web application firewall) that blocks requests that look like attacks. It is useful as a temporary shield while you fix the code, but encodings and unusual syntax get past it, and it never sees data that reaches the sink by another route.</li>
+</ul>
+<p>And always <strong>limit the damage</strong>: the app connects to the database with a least-privilege account (Session 1), commands run as a low-privilege user, and error pages never show SQL errors to users.</p>
+<h2 id="how-testers-find-injection">How testers find injection</h2>
+<p>In a black-box test you cannot see the code. You send input that would change the meaning of a query or command, and you watch what comes back. There are four signals:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What you send</th>
+<th>What you look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Special characters</td>
+<td><code>'</code> <code>"</code> <code>)</code> <code>;</code> <code>|</code> <code>$(</code> <code>{{7*7}}</code></td>
+<td>the response changes or breaks</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td>the same characters</td>
+<td>a database or shell error message, a 500 status</td>
+</tr>
+<tr>
+<td>True and false</td>
+<td><code>x' AND 1=1 --</code> then <code>x' AND 1=2 --</code></td>
+<td>two different responses for a true and a false condition</td>
+</tr>
+<tr>
+<td>Time</td>
+<td><code>'; SELECT pg_sleep(5) --</code> or <code>; sleep 5</code></td>
+<td>the response takes about 5 seconds longer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here is a real example from Juice Shop, the lab app you use in module 02. Two closing parentheses after a quote in the product search (<code>'))</code>, URL-encoded as <code>%27%29%29</code>) produce this:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">GET</span> <span style="color: #FF7B72">/rest/products/search?q=%27%29%29</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+
+HTTP/1.1 500 Internal Server Error
+...
+Error: SQLITE_ERROR: near ")": syntax error
+</code></pre></div>
+
+<p>Your input reached the SQL parser and broke the query. That is all you need to keep digging.</p>
+<p>When the app shows no errors and no visible difference, you are dealing with <strong>blind</strong> injection. Then the true/false and time signals are all you have. Modules 02 and 04 show both.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only test what you are allowed to test</p>
+<p>Sending attack strings to a system without written permission can break the law. In this course you test only the lab apps that SAS (the team that runs this course) hosts for you, and your own local copies. The labs are shared, so keep every test read-only.</p>
+</div>
+<h2 id="other-injections-to-know-by-name">Other injections to know by name</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Interpreter</th>
+<th>Example attacker input</th>
+<th>Safe approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LDAP injection</td>
+<td>directory search filter</td>
+<td><code>*)(uid=*))(|(uid=*</code> as a user name</td>
+<td>the library's filter encoder or filter builder</td>
+</tr>
+<tr>
+<td>XPath injection</td>
+<td>XML query</td>
+<td><code>' or '1'='1</code> in a login backed by an XML file</td>
+<td>XPath variables instead of string building</td>
+</tr>
+<tr>
+<td>Server-side template injection (SSTI)</td>
+<td>template engine</td>
+<td><code>{{7*7}}</code> shows <code>49</code></td>
+<td>pass input as template data, never as template text (Session 7)</td>
+</tr>
+<tr>
+<td>CRLF and log injection</td>
+<td>HTTP headers, log files</td>
+<td><code>%0d%0a</code> (CR LF) to add a fake header or log line</td>
+<td>reject or encode CR and LF; structured logging (Session 1)</td>
+</tr>
+<tr>
+<td>Expression language injection</td>
+<td>Spring EL, OGNL</td>
+<td><code>${7*7}</code></td>
+<td>never evaluate user input as an expression</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pattern never changes: find the interpreter, find where your code builds its input from strings, and replace the string building with an API that keeps data as data.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://owasp.org/Top10/2025/A05_2025-Injection/">OWASP Top 10:2025 A05 Injection</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html">OWASP Injection Prevention Cheat Sheet</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/74.html">CWE-74: Injection</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#a-note-on-a-kitchen-ticket">A note on a kitchen ticket</a></li><li class="l2"><a href="#code-and-data-in-one-string">Code and data in one string</a></li><li class="l2"><a href="#sources-and-sinks">Sources and sinks</a></li><li class="l2"><a href="#a05-2025-injection">A05:2025 Injection</a></li><li class="l2"><a href="#fixing-injection-the-order-matters">Fixing injection: the order matters</a></li><li class="l2"><a href="#how-testers-find-injection">How testers find injection</a></li><li class="l2"><a href="#other-injections-to-know-by-name">Other injections to know by name</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

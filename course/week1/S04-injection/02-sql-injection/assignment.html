@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL injection in Juice Shop</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 4, module 02: SQL injection in Juice Shop. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S04-M02" data-title="SQL injection in Juice Shop" data-session="Session 4: Injection" data-module-title="02 SQL injection">
+<header><div class="in"><p class="crumb"><b>Session 4</b> · Injection · Module 02</p><h1>SQL injection in Juice Shop</h1><p class="meta"><span>Assignment</span><span>About 50 min</span><span>Lab + write-up</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#part-a-log-in-without-a-password-15-min">Part A: Log in without a password (15 min)</a></li><li class="l2"><a href="#part-b-read-the-users-table-through-the-product-search-25-min">Part B: Read the Users table through the product search (25 min)</a></li><li class="l2"><a href="#part-c-find-and-fix-the-vulnerable-lines-8-min">Part C: Find and fix the vulnerable lines (8 min)</a></li><li class="l2"><a href="#part-d-read-the-tests-that-prove-the-fix-5-min">Part D: Read the tests that prove the fix (5 min)</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Exploit two SQL injections in OWASP Juice Shop with Burp Repeater, point at the vulnerable lines in its source code, fix them with Sequelize parameters, and read the tests that prove the fix.</p>
+<p>You need Burp Suite Community (Session 2) and these files from this module's <code>files/</code> folder:</p>
+<ul>
+<li><code>juice-shop-login.ts</code> and <code>juice-shop-search.ts</code>: the source code of the two Juice Shop routes you attack</li>
+<li><code>sqli.test.js</code>: the security tests you read in Part D</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Shared lab rules</p>
+<p>Everyone in your class uses the same Juice Shop. Every payload in this lab only reads data. Do not change or delete anything, do not register piles of accounts, and do not run sqlmap or any other scanner.</p>
+</div>
+<h2 id="part-a-log-in-without-a-password-15-min">Part A: Log in without a password (15 min)</h2>
+<div class="admonition note">
+<p class="admonition-title">Lab access</p>
+<p>Open Burp's built-in browser and visit <code>http://103.172.79.179:21550/__unlock?key=w1-bb83b2591e98</code> once. It sets a <code>labkey</code> cookie that lets you into the lab. Burp sends it with every request from that browser. With curl, add <code>-b "labkey=w1-bb83b2591e98"</code> and <code>-H 'Accept: application/json'</code>. Without that header, Juice Shop answers an error with an HTML page that hides the database error and the query. Burp's browser sends the header for you.</p>
+</div>
+<ol>
+<li>In Burp's browser, open <code>http://103.172.79.179:21550/#/login</code>. Close the welcome and cookie banners.</li>
+<li>Log in with email <code>test@example.com</code> and password <code>test</code>. It fails. In Burp, go to <strong>Proxy &gt; HTTP history</strong>, find <code>POST /rest/user/login</code>, right-click it and choose <strong>Send to Repeater</strong>.</li>
+<li>In Repeater, the body is JSON: <code>{"email":"test@example.com","password":"test"}</code>. Click <strong>Send</strong>. You get <code>401 Unauthorized</code> with the text <code>Invalid email or password.</code></li>
+<li>Change the email to a single quote, <code>{"email":"'","password":"test"}</code>, and send it. Look at the status code and read the whole body: what does the error tell you about the database, the library that sends the query, and the query itself?</li>
+</ol>
+<p>With curl, send the same request like this. For the next steps, edit only the JSON line.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>curl<span style="color: #6E7681"> </span>-s<span style="color: #6E7681"> </span>-i<span style="color: #6E7681"> </span>http://103.172.79.179:21550/rest/user/login<span style="color: #6E7681"> </span>-b<span style="color: #6E7681"> </span><span style="color: #A5D6FF">"labkey=w1-bb83b2591e98"</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">\</span>
+<span style="color: #6E7681">  </span>-H<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Content-Type: application/json'</span><span style="color: #6E7681"> </span>-H<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Accept: application/json'</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">\</span>
+<span style="color: #6E7681">  </span>--data-binary<span style="color: #6E7681"> </span>@-<span style="color: #6E7681"> </span><span style="color: #A5D6FF">&lt;&lt;'EOF'</span>
+<span style="color: #A5D6FF">{"email":"'","password":"test"}</span>
+<span style="color: #A5D6FF">EOF</span>
+</code></pre></div>
+
+<div class="field" data-field="A1" data-type="area" data-label="A1 Status code for a single quote, and what the error reveals"><label class="lbl" for="f-A1">A1 Status code for a single quote, and what the error reveals</label><textarea id="f-A1" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<ol start="5">
+<li>Open <code>juice-shop-login.ts</code> and find the SQL query. Build an <code>email</code> value that makes the query return the row of <code>admin@juice-sh.op</code>, whatever the password is. Success looks like <code>200 OK</code> with a body that starts <code>{"authentication":{"token":"eyJ</code> and ends with <code>"umail":"admin@juice-sh.op"}}</code>. Then write the query the database runs with your input: copy the query from the source and put your email value in it.</li>
+</ol>
+<details>
+<summary>Hint</summary>
+<p>Your input sits inside single quotes. End the string, then make the database ignore everything after it. In SQLite a line comment starts with <code>--</code>.</p>
+</details>
+<div class="field" data-field="A2" data-type="code" data-label="A2 Admin login: full request, the first lines of the response, and the query the database runs with your input"><label class="lbl" for="f-A2">A2 Admin login: full request, the first lines of the response, and the query the database runs with your input</label><textarea id="f-A2" rows="14" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<ol start="6">
+<li>Do the same for Bender, <code>bender@juice-sh.op</code>.</li>
+</ol>
+<div class="field" data-field="A3" data-type="code" data-label="A3 Bender login: request body and the umail value in the response"><label class="lbl" for="f-A3">A3 Bender login: request body and the umail value in the response</label><textarea id="f-A3" rows="5" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<ol start="7">
+<li>Now send <code>' OR 1=1--</code> as the email. Which account are you logged in as? Explain why it is that one.</li>
+</ol>
+<div class="field" data-field="A4" data-type="area" data-label="A4 Which account &#x27; OR 1=1-- logs into, and why"><label class="lbl" for="f-A4">A4 Which account &#x27; OR 1=1-- logs into, and why</label><textarea id="f-A4" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<ol start="8">
+<li>Put a single quote in the <strong>password</strong> instead, with a normal email. Nothing breaks. Read the source and explain why the password field is not injectable.</li>
+</ol>
+<div class="field" data-field="A5" data-type="area" data-label="A5 Why the password field is not injectable"><label class="lbl" for="f-A5">A5 Why the password field is not injectable</label><textarea id="f-A5" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h2 id="part-b-read-the-users-table-through-the-product-search-25-min">Part B: Read the Users table through the product search (25 min)</h2>
+<ol>
+<li>Open the shop's home page, <code>http://103.172.79.179:21550/#/</code>. In HTTP history, find <code>GET /rest/products/search?q=</code>. The shop loads all products with an empty search and filters them in the browser. Send this request to Repeater.</li>
+<li>Set <code>q=apple</code> and send. You get JSON with a few products, such as Apple Juice.</li>
+<li>Open <code>juice-shop-search.ts</code>. Copy the SQL query, mark where your input goes with <code>&lt;q&gt;</code>, and list the characters that come before your input and that you must close to write your own SQL.</li>
+</ol>
+<div class="field" data-field="B1" data-type="code" data-label="B1 The search query with the input position marked, and the characters you must close"><label class="lbl" for="f-B1">B1 The search query with the input position marked, and the characters you must close</label><textarea id="f-B1" rows="5" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<details>
+<summary>Hint</summary>
+<p>A single quote on its own may not cause an error here. Count how many times <code>&lt;q&gt;</code> appears in the query, and what that does to the number of quotes. Then try <code>'))</code>.</p>
+</details>
+<ol start="4">
+<li>Find a value of <code>q</code> that breaks out of the string and leaves a valid query (status 200 and JSON again). Then find the number of columns the query returns.</li>
+</ol>
+<div class="field" data-field="B2" data-type="text" data-label="B2 Number of columns, and the payloads that proved it"><label class="lbl" for="f-B2">B2 Number of columns, and the payloads that proved it</label><input type="text" id="f-B2" autocomplete="off"></div>
+<details>
+<summary>Hint</summary>
+<p><code>ORDER BY 1</code>, <code>ORDER BY 2</code> ... until the error changes, or <code>UNION SELECT 1,2,3</code> with more numbers until the error goes away. Remember to URL-encode spaces in Repeater (select the text, Ctrl+U).</p>
+</details>
+<ol start="5">
+<li>Build a UNION payload that returns every user's <code>email</code> and <code>password</code> from the <code>Users</code> table in place of product fields. Success: the JSON contains <code>admin@juice-sh.op</code> and a value of 32 hex characters next to it.</li>
+</ol>
+<details>
+<summary>Hint</summary>
+<p>Put the two columns where text normally appears in a product, such as the name and the description. The server parses one of the product columns as JSON: if you put plain text there, you get a strange error instead of results.</p>
+</details>
+<div class="field" data-field="B3" data-type="code" data-label="B3 UNION payload: request line and the response for the first 3 users"><label class="lbl" for="f-B3">B3 UNION payload: request line and the response for the first 3 users</label><textarea id="f-B3" rows="12" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<ol start="6">
+<li>Look at the password values. What are they, and why is storing them like this a problem? Session 3 covers this.</li>
+</ol>
+<div class="field" data-field="B4" data-type="area" data-label="B4 What the password values are, and why that is a problem"><label class="lbl" for="f-B4">B4 What the password values are, and why that is a problem</label><textarea id="f-B4" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<ol start="7">
+<li>Stretch: get the <code>CREATE TABLE</code> statement of the <code>Users</code> table from <code>sqlite_master</code>.</li>
+</ol>
+<div class="field" data-field="B5" data-type="code" data-label="B5 Stretch: payload and the CREATE TABLE statement of Users"><label class="lbl" for="f-B5">B5 Stretch: payload and the CREATE TABLE statement of Users</label><textarea id="f-B5" rows="5" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<h2 id="part-c-find-and-fix-the-vulnerable-lines-8-min">Part C: Find and fix the vulnerable lines (8 min)</h2>
+<ol>
+<li>In <code>juice-shop-login.ts</code>, find the line that sends the SQL query.</li>
+</ol>
+<div class="field" data-field="C1" data-type="text" data-label="C1 login.ts: line number and the start of the vulnerable line"><label class="lbl" for="f-C1">C1 login.ts: line number and the start of the vulnerable line</label><input type="text" id="f-C1" autocomplete="off"></div>
+<ol start="2">
+<li>Rewrite that call with Sequelize <strong>replacements</strong> or <strong>bind</strong> parameters (theory: "Fixing SQL injection", Node.js). Keep the options <code>model: UserModel, plain: true</code>.</li>
+</ol>
+<div class="field" data-field="C2" data-type="code" data-label="C2 Fixed login query (TypeScript)"><label class="lbl" for="f-C2">C2 Fixed login query (TypeScript)</label><textarea id="f-C2" rows="6" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<ol start="3">
+<li>Do the same for the query in <code>juice-shop-search.ts</code>. Careful: the <code>%</code> wildcards must go into the value, not into the SQL text.</li>
+</ol>
+<div class="field" data-field="C3" data-type="text" data-label="C3 search.ts: line number and the start of the vulnerable line"><label class="lbl" for="f-C3">C3 search.ts: line number and the start of the vulnerable line</label><input type="text" id="f-C3" autocomplete="off"></div>
+<div class="field" data-field="C4" data-type="code" data-label="C4 Fixed search query (TypeScript)"><label class="lbl" for="f-C4">C4 Fixed search query (TypeScript)</label><textarea id="f-C4" rows="6" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<h2 id="part-d-read-the-tests-that-prove-the-fix-5-min">Part D: Read the tests that prove the fix (5 min)</h2>
+<p>A fix without a test tends to come back. Your team adds the tests in <a href="files/sqli.test.js">sqli.test.js</a>. They call the same two queries, <code>login()</code> and <code>search()</code>, against a copy of the Juice Shop <code>Users</code> and <code>Products</code> tables, and send the kind of payloads you used in Parts A and B. Read the test names and what each one checks.</p>
+<p><strong>D1.</strong> Run the tests in your head against the <strong>original</strong> queries. Which of them fail, because the attack still works?</p>
+<fieldset class="field" data-field="D1" data-type="multi" data-label="D1 Tests that fail with the original, vulnerable queries (tick all)"><legend>D1 Tests that fail with the original, vulnerable queries (tick all)</legend><div class="opts"><label><input type="checkbox" name="f-D1" value="accepts the right password"> accepts the right password</label><label><input type="checkbox" name="f-D1" value="rejects a wrong password"> rejects a wrong password</label><label><input type="checkbox" name="f-D1" value="treats admin@juice-sh.op&#x27;-- as an email address, not as SQL"> treats admin@juice-sh.op&#x27;-- as an email address, not as SQL</label><label><input type="checkbox" name="f-D1" value="treats bender@juice-sh.op&#x27;-- as an email address, not as SQL"> treats bender@juice-sh.op&#x27;-- as an email address, not as SQL</label><label><input type="checkbox" name="f-D1" value="treats &#x27; OR 1=1-- as an email address, not as SQL"> treats &#x27; OR 1=1-- as an email address, not as SQL</label><label><input type="checkbox" name="f-D1" value="finds products by name"> finds products by name</label><label><input type="checkbox" name="f-D1" value="does not break on quotes and brackets"> does not break on quotes and brackets</label><label><input type="checkbox" name="f-D1" value="does not return rows from other tables"> does not return rows from other tables</label></div></fieldset>
+<p><strong>D2.</strong> Name one more test case you would add to <code>sqli.test.js</code>, and say what it proves.</p>
+<div class="field" data-field="D2" data-type="area" data-label="D2 One more test case, and what it proves"><label class="lbl" for="f-D2">D2 One more test case, and what it proves</label><textarea id="f-D2" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#part-a-log-in-without-a-password-15-min">Part A: Log in without a password (15 min)</a></li><li class="l2"><a href="#part-b-read-the-users-table-through-the-product-search-25-min">Part B: Read the Users table through the product search (25 min)</a></li><li class="l2"><a href="#part-c-find-and-fix-the-vulnerable-lines-8-min">Part C: Find and fix the vulnerable lines (8 min)</a></li><li class="l2"><a href="#part-d-read-the-tests-that-prove-the-fix-5-min">Part D: Read the tests that prove the fix (5 min)</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

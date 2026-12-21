@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 510" width="940" height="510" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-hdr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="510" fill="#ffffff"/>
+
+  <text x="230" y="40" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">The server sends these headers</text>
+  <text x="720" y="40" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">The browser then enforces</text>
+
+  <!-- response panel -->
+  <rect x="20" y="58" width="420" height="404" rx="12" fill="#0f172a"/>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13" fill="#e2e8f0">
+    <text x="36" y="99"><tspan fill="#93c5fd">Strict-Transport-Security</tspan>: max-age=31536000</text>
+    <text x="36" y="155"><tspan fill="#93c5fd">Content-Security-Policy</tspan>: script-src 'self'</text>
+    <text x="36" y="211"><tspan fill="#93c5fd">X-Content-Type-Options</tspan>: nosniff</text>
+    <text x="36" y="267"><tspan fill="#93c5fd">X-Frame-Options</tspan>: DENY</text>
+    <text x="36" y="323"><tspan fill="#93c5fd">Referrer-Policy</tspan>: strict-origin-when-cross-origin</text>
+    <text x="36" y="379"><tspan fill="#93c5fd">Permissions-Policy</tspan>: camera=(), geolocation=()</text>
+    <text x="36" y="435"><tspan fill="#93c5fd">Cache-Control</tspan>: no-store</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#16a34a" stroke-width="2" marker-end="url(#arr-hdr)">
+    <line x1="446" y1="94" x2="514" y2="94"/>
+    <line x1="446" y1="150" x2="514" y2="150"/>
+    <line x1="446" y1="206" x2="514" y2="206"/>
+    <line x1="446" y1="262" x2="514" y2="262"/>
+    <line x1="446" y1="318" x2="514" y2="318"/>
+    <line x1="446" y1="374" x2="514" y2="374"/>
+    <line x1="446" y1="430" x2="514" y2="430"/>
+  </g>
+
+  <!-- behaviour cards -->
+  <g fill="#dcfce7" stroke="#16a34a" stroke-width="1.5">
+    <rect x="520" y="72" width="400" height="44" rx="8"/>
+    <rect x="520" y="128" width="400" height="44" rx="8"/>
+    <rect x="520" y="184" width="400" height="44" rx="8"/>
+    <rect x="520" y="240" width="400" height="44" rx="8"/>
+    <rect x="520" y="296" width="400" height="44" rx="8"/>
+    <rect x="520" y="352" width="400" height="44" rx="8"/>
+    <rect x="520" y="408" width="400" height="44" rx="8"/>
+  </g>
+  <g font-size="14" fill="#14532d">
+    <text x="536" y="99">Use only HTTPS for this site, for one year</text>
+    <text x="536" y="155">Run scripts from this site only, not injected ones</text>
+    <text x="536" y="211">Trust the Content-Type; never guess the type</text>
+    <text x="536" y="267">Refuse to show this page inside a frame</text>
+    <text x="536" y="323">Tell other sites the origin, not the full URL</text>
+    <text x="536" y="379">Block camera and location, also for iframes</text>
+    <text x="536" y="435">Do not keep a copy of this page</text>
+  </g>
+
+  <text x="470" y="494" text-anchor="middle" font-size="15" fill="#0f172a">The server only asks; the browser does the enforcing. No header, no protection.</text>
+</svg>

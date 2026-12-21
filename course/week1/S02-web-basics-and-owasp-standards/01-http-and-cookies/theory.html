@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP and cookies</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 2, module 01: HTTP and cookies. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 2</b> · Web basics and OWASP standards · Module 01</p><h1>HTTP and cookies</h1><p class="meta"><span>Theory</span><span>About 35 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-an-appsec-engineer-reads-http-all-day">Why an AppSec engineer reads HTTP all day</a></li><li class="l2"><a href="#the-parts-of-a-url">The parts of a URL</a></li><li class="l2"><a href="#the-http-request-and-response">The HTTP request and response</a></li><li class="l2"><a href="#methods">Methods</a></li><li class="l2"><a href="#status-codes">Status codes</a></li><li class="l2"><a href="#headers">Headers</a></li><li class="l2"><a href="#the-body-and-content-types">The body and content types</a></li><li class="l2"><a href="#https-what-it-protects-and-what-it-does-not">HTTPS: what it protects and what it does not</a></li><li class="l2"><a href="#cookies">Cookies</a></li><li class="l3"><a href="#cookie-attributes">Cookie attributes</a></li><li class="l3"><a href="#vulnerable-and-fixed-code">Vulnerable and fixed code</a></li><li class="l3"><a href="#how-to-test-cookie-flags">How to test cookie flags</a></li><li class="l2"><a href="#sessions-and-tokens">Sessions and tokens</a></li><li class="l2"><a href="#your-tools-curl-and-devtools">Your tools: curl and DevTools</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#browser-devtools">Browser DevTools</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>How a URL turns into an HTTP request, and how to read every part of a request and a response</li>
+<li>What methods, status codes, headers and content types mean, and why each one matters to an attacker</li>
+<li>How cookies work, and what <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>, <code>Domain</code>, <code>Path</code>, <code>Expires</code> and the <code>__Host-</code> prefix change</li>
+<li>The difference between a server-side session and a token</li>
+<li>How to look at real traffic with curl and the browser's DevTools</li>
+</ul>
+<h2 id="why-an-appsec-engineer-reads-http-all-day">Why an AppSec engineer reads HTTP all day</h2>
+<p>Think of HTTP as the counter at a coffee shop. You (the browser) hand over an order slip. The barista (the server) reads it and hands back a cup with a receipt. Nobody remembers you between orders unless you show something, like a loyalty card.</p>
+<p>Every web attack in this course is a strange order slip: SQL injection hides a database command in a form field, broken access control asks for someone else's order. As a developer you mostly see HTTP through a framework (<code>req.body</code>, <code>@RequestParam</code>, <code>request.args</code>). Here you read the raw text underneath, because that is what attackers write by hand.</p>
+<h2 id="the-parts-of-a-url">The parts of a URL</h2>
+<p>A URL tells the browser which server to contact and what to ask it for.</p>
+<figure><a href="files/url-anatomy.svg" target="_blank" rel="noopener"><img src="files/url-anatomy.svg" alt="How a URL becomes an HTTP request"></a><figcaption>How a URL becomes an HTTP request <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scheme</strong></td>
+<td>The protocol: <code>https</code> is encrypted, <code>http</code> is plain text.</td>
+</tr>
+<tr>
+<td><strong>Host</strong></td>
+<td>The server's name (looked up in DNS) or an IP address. Sent in the <code>Host</code> header.</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td>The TCP port. Usually left out: 443 for <code>https</code>, 80 for <code>http</code>.</td>
+</tr>
+<tr>
+<td><strong>Path</strong></td>
+<td>Which resource on the server, for example <code>/rest/products/search</code>.</td>
+</tr>
+<tr>
+<td><strong>Query string</strong></td>
+<td>Parameters as <code>key=value</code> pairs after a <code>?</code>, joined with <code>&amp;</code>: <code>?q=apple&amp;sort=price</code>.</td>
+</tr>
+<tr>
+<td><strong>Fragment</strong></td>
+<td>A position inside the page, after a <code>#</code>. The browser keeps it; it is <strong>never sent</strong> to the server.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Scheme, host and port together are the page's <strong>origin</strong>, for example <code>https://shop.example.com:443</code>. Browsers treat each origin as a separate site and keep its data apart; modules 02 and 03 use the word often.</p>
+<p>Some characters have a meaning in a URL (<code>/ ? &amp; = # space</code>). To send them as data, the browser <strong>URL-encodes</strong> them: a space becomes <code>%20</code> (or <code>+</code> in a query string), <code>@</code> becomes <code>%40</code>, <code>&amp;</code> becomes <code>%26</code>, and <code>'</code> often becomes <code>%27</code>. You will meet these encodings constantly in Burp Suite (the testing tool of module 03); attackers use them to slip characters past weak filters.</p>
+<div class="admonition note">
+<p class="admonition-title">The URL is user input</p>
+<p>Every part of the URL that reaches the server can be typed by anyone. A "hidden" parameter like <code>?admin=false</code> is not hidden: the user can change it to <code>true</code>.</p>
+</div>
+<h2 id="the-http-request-and-response">The HTTP request and response</h2>
+<p>HTTP is a <strong>text protocol</strong>: the client sends a request, the server sends back a response. Both have the same shape: a first line, headers, an empty line, then an optional body. The figure shows a login request and its response exactly as they travel in HTTP/1.1.</p>
+<figure><a href="files/request-response.svg" target="_blank" rel="noopener"><img src="files/request-response.svg" alt="The parts of an HTTP request and response"></a><figcaption>The parts of an HTTP request and response <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<ul>
+<li>The <strong>request line</strong> holds the method (<code>POST</code>), the path with any query string (<code>/rest/user/login</code>) and the protocol version.</li>
+<li>The response's <strong>status line</strong> has the version, a three-digit <strong>status code</strong> and a short reason phrase.</li>
+<li><strong>Headers</strong> are <code>Name: value</code> lines. Header names are not case-sensitive.</li>
+<li>The <strong>empty line</strong> marks the end of the headers. Tools that build requests by hand break if it is missing.</li>
+<li>The <strong>body</strong> carries data: JSON, HTML, a file. <code>GET</code> requests usually have none.</li>
+</ul>
+<details>
+<summary>Optional: HTTP/2 and HTTP/3</summary>
+<p>Everything in this module uses HTTP/1.1 because it is plain text and easy to read. <strong>HTTP/2</strong> (2015) keeps the same methods, headers and status codes but sends them in binary frames, compresses headers and runs many requests at once over one connection. <strong>HTTP/3</strong> (2022) does the same over QUIC, a newer transport protocol that runs on UDP instead of TCP, so a lost packet no longer stalls every request.</p>
+<p>For security testing the meaning is identical. DevTools shows HTTP/2 and HTTP/3 messages in the familiar request-line-and-headers layout, Burp Suite does the same for HTTP/2 (a browser that goes through a testing proxy falls back from HTTP/3), and your bugs live in the same places.</p>
+</details>
+<h2 id="methods">Methods</h2>
+<p>The method says what the client wants to do with the resource.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Meaning</th>
+<th>Body?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GET</strong></td>
+<td>Read a resource</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>Same as GET but return only the headers</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td>Create something or run an action (login, checkout)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>PUT</strong></td>
+<td>Replace a resource with the body</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>PATCH</strong></td>
+<td>Change part of a resource</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td>Delete a resource</td>
+<td>Usually no</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td>Ask which methods and headers are allowed (Session 6)</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>The security point: <strong>the method is just text.</strong> The browser's HTML form may only send GET and POST, but curl or Burp can send <code>DELETE</code> or <code>PUT</code> to any URL. If your API protects <code>GET /api/users/7</code> but forgets <code>DELETE /api/users/7</code>, an attacker will find it. Check authorization per route <em>and</em> per method.</p>
+<details>
+<summary>Optional: GET must not change state; safe and idempotent methods</summary>
+<p>A link or an image tag can make a victim's browser send a GET request. If <code>GET /account/delete</code> deletes an account, any web page can delete your users' accounts. Session 6 (CSRF) builds on this.</p>
+<p>The HTTP standard sorts methods by two properties. <strong>Safe</strong> means the request should not change anything on the server: GET, HEAD and OPTIONS are safe. <strong>Idempotent</strong> means sending it twice has the same effect as sending it once: GET, HEAD, OPTIONS, PUT and DELETE are idempotent (deleting order 42 twice still leaves order 42 deleted), while POST and PATCH are not. Retries, caches and proxies rely on these properties, which is one more reason a GET must never change state.</p>
+</details>
+<h2 id="status-codes">Status codes</h2>
+<p>The status code tells the client what happened. The first digit gives the class: <code>2xx</code> success, <code>3xx</code> go somewhere else (a redirect), <code>4xx</code> the client did something wrong, <code>5xx</code> the server failed.</p>
+<details>
+<summary>Optional: the status codes you will see most often</summary>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+<th>Codes you will see often</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1xx</code></td>
+<td>Information</td>
+<td><code>101 Switching Protocols</code> (WebSocket upgrade)</td>
+</tr>
+<tr>
+<td><code>2xx</code></td>
+<td>Success</td>
+<td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></td>
+</tr>
+<tr>
+<td><code>3xx</code></td>
+<td>Go somewhere else</td>
+<td><code>301</code>/<code>308</code> moved permanently, <code>302</code>/<code>307</code> temporary redirect, <code>304 Not Modified</code> (use your cache)</td>
+</tr>
+<tr>
+<td><code>4xx</code></td>
+<td>The client did something wrong</td>
+<td><code>400 Bad Request</code>, <code>401 Unauthorized</code>, <code>403 Forbidden</code>, <code>404 Not Found</code>, <code>405 Method Not Allowed</code>, <code>429 Too Many Requests</code></td>
+</tr>
+<tr>
+<td><code>5xx</code></td>
+<td>The server failed</td>
+<td><code>500 Internal Server Error</code>, <code>502 Bad Gateway</code>, <code>503 Service Unavailable</code></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<p>How a tester reads them:</p>
+<ul>
+<li><strong><code>401</code> vs <code>403</code>.</strong> Despite its name, <code>401 Unauthorized</code> means "I don't know who you are" (not logged in, bad token). <code>403 Forbidden</code> means "I know who you are, and you may not do this".</li>
+<li><strong><code>500</code> is a gift.</strong> A 500 means your input reached code that did not expect it. Often the response body leaks a stack trace, a file path or an SQL error. Module 03 asks you to cause one on purpose.</li>
+<li><strong>The code is the app's choice, not a law.</strong> A single-page app often answers <code>200 OK</code> for every unknown path, because the server sends the same <code>index.html</code> and the JavaScript router shows "not found" in the page. Always look at the body, not only the number.</li>
+</ul>
+<details>
+<summary>Optional: different answers leak information</summary>
+<p>If a login form says <code>404 user not found</code> for unknown emails and <code>401 wrong password</code> for real ones, an attacker can list valid accounts by trying emails one by one. The same leak hides in response lengths, timings and small wording changes. Session 9 covers this.</p>
+</details>
+<h2 id="headers">Headers</h2>
+<p>Headers carry metadata about the message. You will meet these in every test.</p>
+<p><strong>Request headers</strong> (sent by the client, so <strong>all of them are attacker-controlled</strong>):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>What it carries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Host</code></td>
+<td>Which site on the server you want</td>
+</tr>
+<tr>
+<td><code>Accept</code></td>
+<td>Which response formats the client prefers; some apps answer JSON or HTML depending on it</td>
+</tr>
+<tr>
+<td><code>Content-Type</code></td>
+<td>The format of the request body</td>
+</tr>
+<tr>
+<td><code>Cookie</code></td>
+<td>Cookies the browser stored for this site</td>
+</tr>
+<tr>
+<td><code>Authorization</code></td>
+<td>Credentials, often <code>Bearer &lt;token&gt;</code></td>
+</tr>
+<tr>
+<td><code>Referer</code></td>
+<td>The page the request came from (misspelled in the standard)</td>
+</tr>
+<tr>
+<td><code>Origin</code></td>
+<td>The origin of the page that started a cross-site request. Servers check it for CSRF and for CORS (Cross-Origin Resource Sharing, the rules for which other sites may read a response)</td>
+</tr>
+<tr>
+<td><code>X-Forwarded-For</code></td>
+<td>The client IP, added by a proxy. A client can add it too</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Response headers</strong> (sent by the server):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>What it carries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Content-Type</code></td>
+<td>The format of the body, for example <code>text/html; charset=utf-8</code></td>
+</tr>
+<tr>
+<td><code>Set-Cookie</code></td>
+<td>A cookie for the browser to store</td>
+</tr>
+<tr>
+<td><code>Location</code></td>
+<td>Where to go next, with a <code>3xx</code> redirect</td>
+</tr>
+<tr>
+<td><code>Cache-Control</code></td>
+<td>Whether browsers and proxies may keep a copy</td>
+</tr>
+<tr>
+<td><code>Server</code>, <code>X-Powered-By</code></td>
+<td>Which software runs the site. Useful to attackers, so hide them (module 02)</td>
+</tr>
+<tr>
+<td>Security headers</td>
+<td><code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code>, <code>X-Frame-Options</code> and others (module 02)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Never base a security decision on a request header the client can set. Code like <code>if (req.headers['x-forwarded-for'] === '10.0.0.5') allowAdmin()</code> is broken, because anyone can send that header with curl. Trust such a header only when your own proxy sets it and strips the client's copy.</p>
+<h2 id="the-body-and-content-types">The body and content types</h2>
+<p>When a request has a body, <code>Content-Type</code> tells the server how to parse it. Two formats cover most of what you will test.</p>
+<p><strong>Form fields</strong> (<code>application/x-www-form-urlencoded</code>), what a plain HTML <code>&lt;form&gt;</code> sends:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">POST</span> <span style="color: #FF7B72">/login</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+<span style="color: #E6EDF3">Content-Type</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">application/x-www-form-urlencoded</span>
+
+<span style="color: #7EE787">username</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">amy%40example.com</span><span style="color: #E6EDF3">&amp;</span><span style="color: #7EE787">password</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">Secret123</span>
+</code></pre></div>
+
+<p><strong>JSON</strong> (<code>application/json</code>), what JavaScript front ends and mobile apps send to APIs:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">POST</span> <span style="color: #FF7B72">/api/login</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+<span style="color: #E6EDF3">Content-Type</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">application/json</span>
+
+<span style="color: #E6EDF3">{</span><span style="color: #7EE787">"username"</span><span style="color: #E6EDF3">:</span><span style="color: #A5D6FF">"amy@example.com"</span><span style="color: #E6EDF3">,</span><span style="color: #7EE787">"password"</span><span style="color: #E6EDF3">:</span><span style="color: #A5D6FF">"Secret123"</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>The format also changes <em>what types</em> the server receives. A form field is always a string; JSON can carry numbers, booleans, arrays and objects. nodejs-goof, one of your lab apps, accepts both on its login route, and in Session 4 you will see why an object where the code expected a string is dangerous.</p>
+<p>Responses have a content type too. An API that returns JSON should say <code>application/json</code>; if it says <code>text/html</code>, a browser may render attacker-controlled data as a web page. That is why module 02 adds <code>X-Content-Type-Options: nosniff</code>.</p>
+<details>
+<summary>Optional: multipart bodies for file uploads</summary>
+<p>A third format, <code>multipart/form-data</code>, carries file uploads. Each part has its own headers, separated by a random boundary string:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">POST</span> <span style="color: #FF7B72">/api/upload</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+<span style="color: #E6EDF3">Content-Type</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">multipart/form-data; boundary=----b7Xq</span>
+
+------b7Xq
+Content-Disposition: form-data; name="file"; filename="invoice.pdf"
+Content-Type: application/pdf
+
+%PDF-1.7 ...file bytes...
+------b7Xq--
+</code></pre></div>
+
+<p>The file name and the part's <code>Content-Type</code> are written by the client. A server that trusts <code>filename</code> or the part's <code>Content-Type</code> can be tricked into storing a script as "invoice.pdf". Session 1 showed the layered fix for uploads, and Session 7 attacks them.</p>
+</details>
+<h2 id="https-what-it-protects-and-what-it-does-not">HTTPS: what it protects and what it does not</h2>
+<p>Plain HTTP travels as readable text. Anyone on the path (the café Wi-Fi, a compromised router, the internet provider) can read passwords and cookies, and even change the page on its way to you. <strong>HTTPS</strong> is HTTP inside an encrypted <strong>TLS</strong> connection, which stops both.</p>
+<p>What TLS does <em>not</em> do is make the application secure. An SQL injection travels happily through a perfectly encrypted connection. TLS protects the pipe, not what you send through it.</p>
+<details>
+<summary>Optional: the three things TLS gives you</summary>
+<ul>
+<li><strong>Confidentiality:</strong> people on the path see only encrypted bytes (they still see which host you connect to).</li>
+<li><strong>Integrity:</strong> nobody can change the messages without the change being detected.</li>
+<li><strong>Server authentication:</strong> the server proves with a certificate that it really is <code>shop.example.com</code>.</li>
+</ul>
+<p>A testing proxy such as Burp can still read your HTTPS traffic because you tell your test browser to trust the proxy's own certificate authority; module 03 shows how. Session 3 explains certificates and TLS in depth.</p>
+</details>
+<h2 id="cookies">Cookies</h2>
+<p>HTTP is <strong>stateless</strong>: each request stands alone. Cookies add memory. Think of a theatre cloakroom: you hand over your coat and get a numbered ticket, and later the ticket gets your coat back. The ticket says nothing about you; it points to something the cloakroom keeps.</p>
+<p>A cookie works the same way. The server sends <code>Set-Cookie</code> once, the browser stores it, and from then on adds a <code>Cookie</code> header to every request it sends to that site.</p>
+<figure><a href="files/cookie-session-flow.svg" target="_blank" rel="noopener"><img src="files/cookie-session-flow.svg" alt="A login that creates a session cookie"></a><figcaption>A login that creates a session cookie <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The browser adds the cookie <strong>automatically</strong> to every matching request, whichever page or script started it. That fact is the root of cross-site request forgery (Session 6).</p>
+<h3 id="cookie-attributes">Cookie attributes</h3>
+<p>After the <code>name=value</code> pair, <code>Set-Cookie</code> can carry attributes that control where and how the cookie is used:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #F85149">Set-Cookie: __Host-sid=a8f3c1; Path=/; Max-Age=1800; HttpOnly; Secure; SameSite=Lax</span>
+</code></pre></div>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Effect</th>
+<th>Safe choice for a session cookie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Secure</code></td>
+<td>Only sent over HTTPS</td>
+<td>Always set</td>
+</tr>
+<tr>
+<td><code>HttpOnly</code></td>
+<td>JavaScript cannot read it through <code>document.cookie</code></td>
+<td>Always set</td>
+</tr>
+<tr>
+<td><code>SameSite</code></td>
+<td>Whether the cookie is sent on requests that start on another site: <code>Strict</code> (never), <code>Lax</code> (only top-level GET navigations, like clicking a link), <code>None</code> (always, and then <code>Secure</code> is required)</td>
+<td><code>Lax</code>, or <code>Strict</code> for very sensitive apps</td>
+</tr>
+<tr>
+<td><code>Domain</code></td>
+<td>Which hosts get it. Left out: only the exact host that set it. <code>Domain=example.com</code>: also every subdomain</td>
+<td>Leave it out</td>
+</tr>
+<tr>
+<td><code>Path</code></td>
+<td>Which URL paths get it</td>
+<td><code>/</code></td>
+</tr>
+<tr>
+<td><code>Expires</code> / <code>Max-Age</code></td>
+<td>When it dies (a date, or seconds from now; <code>Max-Age</code> wins if both are present). Neither: it is a <strong>session cookie</strong> that dies when the browser closes</td>
+<td>Short, matched to your session timeout</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each security attribute blocks a different attack. <strong>Cross-site scripting (XSS)</strong> means an attacker gets their own JavaScript to run inside your page, where it can read anything the page can read. <strong>Eavesdropping</strong> means someone on the same network reads unencrypted traffic. <strong>Cross-site request forgery (CSRF)</strong> means another site makes the victim's browser send a request to yours, cookie included. Session 6 covers XSS and CSRF.</p>
+<figure><a href="files/cookie-flags.svg" target="_blank" rel="noopener"><img src="files/cookie-flags.svg" alt="What HttpOnly, Secure and SameSite each stop"></a><figcaption>What HttpOnly, Secure and SameSite each stop <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Chrome and Edge treat a cookie without <code>SameSite</code> as <code>Lax</code>, but other browsers do not all agree, so always set it explicitly.</p>
+<p>A cookie name can also start with a prefix that the browser enforces. The strongest is <code>__Host-</code>: the browser accepts such a cookie only with <code>Secure</code>, <code>Path=/</code> and no <code>Domain</code>, so it stays locked to one exact host.</p>
+<details>
+<summary>Optional: more on cookie prefixes</summary>
+<p><code>__Secure-</code> is the weaker prefix: the browser only accepts the cookie if it has <code>Secure</code> and comes from an HTTPS page. <code>__Host-</code> adds the two rules about <code>Path</code> and <code>Domain</code>, so a careless subdomain like <code>blog.example.com</code> cannot plant or overwrite the cookie. ASVS 5.0 (module 04) asks for <code>__Host-</code> on every cookie that is not meant to be shared with other hosts, and for at least <code>__Secure-</code> on the rest.</p>
+</details>
+<h3 id="vulnerable-and-fixed-code">Vulnerable and fixed code</h3>
+<p>Vulnerable: the session ID goes into a cookie with no attributes at all.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.post(</span><span style="color: #A5D6FF">'/login'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users.checkPassword(req.body.email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.password);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">user)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">401</span><span style="color: #E6EDF3">).send(</span><span style="color: #A5D6FF">'Invalid email or password'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sid</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sessions.create(user.id);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.cookie(</span><span style="color: #A5D6FF">'sid'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sid);</span><span style="color: #6E7681">           </span><span style="color: #8B949E; font-style: italic">// Set-Cookie: sid=...; Path=/</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">status</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'success'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Any script on the page can read this cookie, it travels over plain HTTP if a link ever uses <code>http://</code>, and other sites can make the browser send it.</p>
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">res.cookie(</span><span style="color: #A5D6FF">'__Host-sid'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sid,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">httpOnly</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681">           </span><span style="color: #8B949E; font-style: italic">// not readable by JavaScript</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">secure</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681">             </span><span style="color: #8B949E; font-style: italic">// HTTPS only</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">sameSite</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'lax'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681">          </span><span style="color: #8B949E; font-style: italic">// not sent on cross-site POSTs, iframes or scripts</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">path</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'/'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">maxAge</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">30</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">*</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">60</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">*</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1000</span><span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// milliseconds in Express: 30 minutes</span>
+<span style="color: #E6EDF3">});</span>
+<span style="color: #8B949E; font-style: italic">// Set-Cookie: __Host-sid=...; Max-Age=1800; Path=/; Expires=...; HttpOnly; Secure; SameSite=Lax</span>
+</code></pre></div>
+
+<p>Module 02 has you fix exactly this in nodejs-goof.</p>
+<details>
+<summary>Optional: the same in other frameworks</summary>
+<p>In Flask: <code>resp.set_cookie('__Host-sid', sid, httponly=True, secure=True, samesite='Lax', path='/')</code>. Most frameworks also have a session middleware with these options: <code>express-session</code> in Node.js, Spring Session in Java, and Django's <code>SESSION_COOKIE_*</code> settings.</p>
+</details>
+<h3 id="how-to-test-cookie-flags">How to test cookie flags</h3>
+<ul>
+<li><strong>curl:</strong> <code>curl -s -I https://shop.example.com/</code> (or <code>-i</code> on a login request) and read each <code>Set-Cookie</code> line.</li>
+<li><strong>DevTools:</strong> open the <strong>Application</strong> tab (Firefox: <strong>Storage</strong>), then <strong>Cookies</strong>, then your site. The table has a column for each attribute: <code>HttpOnly</code> and <code>Secure</code> show a tick, <code>SameSite</code> shows the value or stays empty if none was set.</li>
+<li><strong>The quick check:</strong> type <code>document.cookie</code> in the DevTools <strong>Console</strong>. Every cookie name you see there is readable by any injected script.</li>
+</ul>
+<h2 id="sessions-and-tokens">Sessions and tokens</h2>
+<p>After login, every later request must prove who sent it. There are two common designs.</p>
+<p><strong>Server-side sessions.</strong> The server creates a random session ID, stores the user's data under that ID (in memory, a cache or a database table) and puts only the ID in a cookie, as in the figure above. nodejs-goof works like this with its <code>connect.sid</code> cookie. Logging out deletes the record, and the ID becomes worthless.</p>
+<p><strong>Tokens.</strong> The server packs the user's identity into a signed string, most often a <strong>JWT</strong> (JSON Web Token). JavaScript sends it back, usually in an <code>Authorization: Bearer &lt;token&gt;</code> header, and the server checks the signature instead of looking anything up. Juice Shop works like this: after login it keeps a JWT in the browser's <code>localStorage</code> and also in a cookie. Whatever JavaScript can read, an injected script can read too.</p>
+<details>
+<summary>Optional: sessions and tokens side by side</summary>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Server-side session</th>
+<th>Token (JWT)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What the client holds</td>
+<td>A random ID</td>
+<td>The data itself, signed. Anyone can read it, because a JWT is only Base64-encoded (a reversible way to write bytes as text, not encryption)</td>
+</tr>
+<tr>
+<td>How it travels</td>
+<td><code>Cookie</code> header, added by the browser</td>
+<td>Usually <code>Authorization</code> header, added by JavaScript</td>
+</tr>
+<tr>
+<td>Logout</td>
+<td>Delete the record: done</td>
+<td>Hard: the token stays valid until it expires, unless you keep a block list</td>
+</tr>
+<tr>
+<td>Where it is stored in the browser</td>
+<td>A cookie that can be <code>HttpOnly</code></td>
+<td>Often <code>localStorage</code>, which any injected script can read</td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither design is secure by default. Session 9 covers both in depth: JWT signature attacks, token storage, session fixation and timeouts.</p>
+</details>
+<h2 id="your-tools-curl-and-devtools">Your tools: curl and DevTools</h2>
+<h3 id="curl">curl</h3>
+<p>curl sends HTTP requests from the terminal and shows you exactly what came back. It is the fastest way to answer "what does the server really do?" without a browser in the way.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>curl https://site/</code></td>
+<td>GET and print the body</td>
+</tr>
+<tr>
+<td><code>curl -i https://site/</code></td>
+<td>Also print the status line and response headers</td>
+</tr>
+<tr>
+<td><code>curl -I https://site/</code></td>
+<td>Send <code>HEAD</code>: headers only</td>
+</tr>
+<tr>
+<td><code>curl -v https://site/</code></td>
+<td>Verbose: show the request you sent (<code>&gt;</code> lines) and the response headers (<code>&lt;</code> lines)</td>
+</tr>
+<tr>
+<td><code>curl -X DELETE https://site/api/x/1</code></td>
+<td>Use another method</td>
+</tr>
+<tr>
+<td><code>curl -H 'Accept: application/json' ...</code></td>
+<td>Add or replace a header</td>
+</tr>
+<tr>
+<td><code>curl -d 'a=1&amp;b=2' https://site/form</code></td>
+<td>POST form data</td>
+</tr>
+<tr>
+<td><code>curl -H 'Content-Type: application/json' -d '{"a":1}' ...</code></td>
+<td>POST JSON</td>
+</tr>
+<tr>
+<td><code>curl -b 'name=value' ...</code></td>
+<td>Send a cookie</td>
+</tr>
+<tr>
+<td><code>curl -s -o /dev/null -w '%{http_code}\n' ...</code></td>
+<td>Print only the status code</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>-d</code>, curl sends POST (so <code>-X POST</code> is optional) and sets <code>Content-Type: application/x-www-form-urlencoded</code> unless you set the header yourself. That is a classic reason why an API rejects a JSON body that looks right.</p>
+<h3 id="browser-devtools">Browser DevTools</h3>
+<p>Press <strong>F12</strong> (or right-click, <strong>Inspect</strong>) in Chrome, Edge or Firefox.</p>
+<ul>
+<li><strong>Network tab.</strong> Every request the page makes, with method, status, type and size. Tick <strong>Preserve log</strong> so the list survives page changes, and use the <strong>Fetch/XHR</strong> filter to see only API calls. Click a request to see its <strong>Headers</strong>, <strong>Payload</strong> (the body you sent) and <strong>Response</strong>.</li>
+<li><strong>Copy as cURL.</strong> Right-click a request, <strong>Copy</strong>, <strong>Copy as cURL (bash)</strong>. You get a curl command with every header and cookie the browser used. Change one thing and replay it: the core loop of manual testing, which module 03 does with Burp Repeater.</li>
+<li><strong>Application tab</strong> (Firefox: <strong>Storage</strong>). Cookies with all their attributes, plus <code>localStorage</code> and <code>sessionStorage</code>, where single-page apps often keep tokens.</li>
+<li><strong>Console.</strong> Run JavaScript in the page, for example <code>document.cookie</code> or <code>localStorage.getItem('token')</code>.</li>
+</ul>
+<p>In the assignment you will use exactly these tools against the course's Juice Shop lab.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">MDN: An overview of HTTP</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies">MDN: Using HTTP cookies</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#cookies">OWASP Session Management Cheat Sheet: Cookies</a></li>
+<li><a href="https://curl.se/docs/manual.html">curl manual</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-an-appsec-engineer-reads-http-all-day">Why an AppSec engineer reads HTTP all day</a></li><li class="l2"><a href="#the-parts-of-a-url">The parts of a URL</a></li><li class="l2"><a href="#the-http-request-and-response">The HTTP request and response</a></li><li class="l2"><a href="#methods">Methods</a></li><li class="l2"><a href="#status-codes">Status codes</a></li><li class="l2"><a href="#headers">Headers</a></li><li class="l2"><a href="#the-body-and-content-types">The body and content types</a></li><li class="l2"><a href="#https-what-it-protects-and-what-it-does-not">HTTPS: what it protects and what it does not</a></li><li class="l2"><a href="#cookies">Cookies</a></li><li class="l3"><a href="#cookie-attributes">Cookie attributes</a></li><li class="l3"><a href="#vulnerable-and-fixed-code">Vulnerable and fixed code</a></li><li class="l3"><a href="#how-to-test-cookie-flags">How to test cookie flags</a></li><li class="l2"><a href="#sessions-and-tokens">Sessions and tokens</a></li><li class="l2"><a href="#your-tools-curl-and-devtools">Your tools: curl and DevTools</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#browser-devtools">Browser DevTools</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

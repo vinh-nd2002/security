@@ -1,10 +1,10 @@
 ---
 name: threat_modeling_stride
 description: >-
-  Kỹ năng thực hiện Threat Modeling thực chiến dựa trên mã nguồn, sơ đồ kiến trúc,
-  API spec hoặc file IaC theo chuẩn DFD (Data Flow Diagram), Trust Boundaries cùng STRIDE-A
-  (STRIDE kèm Abuse Cases). Hỗ trợ cả Baseline Threat Model cho hệ thống mới lẫn Incremental
-  Diff Threat Model khi thêm tính năng mới, ánh xạ trực tiếp sang OWASP ASVS 5.0 cùng AWS Security Controls.
+  Kỹ năng thực hiện Design Review 5 bước (Session 1) cùng Threat Modeling thực chiến (Session 14)
+  dựa trên mã nguồn, sơ đồ kiến trúc, API spec hoặc file IaC theo chuẩn DFD, Trust Boundaries,
+  STRIDE-A (STRIDE kèm Abuse Cases), Risk Rating (Likelihood x Impact), cấu trúc Issue Card 5 phần
+  và chuyển hóa mối đe dọa thành yêu cầu kiểm chứng OWASP ASVS v5.0.0 cùng AWS Security Controls.
 ---
 
 # Threat Modeling STRIDE
@@ -14,8 +14,9 @@ description: >-
 ## 1. Phạm vi sử dụng
 
 - Đóng vai trò **Application Security Architect** đồng hành cùng đội phát triển ngay từ lúc thiết kế tính năng mới hoặc trước khi phát hành thay đổi kiến trúc lớn.
-- Hỗ trợ 2 chế độ:
-  - **Baseline Threat Model:** Phân tích toàn diện một ứng dụng, microservice, kiến trúc AWS hoặc hệ thống AI Agent từ đầu.
+- Hỗ trợ 3 chế độ:
+  - **Lightweight Design Review 5 bước (Session 1):** Rà soát nhanh tài liệu thiết kế kiến trúc 1–2 trang theo 5 bước (Assets → Entry Points → Trust Boundaries → 10 nguyên tắc thiết kế cùng OWASP Top 10:2025 → Abuse Cases) và ghi nhận bằng **Issue Card 5 phần**.
+  - **Baseline Threat Model (Session 14):** Phân tích toàn diện một ứng dụng, microservice, kiến trúc AWS hoặc hệ thống AI Agent từ đầu, xuất đủ bộ **Security Requirements theo OWASP ASVS `v5.0.0`**.
   - **Incremental Diff Threat Model:** Chỉ phân tích phần endpoint, luồng dữ liệu, quyền IAM hoặc tích hợp mới trong một feature spec hoặc Pull Request, cập nhật thẳng vào Threat Model hiện có.
 
 ---
@@ -24,11 +25,12 @@ description: >-
 
 ### Bước 1: Phân rã hệ thống
 
-- Đọc mã nguồn, OpenAPI spec, Terraform/CloudFormation hoặc mô tả kiến trúc để liệt kê đủ 4 thành phần:
-  - **Assets (Tài sản cần bảo vệ):** Dữ liệu khách hàng (PII), thông tin thanh toán, credential/API key, mã nguồn, tính khả dụng, quyền quản trị AWS/Database.
+- Đọc tài liệu thiết kế, mã nguồn, OpenAPI spec hoặc Terraform/CloudFormation để liệt kê đủ 4 thành phần:
+  - **Assets (Tài sản cần bảo vệ):** Dữ liệu khách hàng (PII), tài liệu mật, thông tin thanh toán, credential/API key, mã nguồn, tính khả dụng, quyền quản trị.
   - **Attacker Model:** Người dùng ẩn danh trên Internet, người dùng đã đăng nhập cố vượt quyền, nhân viên nội bộ, bên thứ ba (webhook/vendor), gói dependency bị xâm nhập.
-  - **Entry Points:** Mọi điểm vào/ra dữ liệu cùng dịch vụ bên ngoài (payment gateway, OAuth provider, LLM API, MCP server).
-  - **Trust Boundaries:** Mọi ranh giới chuyển mức tin cậy (Internet → Edge/WAF → Private App Subnet → Isolated Data Zone → Third-party).
+  - **Entry Points:** Mọi điểm vào/ra dữ liệu cùng dịch vụ bên ngoài (web/API, admin panel, file upload, email link, message queue, background worker, webhook, LLM API, MCP server).
+  - **Trust Boundaries:** Mọi ranh giới chuyển mức tin cậy (Internet → Edge/WAF → Private App Subnet → Background Worker → Isolated Data Zone → Third-party).
+- Đọc kỹ cả **những gì tài liệu thiết kế cố tình hoặc vô tình bỏ trống** (ví dụ nói cách tạo API token nhưng không nói thời hạn hết hạn và cơ chế thu hồi).
 - Vẽ sơ đồ **Mermaid Data Flow Diagram (DFD)** theo bảng màu tương phản cao chuẩn của workspace.
 
 ### Bước 2: Phân tích STRIDE-A
@@ -40,24 +42,27 @@ description: >-
   - **I**nformation Disclosure (Rò rỉ dữ liệu nhạy cảm)
   - **D**enial of Service (Làm gián đoạn hoặc đốt cạn tài nguyên cloud)
   - **E**levation of Privilege (Leo thang đặc quyền ứng dụng hoặc IAM)
-  - **A**buse Cases (Lạm dụng luồng nghiệp vụ hợp pháp như gom hàng, tạo tài khoản rác, vắt kiệt quota LLM)
-- Nếu hệ thống có LLM, RAG hoặc AI Agent, bổ sung đối chiếu **OWASP Agentic 2026 (`ASI01`–`ASI10`)**.
+  - **A**buse Cases (Lạm dụng luồng nghiệp vụ hợp pháp dạng *"Là kẻ tấn công, tôi muốn ... để ..."*)
+- Nếu hệ thống có LLM, RAG hoặc AI Agent, bổ sung đối chiếu **OWASP LLM Top 10:2026 (`LLM01:2026`–`LLM10:2026`)** cùng **OWASP Agentic 2026 (`ASI01`–`ASI10`)**.
 
-### Bước 3: Đề xuất biện pháp giảm thiểu
+### Bước 3: Đánh giá rủi ro
 
-- Xếp hạng từng mối đe dọa theo khả năng xảy ra (`Likelihood`) cùng tác động (`Impact`).
-- Với mỗi mối đe dọa mức `Critical` / `High` / `Medium`, ghi rõ biện pháp giảm thiểu cụ thể kèm:
-  - Mã chuẩn kiểm chứng (**OWASP ASVS 5.0**, **OWASP API Top 10:2023** hoặc **AWS Security Control**).
-  - Trạng thái hiện tại (`Đã có`, `Thiếu`, `Cần xác minh`), lớp thực thi (`Code`, `CI/CD`, `AWS Infra`, `Monitoring`), chủ sở hữu (`Developer`, `AppSec`, `Platform`).
+- Xếp hạng từng mối đe dọa theo **Risk Rating (`Likelihood × Impact`)**:
+  - **Likelihood:** Dựa vào yêu cầu xác thực (không cần login cao hơn cần insider), độ dễ tự động hóa bằng script, mức độ phơi bày ra Internet.
+  - **Impact:** Dựa vào phạm vi dữ liệu bị ảnh hưởng (1 bản ghi đối chiếu toàn bộ bảng khách hàng), khả năng chiếm quyền quản trị, thiệt hại tài chính/tuân thủ.
+- Với **Design Review nhanh (Session 1)**, đóng gói mỗi phát hiện thành **Issue Card 5 phần** (1 nguyên nhân gốc trên mỗi thẻ):
+  - `Title` (lỗi gì, ở đâu) → `Principle` (nguyên tắc thiết kế bị phá vỡ) → `Category` (`A01:2025`–`A10:2025`) → `Risk` (ai tấn công, lấy được gì, dễ ra sao) → `Fix` (thay đổi nhỏ nhất thành ticket được).
 
-### Bước 4: Thiết lập tiêu chí kiểm chứng
+### Bước 4: Chuyển hóa thành Security Requirements
 
-- Chuyển các biện pháp giảm thiểu trọng yếu thành **Security Acceptance Criteria** kiểm thử được bằng unit test, integration test, custom Semgrep rule hoặc IAM policy check.
-- Rà soát lại các nhánh ngoại lệ (error, timeout, retry) xem có phát sinh hành vi Fail-Open không.
+- Biến mỗi biện pháp giảm thiểu trọng yếu thành yêu cầu bảo mật kiểm chứng được bám sát:
+  - **OWASP ASVS `v5.0.0`** (ghi rõ phiên bản `v5.0.0-X.Y.Z` cùng Level `L1`/`L2`/`L3`), **OWASP API Top 10:2023** hoặc **AWS Security Control**.
+  - Trạng thái hiện tại (`Đã có`, `Thiếu`, `Cần xác minh`), lớp thực thi (`Code`, `CI/CD`, `Cloud Infra`, `Monitoring`), chủ sở hữu (`Developer`, `AppSec`, `Platform`).
+- Chuyển thành **Security Acceptance Criteria** kiểm thử được bằng unit test, integration test, custom Semgrep rule hoặc IAM policy check; rà soát riêng nhánh lỗi/timeout để chống Fail-Open.
 
-### Bước 5: Xuất báo cáo theo mẫu chuẩn
+### Bước 5: Xuất tài liệu chuẩn
 
-- Trình bày theo `templates/threat_model_template.md`, ngắn gọn trực diện để Tech Lead cùng Developer thống nhất được trong một cuộc họp 30–60 phút.
+- Trình bày theo `templates/threat_model_template.md`, ngắn gọn trực diện để Tech Lead cùng Developer rà soát thống nhất trong một phiên thiết kế 30–60 phút.
 
 ---
 

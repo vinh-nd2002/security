@@ -1,0 +1,14 @@
+GET /api/docs/abc HTTP/1.1
+Host: docshare.example
+Cookie: sid=s%3AqL0v2c9Xw...
+
+HTTP/1.1 500 Internal Server Error
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": "invalid input syntax for type uuid: \"abc\"",
+  "query": "SELECT id, title, size_bytes, storage_key FROM documents WHERE id = $1 AND owner_id = $2",
+  "params": ["abc", 1842],
+  "stack": "error: invalid input syntax for type uuid: \"abc\"\n    at /srv/docshare/node_modules/pg/lib/client.js:545:17\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async /srv/docshare/src/routes/docs.js:6:22"
+}

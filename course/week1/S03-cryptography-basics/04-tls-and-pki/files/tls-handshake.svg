@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 580" width="940" height="580" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-hs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-hs-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="580" fill="#ffffff"/>
+  <rect x="10" y="10" width="450" height="560" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="235" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">TLS 1.2 (ECDHE)</text>
+  <text x="235" y="62" text-anchor="middle" font-size="14" fill="#475569">two round trips before data flows</text>
+  <rect x="25" y="76" width="90" height="32" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="70" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Client</text>
+  <line x1="70" y1="108" x2="70" y2="410" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="355" y="76" width="90" height="32" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="400" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Server</text>
+  <line x1="400" y1="108" x2="400" y2="410" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="235.0" y="126" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">ClientHello</text>
+  <text x="235.0" y="144" text-anchor="middle" font-size="13.5" font-weight="400" fill="#1e293b">versions, cipher suites, random</text>
+  <line x1="72" y1="152" x2="396" y2="152" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <text x="235.0" y="182" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">ServerHello, Certificate,</text>
+  <text x="235.0" y="200" text-anchor="middle" font-size="13.5" font-weight="400" fill="#1e293b">ServerKeyExchange (signed ECDHE share),</text>
+  <text x="235.0" y="218" text-anchor="middle" font-size="13.5" font-weight="400" fill="#1e293b">ServerHelloDone</text>
+  <line x1="398" y1="226" x2="74" y2="226" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <text x="235.0" y="256" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">ClientKeyExchange,</text>
+  <text x="235.0" y="274" text-anchor="middle" font-size="13.5" font-weight="400" fill="#1e293b">ChangeCipherSpec, Finished</text>
+  <line x1="72" y1="282" x2="396" y2="282" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <text x="235.0" y="324" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">ChangeCipherSpec, Finished</text>
+  <line x1="398" y1="332" x2="74" y2="332" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <line x1="74" y1="390" x2="396" y2="390" stroke="#16a34a" stroke-width="3" marker-start="url(#arr-hs-g)" marker-end="url(#arr-hs-g)"/>
+  <text x="235.0" y="380" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">application data, encrypted</text>
+  <text x="34" y="452" font-size="14" fill="#b91c1c">✗ the certificate travels in clear text</text>
+  <text x="34" y="476" font-size="14" fill="#b91c1c">✗ RSA key exchange (no forward secrecy) allowed</text>
+  <text x="34" y="500" font-size="14" fill="#b91c1c">✗ CBC, SHA-1 and RC4 suites allowed</text>
+  <text x="34" y="524" font-size="14" fill="#b91c1c">✗ the config decides how weak it can get</text>
+  <rect x="480" y="10" width="450" height="560" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="705" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">TLS 1.3</text>
+  <text x="705" y="62" text-anchor="middle" font-size="14" fill="#475569">one round trip before data flows</text>
+  <rect x="495" y="76" width="90" height="32" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="540" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Client</text>
+  <line x1="540" y1="108" x2="540" y2="410" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="825" y="76" width="90" height="32" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="870" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Server</text>
+  <line x1="870" y1="108" x2="870" y2="410" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="705.0" y="126" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">ClientHello + key share (ECDHE)</text>
+  <text x="705.0" y="144" text-anchor="middle" font-size="13.5" font-weight="400" fill="#1e293b">versions, cipher suites, random</text>
+  <line x1="542" y1="152" x2="866" y2="152" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <rect x="556" y="211" width="298" height="35" rx="6" fill="#dcfce7"/>
+  <text x="705.0" y="208" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">ServerHello + key share</text>
+  <text x="705.0" y="226" text-anchor="middle" font-size="13.5" font-weight="400" fill="#166534">{Certificate, CertificateVerify,</text>
+  <text x="705.0" y="244" text-anchor="middle" font-size="13.5" font-weight="400" fill="#166534">Finished}: encrypted from here on</text>
+  <line x1="868" y1="252" x2="544" y2="252" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <rect x="556" y="287" width="298" height="17" rx="6" fill="#dcfce7"/>
+  <text x="705.0" y="302" text-anchor="middle" font-size="13.5" font-weight="600" fill="#166534">{Finished}</text>
+  <line x1="542" y1="310" x2="866" y2="310" stroke="#475569" stroke-width="2" marker-end="url(#arr-hs)"/>
+  <line x1="544" y1="390" x2="866" y2="390" stroke="#16a34a" stroke-width="3" marker-start="url(#arr-hs-g)" marker-end="url(#arr-hs-g)"/>
+  <text x="705.0" y="380" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">application data, encrypted</text>
+  <text x="504" y="452" font-size="14" fill="#166534">✓ the certificate is encrypted</text>
+  <text x="504" y="476" font-size="14" fill="#166534">✓ always (EC)DHE: forward secrecy</text>
+  <text x="504" y="500" font-size="14" fill="#166534">✓ only AEAD ciphers (AES-GCM, ChaCha20)</text>
+  <text x="504" y="524" font-size="14" fill="#166534">✓ RSA key exchange, CBC, RC4 removed</text>
+</svg>

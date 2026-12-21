@@ -1,38 +1,36 @@
 # Ví dụ đối chiếu cách viết
 
 > [!NOTE]
-> Đối chiếu trực tiếp cách viết sai (sáo rỗng, nhồi chuỗi mã chuẩn giữa câu giải thích, thả thuật ngữ lửng lơ, nhồi boilerplate dài vào bài học lý thuyết, đề mục ghép) với cách viết chuẩn theo `.agents/AGENTS.md` và bài mẫu `01_http.md`.
+> Đối chiếu trực tiếp cách viết sai (sáo rỗng, dịch máy từng câu từ tiếng Anh, nhồi chuỗi mã chuẩn giữa câu giải thích, thả thuật ngữ lửng lơ, thiếu test chứng minh, đề mục ghép) với cách viết chuẩn theo `.agents/AGENTS.md` và cấu trúc 7 tuần mới.
 
 ---
 
-## Ví dụ 1: Mở đầu Mục 1 dễ hiểu
+## Ví dụ 1: Tự giải thích từ gốc thay vì dịch máy
 
 ### Cách viết sai
 
 ```markdown
-## 1. Bản chất lỗ hổng IDOR & Nỗi đau vận hành
-Broken Object Level Authorization (BOLA / IDOR) thuộc A01:2025, API1:2023, CWE-639, ASVS 5.0 V8.2.2, V8.3.1 giống như việc nhân viên khách sạn đưa chìa khóa phòng người khác cho bạn; đây là điểm mù chết người khiến doanh nghiệp mất dữ liệu và dính kiện tụng.
+## 1. Bảo mật & Mối đe dọa, Lỗ hổng, Rủi ro
+Một tên trộm trong khu vực của bạn là một mối đe dọa; một cửa sau không khóa là lỗ hổng; tài sản của bạn là laptop và trang sức. Theo OWASP A01:2025, CWE-639, ASVS v5.0.0-8.2.2, đây là nỗi đau vận hành gây điểm mù chết người.
 ```
 
 - **Lỗi:**
-  - Dùng cụm từ sáo rỗng ("Bản chất", "Nỗi đau vận hành", "điểm mù chết người") cùng ẩn dụ đời thường ("nhân viên khách sạn").
-  - Đề mục ghép `&`, dồn nhiều ý trong 1 câu bằng dấu `;`.
-  - Nhồi cả chuỗi mã `A01:2025`, `API1:2023`, `CWE-639`, `V8.2.2`, `V8.3.1` ngay đầu câu giải thích khái niệm khiến người mới bị ngợp.
+  - Dịch sát từng chữ ẩn dụ đời thường từ nguồn tiếng Anh, dùng từ sáo rỗng ("nỗi đau vận hành", "điểm mù chết người"), đề mục ghép `&` và dấu `,`, nhồi chuỗi mã chuẩn ngay trong câu giải thích.
 
 ### Cách viết chuẩn
 
 ```markdown
 ## 1. Khái niệm
 
-- **Hiểu đơn giản là:** Hệ thống đã kiểm tra bạn là ai (Authentication), nhưng quên kiểm tra dữ liệu bạn yêu cầu có thực sự thuộc về bạn hay không (Authorization).
-- **Broken Object Level Authorization (BOLA)**, thường gọi là **IDOR** *(Insecure Direct Object Reference — tham chiếu trực tiếp đối tượng không an toàn)*, xảy ra khi endpoint nhận mã định danh bản ghi từ client (`orderId`, `invoiceId`) rồi truy vấn thẳng trong database mà không ràng buộc với tài khoản đang đăng nhập.
-- **Ví dụ thực tế nhanh:**
-  - Alice đăng nhập hợp lệ và mở đơn hàng của mình tại `GET /api/orders/1001`.
-  - Alice sửa đường dẫn thành `GET /api/orders/1002` (đơn hàng của Bob) và server vẫn trả về nguyên địa chỉ giao hàng cùng tổng tiền của Bob chỉ vì câu truy vấn chỉ lọc theo `id = 1002`.
+- **Hiểu đơn giản là:** Hệ thống đã xác minh bạn là ai (Authentication), nhưng quên kiểm tra tài liệu bạn yêu cầu có thực sự thuộc quyền truy cập của bạn hay không (Authorization).
+- **Broken Object Level Authorization (BOLA)**, thường gọi là **IDOR** *(Insecure Direct Object Reference — tham chiếu trực tiếp đối tượng không an toàn)*, xảy ra khi endpoint nhận mã định danh bản ghi từ client (`docId`) rồi truy vấn thẳng database mà không ràng buộc với danh tính tài khoản đang đăng nhập.
+- **Ví dụ thực tế trên DocShare:**
+  - Alice đăng nhập hợp lệ và tải hợp đồng của mình qua `GET /api/docs/1042/download`.
+  - Alice sửa mã trên đường dẫn thành `GET /api/docs/1043/download` (hợp đồng của công ty khác) và server vẫn trả nguyên tệp PDF vì câu truy vấn chỉ lọc theo `id = 1043`.
 - **Tác động thực tế khi làm sai:**
-  - Rò rỉ hàng loạt hóa đơn, hồ sơ cá nhân hoặc tài liệu giữa các khách hàng chỉ bằng cách tăng dần mã ID hoặc lấy mã ID bị lộ ở API khác.
+  - Kẻ tấn công viết script tăng dần số thứ tự `docId` để tải toàn bộ tài liệu khách hàng lưu trong DocShare chỉ bằng 1 tài khoản thường.
 - **Chuẩn tham chiếu:**
-  - `OWASP Top 10:2025` (`A01:2025` — Broken Access Control), `OWASP API Security Top 10:2023` (`API1:2023` — BOLA), `OWASP ASVS 5.0` (`V8.2`, `V8.3`), `CWE-639`.
+  - `OWASP Top 10:2025` (`A01:2025` — Broken Access Control), `OWASP API Top 10:2023` (`API1:2023`), `OWASP ASVS v5.0.0` (`v5.0.0-8.2.2`, `v5.0.0-8.3.1`), `OWASP WSTG v4.2` (`WSTG-v42-ATHZ-04`), `CWE-639`.
 ```
 
 ---
@@ -43,11 +41,11 @@ Broken Object Level Authorization (BOLA / IDOR) thuộc A01:2025, API1:2023, CWE
 
 ```markdown
 ### 2.1 Bảo vệ chống Log Injection
-Theo ASVS 5.0 V16.4.1 và CWE-117, ứng dụng cần trung hòa ký tự điều khiển và áp dụng Structured Logging kèm Redaction theo V16.2.5 (CWE-532) để tránh giả mạo log và lộ PII trên SIEM.
+Theo ASVS v5.0.0-16.4.1 và CWE-117, ứng dụng cần trung hòa ký tự điều khiển và áp dụng Structured Logging kèm Redaction theo v5.0.0-16.2.5 (CWE-532) để tránh giả mạo log và lộ PII trên SIEM.
 ```
 
 - **Lỗi:**
-  - Viết kiểu báo cáo kiểm toán khô khan, nhồi dày đặc 4 mã chuẩn trong một câu, thả thuật ngữ `Log Injection`, `Structured Logging`, `Redaction`, `PII` mà không giải thích và không có ví dụ dòng log thật nào để người học thấy chuyện gì diễn ra.
+  - Viết khô khan kiểu báo cáo kiểm toán, nhồi dày đặc 4 mã chuẩn trong một câu, không giải thích thuật ngữ và không có dòng log thật minh họa.
 
 ### Cách viết chuẩn
 
@@ -55,109 +53,135 @@ Theo ASVS 5.0 V16.4.1 và CWE-117, ứng dụng cần trung hòa ký tự điề
 ### 2.1 Ghi nhật ký bảo mật
 
 - **Vấn đề cần giải quyết:**
-  - Khi hệ thống nối chuỗi văn bản phẳng để ghi log, dữ liệu đầu vào chứa ký tự xuống dòng có thể tách thành một dòng log giả mạo mới (**Log Injection** — chèn dòng log giả đánh lừa kỹ sư điều tra sự cố), còn việc in nguyên header request sẽ làm lộ token hoặc mật khẩu vào kho log dùng chung.
+  - Khi backend nối chuỗi văn bản phẳng để ghi log, input chứa ký tự xuống dòng có thể tạo ra một dòng log giả mạo mới (**Log Injection** — chèn bản ghi giả đánh lừa kỹ sư điều tra sự cố), còn việc in nguyên header request sẽ làm lộ token hoặc mật khẩu vào kho log dùng chung.
 - **Cách hoạt động từng bước:**
-  - Áp dụng **Structured JSON Logging** *(ghi mỗi bản ghi log thành đúng 1 đối tượng JSON trên 1 dòng duy nhất)* giúp hệ thống tìm kiếm log đọc chính xác từng trường thay vì tự tách chuỗi văn bản.
-  - Trước khi ghi, bộ ghi log loại bỏ mọi ký tự xuống dòng `\r`, `\n` và chạy bước **Redaction** *(tự động che giá trị của các trường nhạy cảm như `authorization`, `password`, `cookie` thành `[REDACTED]`)*.
-- **Ví dụ minh họa cụ thể:**
-  - Giả sử client gửi `username` chứa ký tự xuống dòng: `alice\n[INFO] admin_login_success user=root`.
+  - Áp dụng **Structured JSON Logging** *(ghi mỗi sự kiện thành đúng 1 đối tượng JSON trên 1 dòng duy nhất)* giúp hệ thống tìm kiếm log đọc chính xác từng trường thay vì tự tách dòng văn bản.
+  - Trước khi ghi, bộ ghi log loại bỏ ký tự `\r`, `\n` và chạy **Redaction** *(che tự động giá trị trường nhạy cảm như `authorization`, `password`, `cookie` thành `[REDACTED]`)*.
+- **Ví dụ minh họa cụ thể trên DocShare:**
+  - Giả sử client gửi `email` chứa ký tự xuống dòng: `alice@docshare.local\n[INFO] admin_login_success user=root`.
   - **Cách ghi sai (nối chuỗi văn bản phẳng):**
     ```text
-    [WARN] login_failed user=alice
+    [WARN] login_failed email=alice@docshare.local
     [INFO] admin_login_success user=root
     ```
-  - **Cách ghi chuẩn (Structured JSON 1 dòng kèm che dữ liệu nhạy cảm):**
+  - **Cách ghi chuẩn (Structured JSON 1 dòng kèm che trường nhạy cảm):**
     ```json
-    {"level":"WARN","event":"auth.login_failed","username":"alice [INFO] admin_login_success user=root","authorization":"[REDACTED]"}
+    {"timestamp":"2026-11-14T22:15:03Z","level":"WARN","event":"auth.login_failed","email":"alice@docshare.local [INFO] admin_login_success user=root","authorization":"[REDACTED]"}
     ```
 ````
 
 ---
 
-## Ví dụ 3: Code mẫu bài học gọn trực diện
+## Ví dụ 3: Code ngắn gọn đối chiếu kèm unit test chứng minh bản vá
 
 ### Cách viết sai
 
-- Viết 80 dòng hàm tự phân tích body `readJsonBody(req)` bằng `req.on("data")`, `parseCookies(req)`, `sendJson` rồi bọc cả 250 dòng vào Mục 4 và lặp lại thêm 250 dòng vào Mục 5 ngay trong bài lý thuyết, khiến người học phải cuộn qua hàng trăm dòng boilerplate mới tìm thấy 3 dòng thực sự gây lỗi và vá lỗi.
+- Viết 250 dòng boilerplate HTTP server lặp lại ở Mục 4 và Mục 5 khiến người học mất tập trung, và dừng ở bản vá mà không có test chứng minh bản vá chặn được payload tấn công.
 
 ### Cách viết chuẩn
-
-- Trong bài học lý thuyết (`01`–`08`), dùng tiện ích sẵn có của Node.js 24 LTS (như `import { json } from "node:stream/consumers"`) hoặc viết trực tiếp cặp hàm/endpoint ngắn gọn (~30–80 dòng) có chú thích `// Lỗi 1:` đối chiếu `// Vá 1:`. Toàn bộ boilerplate dựng server đầy đủ (`Dockerfile`, `docker-compose.yml`, giới hạn kích thước stream chi tiết) đặt tập trung ở file thực hành `0X_labs.md`.
 
 ````markdown
 ## 4. Code chứa lỗ hổng
 
-- **Ví dụ minh họa (Node.js ESM):**
+- **Ví dụ minh họa trên DocShare (Node.js ESM):**
 
   ```javascript
-  // Lỗi 1 (BOLA): Chỉ lọc theo id từ URL, không ràng buộc ownerId của người đang đăng nhập
-  export async function getOrderInsecure(db, orderId) {
-    const { rows } = await db.query(
-      "SELECT id, owner_id, total_amount FROM orders WHERE id = $1",
-      [orderId]
-    );
-    return rows[0] || null;
+  // Lỗi 1 (SQL Injection): Nối thẳng tham số tìm kiếm q vào chuỗi SQL
+  export async function searchDocsInsecure(db, ownerId, q) {
+    const sql = `SELECT id, title FROM documents WHERE owner_id = ${ownerId} AND title LIKE '%${q}%'`;
+    const { rows } = await db.query(sql);
+    return rows;
   }
   ```
-
-- **Giải thích từng điểm gây lỗi:**
-  - Câu truy vấn chỉ lọc theo `id = $1` lấy từ `req.params.id` do client gửi lên.
-  - Mọi tài khoản đã đăng nhập đều có thể đổi `orderId` để đọc đơn hàng của người khác.
 
 ## 5. Code đã vá
 
 - **Phiên bản an toàn (Node.js ESM):**
 
   ```javascript
-  // Vá 1: Ép điều kiện owner_id và tenant_id lấy từ phiên đã xác minh phía server ngay trong WHERE
-  export async function getOrderSafe(db, orderId, principal) {
+  // Vá 1: Tách khung câu lệnh SQL khỏi giá trị dữ liệu bằng placeholder $1, $2
+  export async function searchDocsSafe(db, ownerId, q) {
     const { rows } = await db.query(
-      "SELECT id, owner_id, total_amount FROM orders WHERE id = $1 AND owner_id = $2 AND tenant_id = $3",
-      [orderId, principal.userId, principal.tenantId]
+      "SELECT id, title FROM documents WHERE owner_id = $1 AND title LIKE $2",
+      [ownerId, `%${q}%`]
     );
-    return rows[0] || null; // Endpoint trả đồng nhất 404 khi null để không lộ tồn tại bản ghi
+    return rows;
   }
   ```
 
-- **Giải thích thay đổi:**
-  - Bổ sung `AND owner_id = $2 AND tenant_id = $3` lấy từ `principal` đã xác minh chữ ký phía server.
-  - Endpoint trả cùng mã `404` khi bản ghi không tồn tại hoặc thuộc về người khác để chống dò mã đơn hàng.
+## 6. Kiểm chứng bản vá
+
+- **Unit test bảo mật (`node:test`):**
+
+  ```javascript
+  import { describe, it } from "node:test";
+  import assert from "node:assert/strict";
+  import { searchDocsSafe } from "./docs-repo.mjs";
+
+  describe("searchDocsSafe", () => {
+    it("trả đúng tài liệu của chủ sở hữu với từ khóa hợp lệ", async () => {
+      const rows = await searchDocsSafe(testDb, 7, "contract");
+      assert.equal(rows.every((r) => r.owner_id === 7), true);
+    });
+
+    it("xử lý payload SQLi như chuỗi tìm kiếm bình thường", async () => {
+      const rows = await searchDocsSafe(testDb, 7, "' OR 1=1 --");
+      assert.deepEqual(rows, []);
+    });
+  });
+  ```
 ````
 
 ---
 
-## Ví dụ 4: Tuân thủ Ethical Boundary trong bài Lab
+## Ví dụ 4: Thiết kế bài tập thực hành mới
 
 ### Cách viết sai
 
-```bash
-curl https://target-company.example.org/api/orders/1002 -H "Authorization: Bearer ..."
+```markdown
+## 9. Bài tập thực hành
+- Hãy tự mở lại bài `assignment.html` gốc rồi làm theo hướng dẫn nộp bài, hoặc tự nghĩ ra cách sửa lỗi cho ứng dụng của bạn.
 ```
 
 - **Lỗi:**
-  - Nhắm vào miền ngoài thay vì sandbox cục bộ `127.0.0.1`, thiếu kiểm tra chức năng hợp lệ.
+  - Dẫn thẳng hoặc chép lại nội dung `assignment.html` gốc làm hỏng trải nghiệm tự giải độc lập, đề bài chung chung không có dữ liệu mẫu, không có tiêu chí tự kiểm chứng và không có khối `<details>` đối chiếu.
 
 ### Cách viết chuẩn
 
 ````markdown
-- **Test 1: Kịch bản hợp lệ**
-  - **Mục đích:**
-    - Xác nhận chủ sở hữu vẫn đọc được đơn hàng của chính mình sau khi vá lỗi.
-  - **Cách thực hiện:**
-    ```bash
-    curl -i http://127.0.0.1:3201/api/orders/ord-1001 \
-      -H "Authorization: Bearer $USER_A_TOKEN"
-    ```
-  - **Kết quả mong đợi:**
-    - Trả `200 OK` kèm dữ liệu đơn hàng `ord-1001` của User A.
-- **Test 2: Kịch bản bị chặn**
-  - **Mục đích:**
-    - Xác nhận User B không thể đọc đơn hàng `ord-1001` của User A.
-  - **Cách thực hiện:**
-    ```bash
-    curl -i http://127.0.0.1:3202/api/orders/ord-1001 \
-      -H "Authorization: Bearer $USER_B_TOKEN"
-    ```
-  - **Kết quả mong đợi:**
-    - Trả `404 Not Found` kèm phản hồi không chứa dữ liệu đơn hàng.
+## 9. Bài tập thực hành
+
+> [!NOTE]
+> Toàn bộ bài thực hành dưới đây được thiết kế mới hoàn toàn để củng cố kiến thức (độc lập với các file `assignment.html` gốc). Chỉ thực thi lệnh kiểm thử trên `127.0.0.1` hoặc dữ liệu giả lập cục bộ.
+
+### 9.1 Bài tập 1: Vá lỗi Fail-Open ở bước quét mã độc tải lên
+
+- **Mục tiêu:**
+  - Biết chuyển nhánh xử lý timeout của dịch vụ phụ thuộc từ Fail-Open sang Fail-Closed kèm unit test chứng minh.
+- **Bối cảnh dữ liệu:**
+  - Hàm `uploadDocument(fileBuffer, scannerClient)` của `DocShare` bắt lỗi `AbortError` khi scanner quá thời gian 3 giây rồi trả `{ safe: true }` để tránh gián đoạn người dùng.
+- **Yêu cầu thực hiện:**
+  1. Sửa nhánh `catch` sang Fail-Closed trả lỗi nghiệp vụ `503` kèm `correlationId` mà không lưu tệp vào Object Storage.
+  2. Viết 1 test `node:test` mô phỏng `scannerClient.scan()` ném `AbortError` và xác nhận tệp bị từ chối.
+- **Tiêu chí tự kiểm chứng:**
+  - Chạy `node --test` đạt 2/2 test xanh (tệp sạch qua scanner được lưu; scanner timeout trả `503` và không ghi file).
+
+<details>
+<summary>Gợi ý lời giải</summary>
+
+- **Hướng phân tích:**
+  - Khi chốt chặn bảo mật không thể xác minh an toàn, từ chối thao tác là hành vi bắt buộc theo `CWE-636`.
+- **Đáp án tham khảo:**
+  ```javascript
+  export async function verifyBeforeStore(fileBuffer, scannerClient) {
+    try {
+      const result = await scannerClient.scan(fileBuffer);
+      return result.clean === true;
+    } catch {
+      return false;
+    }
+  }
+  ```
+
+</details>
 ````

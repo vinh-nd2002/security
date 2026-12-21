@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-pim-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-pim-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="520" fill="#ffffff"/>
+
+  <!-- Browser -->
+  <rect x="20" y="60" width="200" height="200" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="120" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Your browser</text>
+  <text x="120" y="124" text-anchor="middle" font-size="14" fill="#475569">proxy setting:</text>
+  <text x="120" y="146" text-anchor="middle" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">127.0.0.1:8080</text>
+  <text x="120" y="184" text-anchor="middle" font-size="14" fill="#475569">or Burp's own</text>
+  <text x="120" y="204" text-anchor="middle" font-size="14" fill="#475569">built-in browser,</text>
+  <text x="120" y="224" text-anchor="middle" font-size="14" fill="#475569">already set up</text>
+
+  <!-- Burp -->
+  <rect x="320" y="30" width="300" height="260" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="470" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#9a3412">Burp Suite (the proxy)</text>
+  <text x="470" y="84" text-anchor="middle" font-size="13" fill="#475569">listens on 127.0.0.1:8080</text>
+
+  <rect x="340" y="100" width="260" height="50" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="356" y="122" font-size="14" font-weight="700" fill="#1e293b">Intercept</text>
+  <text x="356" y="141" font-size="13" fill="#475569">hold a request, edit it, forward it</text>
+
+  <rect x="340" y="160" width="260" height="50" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="356" y="182" font-size="14" font-weight="700" fill="#1e293b">HTTP history</text>
+  <text x="356" y="201" font-size="13" fill="#475569">keeps a copy of every request</text>
+
+  <rect x="340" y="220" width="260" height="50" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="356" y="242" font-size="14" font-weight="700" fill="#1e293b">Send to ...</text>
+  <text x="356" y="261" font-size="13" fill="#475569">Repeater, Intruder, Decoder, Comparer</text>
+
+  <!-- Server -->
+  <rect x="720" y="60" width="200" height="200" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text x="820" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Web server</text>
+  <text x="820" y="124" text-anchor="middle" font-size="14" fill="#475569">for example the</text>
+  <text x="820" y="146" text-anchor="middle" font-size="14" fill="#475569">Juice Shop lab</text>
+  <text x="820" y="184" text-anchor="middle" font-size="14" fill="#475569">sees requests that</text>
+  <text x="820" y="204" text-anchor="middle" font-size="14" fill="#475569">come from Burp,</text>
+  <text x="820" y="224" text-anchor="middle" font-size="14" fill="#475569">not from you</text>
+
+  <!-- Request arrows (top) -->
+  <line x1="222" y1="110" x2="316" y2="110" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-pim-b)"/>
+  <text x="269" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">1 request</text>
+  <line x1="622" y1="110" x2="716" y2="110" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-pim-b)"/>
+  <text x="669" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">2 request</text>
+  <text x="669" y="134" text-anchor="middle" font-size="12" fill="#475569">as is, or edited</text>
+
+  <!-- Response arrows (bottom) -->
+  <line x1="716" y1="220" x2="626" y2="220" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-pim-g)"/>
+  <text x="669" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">3 response</text>
+  <line x1="316" y1="220" x2="226" y2="220" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-pim-g)"/>
+  <text x="269" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">4 response</text>
+  <text x="269" y="244" text-anchor="middle" font-size="12" fill="#475569">as is, or edited</text>
+
+  <!-- HTTPS band -->
+  <rect x="20" y="320" width="900" height="186" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="40" y="350" font-size="16" font-weight="700" fill="#1e3a8a">With HTTPS there are two separate TLS connections</text>
+
+  <rect x="40" y="368" width="420" height="80" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="56" y="394" font-size="14" font-weight="700" fill="#1e293b">TLS 1: browser to Burp</text>
+  <text x="56" y="416" font-size="13" fill="#334155">Burp shows a certificate it made itself,</text>
+  <text x="56" y="436" font-size="13" fill="#334155">signed by the Burp CA on your laptop.</text>
+
+  <rect x="480" y="368" width="420" height="80" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="496" y="394" font-size="14" font-weight="700" fill="#1e293b">TLS 2: Burp to the server</text>
+  <text x="496" y="416" font-size="13" fill="#334155">The real certificate. Burp decrypts here,</text>
+  <text x="496" y="436" font-size="13" fill="#334155">so you can read and change the traffic.</text>
+
+  <text x="40" y="480" font-size="13" fill="#1e293b">An external browser shows a certificate warning on TLS 1 until you import the Burp CA certificate.</text>
+  <text x="40" y="498" font-size="13" fill="#1e293b">Burp's built-in browser already trusts it. Plain-HTTP sites (like the course labs) need no certificate.</text>
+</svg>

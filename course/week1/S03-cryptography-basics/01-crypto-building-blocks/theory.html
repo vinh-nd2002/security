@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto building blocks</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 3, module 01: Crypto building blocks. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 01</p><h1>Crypto building blocks</h1><p class="meta"><span>Theory</span><span>About 30 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#crypto-bugs-are-developer-bugs">Crypto bugs are developer bugs</a></li><li class="l2"><a href="#encoding-encryption-and-hashing">Encoding, encryption and hashing</a></li><li class="l2"><a href="#symmetric-encryption">Symmetric encryption</a></li><li class="l3"><a href="#modes-how-a-block-cipher-handles-a-whole-message">Modes: how a block cipher handles a whole message</a></li><li class="l3"><a href="#the-one-rule-of-gcm-never-reuse-a-nonce">The one rule of GCM: never reuse a nonce</a></li><li class="l2"><a href="#asymmetric-public-key-crypto">Asymmetric (public-key) crypto</a></li><li class="l3"><a href="#key-exchange-ecdhe">Key exchange: ECDHE</a></li><li class="l2"><a href="#hash-functions">Hash functions</a></li><li class="l2"><a href="#hmac-a-hash-with-a-key">HMAC: a hash with a key</a></li><li class="l2"><a href="#digital-signatures">Digital signatures</a></li><li class="l2"><a href="#do-not-roll-your-own-crypto">Do not roll your own crypto</a></li><li class="l3"><a href="#pick-the-right-building-block">Pick the right building block</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Encoding, encryption and hashing, and why mixing them up is a real bug</li>
+<li>Symmetric encryption (AES-GCM, ChaCha20-Poly1305), and why the mode and the nonce matter as much as the algorithm</li>
+<li>Asymmetric crypto: encrypting versus signing, and how ECDHE lets two strangers agree on a key</li>
+<li>Hashes, HMAC and digital signatures: what each one proves</li>
+<li>Why you call a well-known library and never write your own crypto</li>
+</ul>
+<h2 id="crypto-bugs-are-developer-bugs">Crypto bugs are developer bugs</h2>
+<p>A line from a DocShare pull request:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// "Encrypt" the partner API key before we save it in the config table</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">stored</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(partnerApiKey).toString(</span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">);</span>
+</code></pre></div>
+
+<p>It <em>looks</em> scrambled, so the review missed it. Anyone who reads that table decodes the real key in one second.</p>
+<p>Most crypto failures look like this. Nobody breaks AES. A developer picks the wrong tool (encoding instead of encryption), the wrong mode (ECB), reuses a value that must be unique (a nonce), or leaves the key next to the data. The OWASP Top 10:2025 calls these <strong>A04 Cryptographic Failures</strong>. This module teaches which building block does what, so you can spot the wrong one in a review.</p>
+<p>One rule from Session 1 applies first: <strong>no security by obscurity</strong>. The algorithms (AES, SHA-256, RSA) are public and well studied. Only the <strong>key</strong> is secret.</p>
+<h2 id="encoding-encryption-and-hashing">Encoding, encryption and hashing</h2>
+<p>These three get mixed up all the time. Think of a letter:</p>
+<ul>
+<li><strong>Encoding</strong> is writing the letter in Morse code. Anyone with a Morse table can read it: it changes the <em>format</em> only.</li>
+<li><strong>Encryption</strong> is locking the letter in a safe. Only someone with the key can open it and read the letter again.</li>
+<li><strong>Hashing</strong> is taking a fingerprint of the letter. You cannot rebuild the letter from it, but you can check whether another letter has the same fingerprint.</li>
+</ul>
+<figure><a href="files/encode-encrypt-hash.svg" target="_blank" rel="noopener"><img src="files/encode-encrypt-hash.svg" alt="Encoding, encryption and hashing: same input, three very different results"></a><figcaption>Encoding, encryption and hashing: same input, three very different results <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>In short: anyone can reverse encoding (Base64, hex); only the key holder can reverse encryption (AES-GCM); nobody can reverse a hash (SHA-256). Here is the first one in a terminal: one command encodes, the next decodes, and no key is needed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>$<span style="color: #6E7681"> </span><span style="color: #E6EDF3">echo</span><span style="color: #6E7681"> </span>-n<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'alice:Secret1'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">|</span><span style="color: #6E7681"> </span>base64
+<span style="color: #79C0FF">YWxpY2U6U2VjcmV0MQ</span><span style="color: #FF7B72; font-weight: bold">==</span>
+$<span style="color: #6E7681"> </span><span style="color: #E6EDF3">echo</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'YWxpY2U6U2VjcmV0MQ=='</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">|</span><span style="color: #6E7681"> </span>base64<span style="color: #6E7681"> </span>-d
+alice:Secret1
+</code></pre></div>
+
+<p>Where you meet this mix-up:</p>
+<ul>
+<li><strong>HTTP Basic authentication</strong> sends <code>Authorization: Basic YWxpY2U6U2VjcmV0MQ==</code>: the username and password in Base64. Without TLS, anyone on the network reads them.</li>
+<li><strong>JSON Web Tokens (JWT)</strong>: the payload is Base64url-encoded, not encrypted. Never put a secret in it.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">A quick test in code review</p>
+<p>Ask: "Where is the key?" If a value is "encrypted" but there is no key anywhere in the code path, it is encoding. If there is a key but it sits in the same file as the data, see module 03.</p>
+</div>
+<details>
+<summary>Optional: the three side by side</summary>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Encoding</th>
+<th>Encryption</th>
+<th>Hashing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>Change the format so data travels safely through a system</td>
+<td>Keep data secret, but read it back later</td>
+<td>Make a fixed-size fingerprint</td>
+</tr>
+<tr>
+<td>Key?</td>
+<td>No</td>
+<td>Yes</td>
+<td>No (HMAC adds one, see below)</td>
+</tr>
+<tr>
+<td>Reversible?</td>
+<td>Yes, by anyone</td>
+<td>Yes, with the key</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>Base64, hex, URL encoding, UTF-8</td>
+<td>AES-GCM, ChaCha20-Poly1305, RSA-OAEP</td>
+<td>SHA-256, SHA-3, BLAKE2</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h2 id="symmetric-encryption">Symmetric encryption</h2>
+<p><strong>Symmetric</strong> means the same key locks and unlocks, like a padlock with two copies of one key. Alice encrypts with key K, Bob decrypts with the same K.</p>
+<p>The two symmetric ciphers you should know:</p>
+<ul>
+<li><strong>AES</strong> (Advanced Encryption Standard): a <strong>block cipher</strong>. It encrypts exactly 16 bytes (128 bits) at a time, with a 128, 192 or 256-bit key. Most CPUs have AES instructions built in, so it is very fast.</li>
+<li><strong>ChaCha20</strong>: a <strong>stream cipher</strong>. From the key and a nonce it makes a long run of random-looking bytes, the <strong>keystream</strong>, and XORs it with the data (XOR combines two values bit by bit; XOR the same keystream in again and it cancels out, which is how decryption works). It is fast in plain software, so it suits phones without AES hardware.</li>
+</ul>
+<p>Both are fine. What goes wrong is the <strong>mode</strong>, the <strong>nonce</strong> and the <strong>key</strong>.</p>
+<h3 id="modes-how-a-block-cipher-handles-a-whole-message">Modes: how a block cipher handles a whole message</h3>
+<p>A <strong>mode of operation</strong> is the recipe for encrypting a message of many blocks. It decides what leaks and whether changes are detected.</p>
+<div class="admonition note">
+<p class="admonition-title">What is padding?</p>
+<p>A block cipher only works on full blocks, so the last block of a message is filled up with <strong>padding</strong>. The usual scheme, PKCS#7 (<code>PKCS5Padding</code> in Java), adds N bytes of value N: three missing bytes become <code>03 03 03</code>. A <strong>padding oracle</strong> is a server that tells the sender whether the padding was valid (for example, with a different error message), and that is enough for an attacker to decrypt data without the key.</p>
+</div>
+<p><strong>ECB (Electronic Codebook)</strong> encrypts every block on its own, so two equal plaintext blocks always give two equal ciphertext blocks. Patterns stay visible:</p>
+<figure><a href="files/ecb-pattern-leak.svg" target="_blank" rel="noopener"><img src="files/ecb-pattern-leak.svg" alt="ECB keeps the patterns of the data; GCM leaves only noise"></a><figcaption>ECB keeps the patterns of the data; GCM leaves only noise <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>In a database, anyone who reads the table sees which rows hold equal values, without the key. <strong>Never use ECB.</strong> Watch out: in Java, <code>Cipher.getInstance("AES")</code> quietly gives you <code>AES/ECB/PKCS5Padding</code>.</p>
+<p><strong>CBC (Cipher Block Chaining)</strong> mixes each block with the previous ciphertext block, starting from a random <strong>IV</strong> (initialization vector). Equal blocks no longer look equal. But CBC has two problems:</p>
+<ul>
+<li>The IV must be random and unpredictable for every message. A fixed or predictable IV brings patterns back.</li>
+<li>CBC gives <strong>no integrity</strong>. An attacker can flip bits in the ciphertext and change the decrypted plaintext in a controlled way, without the key ("bit flipping", module 05). If the server is also a padding oracle, the attacker can even decrypt the data.</li>
+</ul>
+<p>So CBC is only safe with a separate <strong>MAC</strong> (message authentication code, see HMAC below) over the IV and ciphertext, checked <em>before</em> decrypting. That is easy to get wrong by hand.</p>
+<p><strong>GCM (Galois/Counter Mode)</strong> runs AES in <strong>CTR (counter) mode</strong>: AES encrypts a counter that starts from the nonce, and the output is the keystream. So GCM turns AES into a stream cipher that needs no padding. GCM also adds an <strong>authentication tag</strong> (usually 16 bytes), which the library checks first when you decrypt. If one bit of the ciphertext, the nonce or the tag changed, decryption fails with an error instead of returning garbage. This is <strong>authenticated encryption with associated data (AEAD)</strong>; "associated data" is extra data, such as a document ID, that is checked but not encrypted. AES-GCM and ChaCha20-Poly1305 are the AEAD ciphers you will meet most.</p>
+<h3 id="the-one-rule-of-gcm-never-reuse-a-nonce">The one rule of GCM: never reuse a nonce</h3>
+<p>GCM needs a 12-byte <strong>nonce</strong> ("number used once"). It does not need to be secret. It must be <strong>unique for every message encrypted with the same key</strong>. If two messages share a key and a nonce, they share the keystream:</p>
+<ul>
+<li>the attacker XORs the two ciphertexts, the keystream cancels out, and the XOR of the two plaintexts is left, which often reveals both</li>
+<li>the attacker can recover the internal authentication key and <strong>forge</strong> messages that pass the tag check</li>
+</ul>
+<p>Fixed, in words: create a new random 12-byte nonce inside the encrypt function on <strong>every</strong> call, store it next to the ciphertext, and let the library check the tag when you decrypt. If the check fails, treat it as an attack or corruption: never retry with "something else".</p>
+<details>
+<summary>Optional: AES-GCM in code, associated data and nonce limits</summary>
+<p>AES-256-GCM in Node.js with a fresh nonce per message and the document ID as <strong>associated data</strong> (extra data that is checked but not encrypted). It binds the ciphertext to its context: copied into another document's row, it will not decrypt.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">loadKeyFromVault();</span><span style="color: #6E7681">                 </span><span style="color: #8B949E; font-style: italic">// 32 bytes, never hard-coded (module 03)</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encrypt(plaintext,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">nonce</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.randomBytes(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">         </span><span style="color: #8B949E; font-style: italic">// new for EVERY message</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createCipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">nonce);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">cipher.setAAD(Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(docId));</span><span style="color: #6E7681">            </span><span style="color: #8B949E; font-style: italic">// bind the ciphertext to this document</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([cipher.update(plaintext,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'utf8'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([nonce,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher.getAuthTag(),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct]).toString(</span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">decrypt(blob,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">raw</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(blob,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">nonce</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">raw.subarray(</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">tag</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">raw.subarray(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">28</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">raw.subarray(</span><span style="color: #A5D6FF">28</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">decipher</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createDecipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">nonce);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">decipher.setAAD(Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(docId));</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">decipher.setAuthTag(tag);</span>
+<span style="color: #6E7681">  </span><span style="color: #8B949E; font-style: italic">// final() throws if the ciphertext, nonce, tag or docId was changed</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([decipher.update(ct),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">decipher.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]).toString(</span><span style="color: #A5D6FF">'utf8'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>The same in Python, where the <code>cryptography</code> library handles the tag for you:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">os</span>
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">cryptography.hazmat.primitives.ciphers.aead</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">AESGCM</span>
+
+<span style="color: #E6EDF3">aesgcm</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">AESGCM(key)</span>                       <span style="color: #8B949E; font-style: italic"># 32-byte key from the vault</span>
+<span style="color: #E6EDF3">nonce</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">urandom(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">)</span>                     <span style="color: #8B949E; font-style: italic"># new for every message</span>
+<span style="color: #E6EDF3">ct</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">aesgcm</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">encrypt(nonce,</span> <span style="color: #79C0FF">b</span><span style="color: #A5D6FF">"ID 079203001234"</span><span style="color: #E6EDF3">,</span> <span style="color: #79C0FF">b</span><span style="color: #A5D6FF">"doc-1042"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #8B949E; font-style: italic"># decrypt() raises InvalidTag if anything was changed</span>
+<span style="color: #E6EDF3">plain</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">aesgcm</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">decrypt(nonce,</span> <span style="color: #E6EDF3">ct,</span> <span style="color: #79C0FF">b</span><span style="color: #A5D6FF">"doc-1042"</span><span style="color: #E6EDF3">)</span>
+</code></pre></div>
+
+<p>Random 12-byte nonces are safe only for a limited number of messages. NIST (the US National Institute of Standards and Technology, which publishes most crypto standards) caps random-nonce use at 2^32 messages per key in SP 800-38D. If you need more, rotate the key, or use XChaCha20-Poly1305 from libsodium, which has a 24-byte nonce.</p>
+<p>The error text in Node.js is <code>Unsupported state or unable to authenticate data</code>. It does not say which part was changed, and that is on purpose: an attacker learns nothing from it.</p>
+</details>
+<details>
+<summary>Optional: old ciphers you will still find</summary>
+<p>DES and 3DES (64-bit blocks, too small), RC4 (biased output), Blowfish in new designs, and any "custom XOR cipher". If you find one in a code review, raise it. The same goes for AES keys shorter than 128 bits, or a "key" that is really a password string like <code>'mySecretKey123'</code>.</p>
+</details>
+<h2 id="asymmetric-public-key-crypto">Asymmetric (public-key) crypto</h2>
+<p>Symmetric crypto has one big problem: both sides need the same key <em>before</em> they can talk, and the network between them is full of strangers.</p>
+<p><strong>Asymmetric</strong> crypto (the RSA and ECC, elliptic-curve, families) solves this with a <strong>key pair</strong>: a <strong>public key</strong> that you can give to anyone, and a <strong>private key</strong> that never leaves its owner. What one key does, only the other key can undo. Think of a mailbox with a slot: anyone can drop a letter in (the public key), but only the owner can open the box (the private key).</p>
+<figure><a href="files/symmetric-vs-asymmetric.svg" target="_blank" rel="noopener"><img src="files/symmetric-vs-asymmetric.svg" alt="Symmetric uses one shared key; asymmetric uses a public and a private key"></a><figcaption>Symmetric uses one shared key; asymmetric uses a public and a private key <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>A key pair can do two different jobs. Keep them apart in your head:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Who uses which key</th>
+<th>Real use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Encrypt</strong></td>
+<td>Anyone encrypts with the <em>public</em> key, only the owner decrypts with the <em>private</em> key</td>
+<td>Send a file key that only a partner can open</td>
+</tr>
+<tr>
+<td><strong>Sign</strong></td>
+<td>The owner signs with the <em>private</em> key, anyone verifies with the <em>public</em> key</td>
+<td>Prove a software update or a token came from you</td>
+</tr>
+</tbody>
+</table></div>
+<p>Asymmetric operations are slow and take only small inputs (a 2048-bit RSA key encrypts at most 190 bytes). So real systems use <strong>hybrid encryption</strong>: encrypt the data with a random AES-GCM key, then encrypt only that small key with the recipient's public key. Two rules for reviews: RSA encryption needs <strong>OAEP padding</strong>, and one key pair does one job (never decrypt and sign with the same RSA key).</p>
+<details>
+<summary>Optional: RSA, ECC and key sizes</summary>
+<p>The two families you will see are RSA and ECC (elliptic-curve cryptography).</p>
+<ul>
+<li><strong>RSA</strong> is based on factoring large numbers. 2048 bits is the minimum; use 3072 bits for data that must stay safe long after 2030 (NIST SP 800-57).</li>
+<li><strong>ECC</strong> gives the same strength with much smaller and faster keys: a 256-bit curve key is roughly as strong as 3072-bit RSA. X25519 is used for key exchange, Ed25519 for signatures, and P-256 for both (as ECDH and ECDSA).</li>
+<li>"Textbook" RSA, or the old PKCS#1 v1.5 encryption padding, has known attacks. CWE-780 is "Use of RSA Algorithm without OAEP".</li>
+</ul>
+</details>
+<h3 id="key-exchange-ecdhe">Key exchange: ECDHE</h3>
+<p>Two parties who need a shared key for one conversation run a <strong>key exchange</strong>. In <strong>ECDHE</strong> (Elliptic-Curve Diffie-Hellman, Ephemeral), each side makes a fresh key pair for this session only and sends the other its public half. Each side then combines <em>its own private key</em> with <em>the other side's public key</em>. The maths makes both results identical, so both sides now hold the same secret, and someone who recorded both public halves cannot compute it.</p>
+<p>The "E" for <strong>ephemeral</strong> matters: the session key pairs are thrown away after the connection. If the server's long-term key is stolen next year, recorded traffic from today still cannot be decrypted. This is <strong>forward secrecy</strong> (module 04).</p>
+<p>ECDHE alone does not tell you <em>who</em> is on the other side: an attacker in the middle could run one exchange with you and another with the server. That is why TLS adds a <strong>signature</strong> with the server's certificate on top (module 04).</p>
+<h2 id="hash-functions">Hash functions</h2>
+<p>A <strong>cryptographic hash function</strong> turns any input into a fixed-size digest: SHA-256 always returns 32 bytes, for one word or a 4 GB video. A good hash has three properties:</p>
+<ul>
+<li><strong>One-way:</strong> given a digest, you cannot find an input that produces it.</li>
+<li><strong>Collision-resistant:</strong> you cannot find two different inputs with the same digest.</li>
+<li><strong>Avalanche effect:</strong> change one input bit and about half the output bits change.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hash</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SHA-256, SHA-384, SHA-512</strong> (the SHA-2 family)</td>
+<td>Good: the default choice</td>
+</tr>
+<tr>
+<td><strong>SHA-3</strong>, <strong>BLAKE2</strong>, <strong>BLAKE3</strong></td>
+<td>Good: newer designs</td>
+</tr>
+<tr>
+<td><strong>SHA-1</strong></td>
+<td>Broken for collisions</td>
+</tr>
+<tr>
+<td><strong>MD5</strong></td>
+<td>Broken for collisions: they take seconds on a laptop</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Broken for collisions" means an attacker can create two different files with the same digest. If your system trusts "same MD5 means same file", an attacker gets a harmless file approved, then swaps in an evil one with the same fingerprint. Use SHA-256 or better whenever an attacker might influence the input.</p>
+<details>
+<summary>Optional: the avalanche effect, and famous hash breaks</summary>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>$<span style="color: #6E7681"> </span><span style="color: #E6EDF3">echo</span><span style="color: #6E7681"> </span>-n<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'hello'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">|</span><span style="color: #6E7681"> </span>sha256sum
+2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+$<span style="color: #6E7681"> </span><span style="color: #E6EDF3">echo</span><span style="color: #6E7681"> </span>-n<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'hellp'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">|</span><span style="color: #6E7681"> </span>sha256sum
+fdd7585e08c4e2afd71dcabdb4636c89d557a3f42db9e2040c8bbd1708aa4ce7
+</code></pre></div>
+
+<p>One letter changed, and the two digests share nothing you can see.</p>
+<ul>
+<li><strong>SHA-1:</strong> two different PDFs with the same SHA-1 were published in 2017 (SHAttered). NIST (the US standards body for crypto) plans to retire SHA-1 by 2030.</li>
+<li><strong>MD5:</strong> the Flame malware (2012) used an MD5 collision to fake a Microsoft code-signing certificate.</li>
+<li><strong>SHA-3</strong> was standardised in 2015 as a backup to SHA-2, with a completely different design. <strong>BLAKE2</strong> and <strong>BLAKE3</strong> are very fast and common in newer tools.</li>
+</ul>
+</details>
+<div class="admonition warning">
+<p class="admonition-title">Hashes are not for passwords</p>
+<p>A GPU computes billions of SHA-256 digests per second. Passwords need a deliberately <em>slow</em> function such as Argon2id (module 02).</p>
+</div>
+<h2 id="hmac-a-hash-with-a-key">HMAC: a hash with a key</h2>
+<p>A plain hash proves nothing about <strong>who</strong> made it. Picture DocShare sending a webhook to a customer:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">POST</span> <span style="color: #FF7B72">/hooks/docshare</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+<span style="color: #E6EDF3">Content-Type</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">application/json</span>
+<span style="color: #E6EDF3">X-Checksum</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">&lt;SHA-256 of the body&gt;</span>
+
+<span style="color: #E6EDF3">{</span><span style="color: #7EE787">"event"</span><span style="color: #E6EDF3">:</span><span style="color: #A5D6FF">"document.shared"</span><span style="color: #E6EDF3">,</span><span style="color: #7EE787">"doc"</span><span style="color: #E6EDF3">:</span><span style="color: #A5D6FF">1042</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>An attacker who can reach the customer's endpoint sends their own body with a fresh SHA-256 of it, and the check passes. The hash only proves that the body and the hash match each other.</p>
+<p><strong>HMAC</strong> (Hash-based Message Authentication Code) mixes a <strong>secret key</strong> into the hash in a safe way, so only someone who knows the key can make a valid tag. DocShare sends <code>HMAC-SHA256(secret, body)</code> with a secret it shares with that customer, and the customer recomputes it and compares.</p>
+<p>Two rules for HMAC in code: compare the received tag with a constant-time function such as Node's <code>crypto.timingSafeEqual</code>, not with <code>===</code>; and never build your own keyed hash as <code>sha256(secret + message)</code>, which HMAC exists to replace.</p>
+<details>
+<summary>Optional: why === and sha256(secret + message) are traps</summary>
+<p>Vulnerable: plain string comparison of the tag.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req.get(</span><span style="color: #A5D6FF">'X-Signature'</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expectedSig)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">/* accept */</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p><code>===</code> stops at the first byte that differs, so the response time leaks how many leading bytes were right. With enough requests an attacker can guess a valid tag byte by byte (a <strong>timing attack</strong>). Fixed: compare in constant time, and check the length first because <code>timingSafeEqual</code> throws on different lengths.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">isValidWebhook(rawBody,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">header)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expected</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'sha256='</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">crypto.createHmac(</span><span style="color: #A5D6FF">'sha256'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">WEBHOOK_SECRET).update(rawBody).digest(</span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">received</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(header</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">''</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">received.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expected.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&amp;&amp;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.timingSafeEqual(received,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expected);</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Compute the HMAC over the <strong>raw bytes</strong> you received, not over a re-serialised JSON object. And <code>sha256(secret + message)</code> allows a <strong>length extension attack</strong>: an attacker can append data and compute a valid digest without knowing the secret.</p>
+<p>You will meet HMAC in many places: GitHub signs its webhooks this way (<code>X-Hub-Signature-256</code> header), and express-session, the session library for Express, signs its session cookie with HMAC-SHA256.</p>
+</details>
+<h2 id="digital-signatures">Digital signatures</h2>
+<p>HMAC has one limit: both sides hold the <strong>same</strong> key, so the receiver can also create valid tags. That is fine between DocShare and one customer, but not when many parties must verify something that only <em>you</em> can produce.</p>
+<p>A <strong>digital signature</strong> uses a key pair. The owner signs with the private key; anyone verifies with the public key. Nobody who has only the public key can create a valid signature. That gives you authenticity <strong>and</strong> non-repudiation (Session 1): the signer cannot later claim someone else made it.</p>
+<figure><a href="files/hash-hmac-signature.svg" target="_blank" rel="noopener"><img src="files/hash-hmac-signature.svg" alt="What a hash, an HMAC and a signature each prove"></a><figcaption>What a hash, an HMAC and a signature each prove <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>For a JWT, <code>HS256</code> is an HMAC (anyone who can verify can also mint tokens), while <code>RS256</code>, <code>PS256</code> and <code>ES256</code> are signatures (verifiers need only the public key).</p>
+<details>
+<summary>Optional: signing and verifying in code</summary>
+<p>Example: the DocShare desktop sync client must only install updates that really come from DocShare. The build server signs each release with an Ed25519 private key kept in a key vault; the public key is built into the client.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #8B949E; font-style: italic">// build server (private key loaded from the vault)</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">signature</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.sign(</span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">releaseZip,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">privateKey);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// Ed25519: 64 bytes</span>
+
+<span style="color: #8B949E; font-style: italic">// every client (public key shipped inside the app)</span>
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">crypto.verify(</span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">downloadedZip,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">publicKey,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">signature))</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">throw</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #F0883E; font-weight: bold">Error</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'Update rejected: bad signature'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Other places you will meet signatures: TLS certificates (module 04), code signing and package registries.</p>
+</details>
+<h2 id="do-not-roll-your-own-crypto">Do not roll your own crypto</h2>
+<p>"Rolling your own crypto" is not only inventing a cipher. It is also combining primitives yourself (AES-CBC plus your own MAC, in the wrong order), choosing modes, nonces and paddings by hand, or writing your own token format or comparison function. Experts get each of these wrong too. The safe path is a <strong>high-level library</strong> that makes the decisions for you, such as <strong>libsodium</strong> or <strong>Google Tink</strong>, or at least your platform's AEAD API: Node.js <code>aes-256-gcm</code>, Java <code>AES/GCM/NoPadding</code>, Python <code>AESGCM</code>.</p>
+<details>
+<summary>Optional: what these libraries give you</summary>
+<ul>
+<li><strong>libsodium</strong> (bindings for almost every language): one call each for encryption (<code>crypto_secretbox</code>), signatures (<code>crypto_sign</code>) and public-key encryption (<code>crypto_box</code>), with safe defaults.</li>
+<li><strong>Google Tink</strong> (Java, Go, Python, C++): you ask for an <code>Aead</code> with a template such as <code>AES256_GCM</code>; Tink handles nonces, key formats and rotation.</li>
+<li><strong>Platform APIs</strong>: Node.js <code>crypto</code> with <code>aes-256-gcm</code>, Java <code>Cipher.getInstance("AES/GCM/NoPadding")</code>, Python <code>cryptography</code> with <code>AESGCM</code>, Web Crypto <code>crypto.subtle.encrypt({ name: 'AES-GCM', ... })</code> in the browser. You still choose the nonce yourself, so the rule above applies.</li>
+</ul>
+</details>
+<h3 id="pick-the-right-building-block">Pick the right building block</h3>
+<p>Use this table in code reviews: most crypto bugs are a mismatch between the first column and what the code does.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>I need to...</th>
+<th>Use</th>
+<th>Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep data secret and read it back</td>
+<td>AES-256-GCM or ChaCha20-Poly1305 through a library</td>
+<td>ECB, CBC without a MAC, DES/3DES, RC4, Base64</td>
+</tr>
+<tr>
+<td>Prove data was not changed, between parties who share a key</td>
+<td>HMAC-SHA256</td>
+<td>A plain hash, <code>sha256(key + message)</code></td>
+</tr>
+<tr>
+<td>Prove who made something, and let anyone check it</td>
+<td>Ed25519, ECDSA P-256, RSA-PSS</td>
+<td>HMAC when verifiers must not be able to sign</td>
+</tr>
+<tr>
+<td>Send a secret to someone with a public key</td>
+<td>Hybrid: random AES key wrapped with RSA-OAEP, or HPKE (RFC 9180, a standard hybrid recipe)</td>
+<td>Raw RSA on the data, PKCS#1 v1.5 encryption</td>
+</tr>
+<tr>
+<td>Agree on a session key over a network</td>
+<td>ECDHE, in practice TLS 1.3</td>
+<td>Your own handshake</td>
+</tr>
+<tr>
+<td>Fingerprint a file or detect duplicates</td>
+<td>SHA-256, SHA-3, BLAKE2</td>
+<td>MD5, SHA-1</td>
+</tr>
+<tr>
+<td>Store passwords</td>
+<td>Argon2id, scrypt, bcrypt (module 02)</td>
+<td>Any fast hash, any encryption</td>
+</tr>
+<tr>
+<td>Make tokens and keys</td>
+<td>A CSPRNG (module 02)</td>
+<td><code>Math.random()</code>, <code>java.util.Random</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">OWASP Cryptographic Storage Cheat Sheet</a></li>
+<li><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">OWASP Top 10:2025 A04 Cryptographic Failures</a></li>
+<li><a href="https://doc.libsodium.org/">libsodium documentation</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D: Galois/Counter Mode (GCM)</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#crypto-bugs-are-developer-bugs">Crypto bugs are developer bugs</a></li><li class="l2"><a href="#encoding-encryption-and-hashing">Encoding, encryption and hashing</a></li><li class="l2"><a href="#symmetric-encryption">Symmetric encryption</a></li><li class="l3"><a href="#modes-how-a-block-cipher-handles-a-whole-message">Modes: how a block cipher handles a whole message</a></li><li class="l3"><a href="#the-one-rule-of-gcm-never-reuse-a-nonce">The one rule of GCM: never reuse a nonce</a></li><li class="l2"><a href="#asymmetric-public-key-crypto">Asymmetric (public-key) crypto</a></li><li class="l3"><a href="#key-exchange-ecdhe">Key exchange: ECDHE</a></li><li class="l2"><a href="#hash-functions">Hash functions</a></li><li class="l2"><a href="#hmac-a-hash-with-a-key">HMAC: a hash with a key</a></li><li class="l2"><a href="#digital-signatures">Digital signatures</a></li><li class="l2"><a href="#do-not-roll-your-own-crypto">Do not roll your own crypto</a></li><li class="l3"><a href="#pick-the-right-building-block">Pick the right building block</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

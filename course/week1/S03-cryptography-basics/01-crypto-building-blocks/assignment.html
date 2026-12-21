@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick the right primitive</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 3, module 01: Pick the right primitive. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S03-M01" data-title="Pick the right primitive" data-session="Session 3: Cryptography basics" data-module-title="01 Crypto building blocks">
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 01</p><h1>Pick the right primitive</h1><p class="meta"><span>Assignment</span><span>About 20 min</span><span>Quiz</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#scenarios">Scenarios</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Show that you can match a real requirement to the right crypto building block, and say in one line why the others are wrong.</p>
+<h2 id="scenarios">Scenarios</h2>
+<p>For each DocShare scenario, pick the best option, then give your reason in one line. A good reason names what the option protects (secrecy, integrity, who made it) or what the other options get wrong.</p>
+<p><strong>Q1.</strong> DocShare stores each customer's national ID number in PostgreSQL. Support staff must be able to see the full number on the customer's profile page.</p>
+<fieldset class="field" data-field="Q1" data-type="choice" data-label="Q1 Store national ID numbers that support staff must read back"><legend>Q1 Store national ID numbers that support staff must read back</legend><div class="opts"><label><input type="radio" name="f-Q1" value="Base64-encode the value"> Base64-encode the value</label><label><input type="radio" name="f-Q1" value="SHA-256 hash of the value"> SHA-256 hash of the value</label><label><input type="radio" name="f-Q1" value="AES-256-GCM with a key from a key vault"> AES-256-GCM with a key from a key vault</label><label><input type="radio" name="f-Q1" value="HMAC-SHA256 of the value"> HMAC-SHA256 of the value</label><label><input type="radio" name="f-Q1" value="bcrypt hash of the value"> bcrypt hash of the value</label></div></fieldset>
+<div class="field" data-field="Q1.why" data-type="text" data-label="Q1 Why"><label class="lbl" for="f-Q1-why">Q1 Why</label><input type="text" id="f-Q1-why" autocomplete="off"></div>
+<p><strong>Q2.</strong> When a document is shared, DocShare sends a webhook to the customer's server. The customer must be able to check that the request came from DocShare and that nobody changed the body. DocShare and each customer already share a secret string.</p>
+<fieldset class="field" data-field="Q2" data-type="choice" data-label="Q2 Webhook: prove it came from DocShare, shared secret exists"><legend>Q2 Webhook: prove it came from DocShare, shared secret exists</legend><div class="opts"><label><input type="radio" name="f-Q2" value="Add a SHA-256 of the body in a header"> Add a SHA-256 of the body in a header</label><label><input type="radio" name="f-Q2" value="Add an HMAC-SHA256 of the body, keyed with the shared secret"> Add an HMAC-SHA256 of the body, keyed with the shared secret</label><label><input type="radio" name="f-Q2" value="Encrypt the body with AES-ECB using the shared secret"> Encrypt the body with AES-ECB using the shared secret</label><label><input type="radio" name="f-Q2" value="Base64-encode the body"> Base64-encode the body</label><label><input type="radio" name="f-Q2" value="Send the shared secret itself in a header"> Send the shared secret itself in a header</label></div></fieldset>
+<div class="field" data-field="Q2.why" data-type="text" data-label="Q2 Why"><label class="lbl" for="f-Q2-why">Q2 Why</label><input type="text" id="f-Q2-why" autocomplete="off"></div>
+<p><strong>Q3.</strong> The DocShare desktop sync client downloads updates. Thousands of installed clients must check that an update was built by DocShare. A client (or someone who unpacks it) must not be able to create an update that other clients accept.</p>
+<fieldset class="field" data-field="Q3" data-type="choice" data-label="Q3 Desktop updates checked by thousands of clients"><legend>Q3 Desktop updates checked by thousands of clients</legend><div class="opts"><label><input type="radio" name="f-Q3" value="MD5 checksum published on the download page"> MD5 checksum published on the download page</label><label><input type="radio" name="f-Q3" value="HMAC-SHA256 with a key built into every client"> HMAC-SHA256 with a key built into every client</label><label><input type="radio" name="f-Q3" value="AES-256-GCM encryption with a key built into every client"> AES-256-GCM encryption with a key built into every client</label><label><input type="radio" name="f-Q3" value="Ed25519 signature: private key on the build server, public key in the client"> Ed25519 signature: private key on the build server, public key in the client</label><label><input type="radio" name="f-Q3" value="SHA-1 checksum inside the update file"> SHA-1 checksum inside the update file</label></div></fieldset>
+<div class="field" data-field="Q3.why" data-type="text" data-label="Q3 Why"><label class="lbl" for="f-Q3-why">Q3 Why</label><input type="text" id="f-Q3-why" autocomplete="off"></div>
+<p><strong>Q4.</strong> Two DocShare services talk over a network that the team does not trust. They need a fresh key for every connection, and recorded traffic must stay secret even if a server's long-term private key is stolen next year.</p>
+<fieldset class="field" data-field="Q4" data-type="choice" data-label="Q4 Fresh key per connection, traffic safe if a long-term key leaks later"><legend>Q4 Fresh key per connection, traffic safe if a long-term key leaks later</legend><div class="opts"><label><input type="radio" name="f-Q4" value="Hard-code one AES key in both services"> Hard-code one AES key in both services</label><label><input type="radio" name="f-Q4" value="Client picks an AES key and encrypts it with the server&#x27;s long-term RSA key"> Client picks an AES key and encrypts it with the server&#x27;s long-term RSA key</label><label><input type="radio" name="f-Q4" value="Send the AES key Base64-encoded in the first message"> Send the AES key Base64-encoded in the first message</label><label><input type="radio" name="f-Q4" value="HMAC-SHA256 of each message"> HMAC-SHA256 of each message</label><label><input type="radio" name="f-Q4" value="ECDHE key exchange, authenticated with the server&#x27;s certificate"> ECDHE key exchange, authenticated with the server&#x27;s certificate</label></div></fieldset>
+<div class="field" data-field="Q4.why" data-type="text" data-label="Q4 Why"><label class="lbl" for="f-Q4-why">Q4 Why</label><input type="text" id="f-Q4-why" autocomplete="off"></div>
+<p><strong>Q5.</strong> The DocShare mobile app is public: anyone can download it from the app store and unpack it. The server must know which phone sent each upload request. A person who unpacks the app must not be able to send requests that the server accepts as coming from someone else's phone.</p>
+<fieldset class="field" data-field="Q5" data-type="choice" data-label="Q5 Mobile app: prove which phone sent a request (the app can be unpacked)"><legend>Q5 Mobile app: prove which phone sent a request (the app can be unpacked)</legend><div class="opts"><label><input type="radio" name="f-Q5" value="HMAC-SHA256 of each request, keyed with one secret built into every copy of the app"> HMAC-SHA256 of each request, keyed with one secret built into every copy of the app</label><label><input type="radio" name="f-Q5" value="A key pair per install: the phone signs each request, the server keeps each phone&#x27;s public key"> A key pair per install: the phone signs each request, the server keeps each phone&#x27;s public key</label><label><input type="radio" name="f-Q5" value="SHA-256 of each request body, sent in a header with the phone&#x27;s ID"> SHA-256 of each request body, sent in a header with the phone&#x27;s ID</label><label><input type="radio" name="f-Q5" value="AES-256-GCM encryption of each request, with a key built into every copy of the app"> AES-256-GCM encryption of each request, with a key built into every copy of the app</label><label><input type="radio" name="f-Q5" value="The phone&#x27;s ID and the user&#x27;s email, Base64-encoded, in a custom header"> The phone&#x27;s ID and the user&#x27;s email, Base64-encoded, in a custom header</label></div></fieldset>
+<div class="field" data-field="Q5.why" data-type="text" data-label="Q5 Why"><label class="lbl" for="f-Q5-why">Q5 Why</label><input type="text" id="f-Q5-why" autocomplete="off"></div>
+<p><strong>Q6.</strong> The backup job removes duplicate files among two million uploaded documents by comparing a fingerprint of each file. Anyone can upload documents.</p>
+<fieldset class="field" data-field="Q6" data-type="choice" data-label="Q6 Fingerprint uploads to find duplicates (attackers can upload)"><legend>Q6 Fingerprint uploads to find duplicates (attackers can upload)</legend><div class="opts"><label><input type="radio" name="f-Q6" value="MD5"> MD5</label><label><input type="radio" name="f-Q6" value="CRC32"> CRC32</label><label><input type="radio" name="f-Q6" value="SHA-1"> SHA-1</label><label><input type="radio" name="f-Q6" value="SHA-256"> SHA-256</label><label><input type="radio" name="f-Q6" value="Base64 of the first 1 KB"> Base64 of the first 1 KB</label></div></fieldset>
+<div class="field" data-field="Q6.why" data-type="text" data-label="Q6 Why"><label class="lbl" for="f-Q6-why">Q6 Why</label><input type="text" id="f-Q6-why" autocomplete="off"></div>
+<p><strong>Q7.</strong> To save a database lookup, the DocShare web app keeps the user's plan, <code>{"plan":"free"}</code>, in the browser and sends it back with every API request. The page's JavaScript reads the plan to show the right menu. Users must not be able to upgrade themselves by editing the value.</p>
+<fieldset class="field" data-field="Q7" data-type="choice" data-label="Q7 Plan value kept in the browser: page must read it, users must not change it"><legend>Q7 Plan value kept in the browser: page must read it, users must not change it</legend><div class="opts"><label><input type="radio" name="f-Q7" value="Base64-encode the JSON so users cannot read it easily"> Base64-encode the JSON so users cannot read it easily</label><label><input type="radio" name="f-Q7" value="Encrypt the JSON with AES-256-CBC and a random IV, with a key only the API knows"> Encrypt the JSON with AES-256-CBC and a random IV, with a key only the API knows</label><label><input type="radio" name="f-Q7" value="Add an HMAC-SHA256 tag over the JSON, with a key only the API knows, and check it before using the plan"> Add an HMAC-SHA256 tag over the JSON, with a key only the API knows, and check it before using the plan</label><label><input type="radio" name="f-Q7" value="Add a SHA-256 hash of the JSON, and check that it matches before using the plan"> Add a SHA-256 hash of the JSON, and check that it matches before using the plan</label><label><input type="radio" name="f-Q7" value="Encrypt the JSON with the API&#x27;s RSA public key, using OAEP"> Encrypt the JSON with the API&#x27;s RSA public key, using OAEP</label></div></fieldset>
+<div class="field" data-field="Q7.why" data-type="text" data-label="Q7 Why"><label class="lbl" for="f-Q7-why">Q7 Why</label><input type="text" id="f-Q7-why" autocomplete="off"></div>
+<p><strong>Q8.</strong> The DocShare mobile app encrypts cached documents on cheap Android phones whose CPUs have no AES instructions. The team wants authenticated encryption that is fast in plain software.</p>
+<fieldset class="field" data-field="Q8" data-type="choice" data-label="Q8 Fast authenticated encryption on phones without AES hardware"><legend>Q8 Fast authenticated encryption on phones without AES hardware</legend><div class="opts"><label><input type="radio" name="f-Q8" value="AES-ECB"> AES-ECB</label><label><input type="radio" name="f-Q8" value="AES-CBC without a MAC"> AES-CBC without a MAC</label><label><input type="radio" name="f-Q8" value="RC4"> RC4</label><label><input type="radio" name="f-Q8" value="3DES"> 3DES</label><label><input type="radio" name="f-Q8" value="ChaCha20-Poly1305"> ChaCha20-Poly1305</label></div></fieldset>
+<div class="field" data-field="Q8.why" data-type="text" data-label="Q8 Why"><label class="lbl" for="f-Q8-why">Q8 Why</label><input type="text" id="f-Q8-why" autocomplete="off"></div>
+<p><strong>Q9.</strong> In a code review you find this in the share-token service. It encrypts every share token with the same <code>key</code> and this <code>iv</code>:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">iv</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.alloc(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// 12 zero bytes, used for every token</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createCipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">iv);</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="Q9" data-type="choice" data-label="Q9 Best fix for the constant GCM IV"><legend>Q9 Best fix for the constant GCM IV</legend><div class="opts"><label><input type="radio" name="f-Q9" value="Switch to AES-ECB, which needs no IV"> Switch to AES-ECB, which needs no IV</label><label><input type="radio" name="f-Q9" value="Generate a new random 12-byte nonce for every token and store it with the ciphertext"> Generate a new random 12-byte nonce for every token and store it with the ciphertext</label><label><input type="radio" name="f-Q9" value="Keep the constant IV but store it in an environment variable"> Keep the constant IV but store it in an environment variable</label><label><input type="radio" name="f-Q9" value="Use the SHA-256 of the key as the IV"> Use the SHA-256 of the key as the IV</label><label><input type="radio" name="f-Q9" value="Change the key to a 512-bit key"> Change the key to a 512-bit key</label></div></fieldset>
+<div class="field" data-field="Q9.why" data-type="text" data-label="Q9 Why"><label class="lbl" for="f-Q9-why">Q9 Why</label><input type="text" id="f-Q9-why" autocomplete="off"></div>
+<p><strong>Q10.</strong> A partner bank wants DocShare to send a 5 MB monthly report that only the bank can read. The bank has published an RSA-3072 public key. DocShare has no shared secret with the bank.</p>
+<fieldset class="field" data-field="Q10" data-type="choice" data-label="Q10 Send a 5 MB report only the bank can read, bank has an RSA public key"><legend>Q10 Send a 5 MB report only the bank can read, bank has an RSA public key</legend><div class="opts"><label><input type="radio" name="f-Q10" value="Encrypt the report with DocShare&#x27;s own private key"> Encrypt the report with DocShare&#x27;s own private key</label><label><input type="radio" name="f-Q10" value="Encrypt the whole report directly with RSA using the bank&#x27;s public key"> Encrypt the whole report directly with RSA using the bank&#x27;s public key</label><label><input type="radio" name="f-Q10" value="HMAC the report with the bank&#x27;s public key"> HMAC the report with the bank&#x27;s public key</label><label><input type="radio" name="f-Q10" value="Encrypt the report with a random AES-256-GCM key, then encrypt that key with the bank&#x27;s public key using RSA-OAEP"> Encrypt the report with a random AES-256-GCM key, then encrypt that key with the bank&#x27;s public key using RSA-OAEP</label><label><input type="radio" name="f-Q10" value="Base64-encode the report and send it by email"> Base64-encode the report and send it by email</label></div></fieldset>
+<div class="field" data-field="Q10.why" data-type="text" data-label="Q10 Why"><label class="lbl" for="f-Q10-why">Q10 Why</label><input type="text" id="f-Q10-why" autocomplete="off"></div>
+<details>
+<summary>Hint</summary>
+<p>For each scenario, ask three questions: does someone need to read the data back (encryption) or only check it (hash, HMAC, signature)? Who holds which key, and could an attacker get a copy of it? Could an attacker influence the input? The "Pick the right building block" table at the end of the theory page is a good start, but check each option against what an attacker can actually do.</p>
+</details>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#scenarios">Scenarios</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

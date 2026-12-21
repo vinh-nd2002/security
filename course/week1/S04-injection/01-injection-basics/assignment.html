@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Injection basics quiz</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 4, module 01: Injection basics quiz. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S04-M01" data-title="Injection basics quiz" data-session="Session 4: Injection" data-module-title="01 Injection basics">
+<header><div class="in"><p class="crumb"><b>Session 4</b> · Injection · Module 01</p><h1>Injection basics quiz</h1><p class="meta"><span>Assignment</span><span>About 10 min</span><span>Quiz</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#questions">Questions</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Check that you can explain why injection happens, spot sources and sinks in code, and pick the right fix before you start the labs.</p>
+<h2 id="questions">Questions</h2>
+<p>Answer each question. Where a "why" box follows, one sentence is enough.</p>
+<p><strong>Q1.</strong> What is the root cause of every injection vulnerability?</p>
+<fieldset class="field" data-field="Q1" data-type="choice" data-label="Q1 Root cause of injection"><legend>Q1 Root cause of injection</legend><div class="opts"><label><input type="radio" name="f-Q1" value="The app does not use HTTPS"> The app does not use HTTPS</label><label><input type="radio" name="f-Q1" value="Data from the user is built into a string that an interpreter runs as code"> Data from the user is built into a string that an interpreter runs as code</label><label><input type="radio" name="f-Q1" value="The database password is weak"> The database password is weak</label><label><input type="radio" name="f-Q1" value="The user&#x27;s input contains special characters"> The user&#x27;s input contains special characters</label></div></fieldset>
+<p><strong>Q2.</strong> You review a Node.js API. Which of these are sources of untrusted data? Tick every one.</p>
+<fieldset class="field" data-field="Q2" data-type="multi" data-label="Q2 Sources of untrusted data"><legend>Q2 Sources of untrusted data</legend><div class="opts"><label><input type="checkbox" name="f-Q2" value="The User-Agent header"> The User-Agent header</label><label><input type="checkbox" name="f-Q2" value="A field in the JSON body"> A field in the JSON body</label><label><input type="checkbox" name="f-Q2" value="The name of an uploaded file"> The name of an uploaded file</label><label><input type="checkbox" name="f-Q2" value="A display name that a user saved last week, read back from your database"> A display name that a user saved last week, read back from your database</label><label><input type="checkbox" name="f-Q2" value="A constant string written in your source code"> A constant string written in your source code</label><label><input type="checkbox" name="f-Q2" value="The X-Forwarded-For header"> The X-Forwarded-For header</label></div></fieldset>
+<p><strong>Q3.</strong> Read this code.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #A5D6FF">1</span><span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">name</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.query.name;</span>
+<span style="color: #A5D6FF">2</span><span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">clean</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">name.trim();</span>
+<span style="color: #A5D6FF">3</span><span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`SELECT * FROM users WHERE name = '${</span><span style="color: #E6EDF3">clean</span><span style="color: #A5D6FF">}'`</span><span style="color: #E6EDF3">;</span>
+<span style="color: #A5D6FF">4</span><span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">result</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(sql);</span>
+<span style="color: #A5D6FF">5</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.json(result.rows);</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="Q3" data-type="choice" data-label="Q3 Which line is the sink"><legend>Q3 Which line is the sink</legend><div class="opts"><label><input type="radio" name="f-Q3" value="Line 1"> Line 1</label><label><input type="radio" name="f-Q3" value="Line 2"> Line 2</label><label><input type="radio" name="f-Q3" value="Line 3"> Line 3</label><label><input type="radio" name="f-Q3" value="Line 4"> Line 4</label><label><input type="radio" name="f-Q3" value="Line 5"> Line 5</label></div></fieldset>
+<div class="field" data-field="Q3.why" data-type="text" data-label="Q3 Why trim() on line 2 does not protect the query"><label class="lbl" for="f-Q3-why">Q3 Why trim() on line 2 does not protect the query</label><input type="text" id="f-Q3-why" autocomplete="off"></div>
+<p><strong>Q4.</strong> DocShare lets users sort their document list by <code>name</code>, <code>size</code> or <code>date</code>. The user's choice goes into the <code>ORDER BY</code> part of the SQL query. What is the best fix?</p>
+<fieldset class="field" data-field="Q4" data-type="choice" data-label="Q4 Best fix for a user-chosen sort column"><legend>Q4 Best fix for a user-chosen sort column</legend><div class="opts"><label><input type="radio" name="f-Q4" value="Put the column name in a ? placeholder"> Put the column name in a ? placeholder</label><label><input type="radio" name="f-Q4" value="Escape the column name with the driver&#x27;s escape function"> Escape the column name with the driver&#x27;s escape function</label><label><input type="radio" name="f-Q4" value="Map the user&#x27;s choice to a fixed list of column names in the code"> Map the user&#x27;s choice to a fixed list of column names in the code</label><label><input type="radio" name="f-Q4" value="Add a WAF rule that blocks ORDER BY in requests"> Add a WAF rule that blocks ORDER BY in requests</label></div></fieldset>
+<div class="field" data-field="Q4.why" data-type="text" data-label="Q4 Why a placeholder does not work for a column name"><label class="lbl" for="f-Q4-why">Q4 Why a placeholder does not work for a column name</label><input type="text" id="f-Q4-why" autocomplete="off"></div>
+<p><strong>Q5.</strong> A team lead says: "We put a WAF in front of the app, so the SQL injection finding is fixed." What do you answer?</p>
+<fieldset class="field" data-field="Q5" data-type="choice" data-label="Q5 Reply to &quot;the WAF fixed it&quot;"><legend>Q5 Reply to &quot;the WAF fixed it&quot;</legend><div class="opts"><label><input type="radio" name="f-Q5" value="Agree: the WAF blocks the attack, close the finding"> Agree: the WAF blocks the attack, close the finding</label><label><input type="radio" name="f-Q5" value="The WAF is a useful temporary layer, but the finding stays open until the query uses parameters"> The WAF is a useful temporary layer, but the finding stays open until the query uses parameters</label><label><input type="radio" name="f-Q5" value="Disagree: WAFs never block anything, so remove it"> Disagree: WAFs never block anything, so remove it</label><label><input type="radio" name="f-Q5" value="Agree, as long as the WAF rules are updated every week"> Agree, as long as the WAF rules are updated every week</label></div></fieldset>
+<p><strong>Q6.</strong> You test a search box on a lab app. Which observations show that your input reaches an interpreter? Tick every one.</p>
+<fieldset class="field" data-field="Q6" data-type="multi" data-label="Q6 Signs that input reaches an interpreter"><legend>Q6 Signs that input reaches an interpreter</legend><div class="opts"><label><input type="checkbox" name="f-Q6" value="A single quote returns HTTP 500 with a SQLITE_ERROR message"> A single quote returns HTTP 500 with a SQLITE_ERROR message</label><label><input type="checkbox" name="f-Q6" value="x&#x27; AND 1=1-- returns 3 results and x&#x27; AND 1=2-- returns none"> x&#x27; AND 1=1-- returns 3 results and x&#x27; AND 1=2-- returns none</label><label><input type="checkbox" name="f-Q6" value="Appending a sleep 5 command makes the response take 5 seconds longer"> Appending a sleep 5 command makes the response take 5 seconds longer</label><label><input type="checkbox" name="f-Q6" value="The page shows &quot;No results&quot; for a word that does not exist"> The page shows &quot;No results&quot; for a word that does not exist</label><label><input type="checkbox" name="f-Q6" value="The site returns 404 for /admin"> The site returns 404 for /admin</label></div></fieldset>
+<p><strong>Q7.</strong> DocShare has a SQL injection in its search. The code fix will take a week. Which change limits the damage most in the meantime?</p>
+<fieldset class="field" data-field="Q7" data-type="choice" data-label="Q7 Best way to limit damage before the code fix"><legend>Q7 Best way to limit damage before the code fix</legend><div class="opts"><label><input type="radio" name="f-Q7" value="Connect with a database account that can only read the documents and shares tables"> Connect with a database account that can only read the documents and shares tables</label><label><input type="radio" name="f-Q7" value="Rename the documents table to something hard to guess"> Rename the documents table to something hard to guess</label><label><input type="radio" name="f-Q7" value="Turn on HTTPS for the search page"> Turn on HTTPS for the search page</label><label><input type="radio" name="f-Q7" value="Add a CAPTCHA to the login page"> Add a CAPTCHA to the login page</label></div></fieldset>
+<div class="field" data-field="Q7.why" data-type="text" data-label="Q7 Why your choice limits the damage"><label class="lbl" for="f-Q7-why">Q7 Why your choice limits the damage</label><input type="text" id="f-Q7-why" autocomplete="off"></div>
+<p><strong>Q8.</strong> On a support page, you enter <code>{{7*7}}</code> as your name. The page then says "Hello 49". Which injection is this most likely to be?</p>
+<fieldset class="field" data-field="Q8" data-type="choice" data-label="Q8 Hello 49 after entering {{7*7}}"><legend>Q8 Hello 49 after entering {{7*7}}</legend><div class="opts"><label><input type="radio" name="f-Q8" value="SQL injection"> SQL injection</label><label><input type="radio" name="f-Q8" value="Server-side template injection"> Server-side template injection</label><label><input type="radio" name="f-Q8" value="OS command injection"> OS command injection</label><label><input type="radio" name="f-Q8" value="LDAP injection"> LDAP injection</label></div></fieldset>
+<div class="field" data-field="Q8.why" data-type="text" data-label="Q8 What the 49 tells you"><label class="lbl" for="f-Q8-why">Q8 What the 49 tells you</label><input type="text" id="f-Q8-why" autocomplete="off"></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#questions">Questions</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

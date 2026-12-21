@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-rr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="900" height="620" fill="#ffffff"/>
+
+  <!-- ============ REQUEST ============ -->
+  <text x="210" y="28" font-size="17" font-weight="700" fill="#1e40af">Request: browser to server</text>
+  <rect x="210" y="40" width="670" height="232" rx="10" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="14" fill="#0f172a">
+    <text x="230" y="70"><tspan fill="#1e40af" font-weight="700">POST</tspan> /rest/user/login HTTP/1.1</text>
+    <text x="230" y="110">Host: shop.example.com</text>
+    <text x="230" y="134">Content-Type: application/json</text>
+    <text x="230" y="158">Content-Length: 50</text>
+    <text x="230" y="182">Cookie: language=en</text>
+    <text x="230" y="250">{"email":"amy@example.com","password":"Secret123"}</text>
+  </g>
+  <text x="230" y="214" font-size="13" font-style="italic" fill="#94a3b8">(empty line)</text>
+
+  <!-- request brackets -->
+  <g stroke="#2563eb" stroke-width="2" fill="none">
+    <path d="M196,54 L190,54 L190,78 L196,78"/>
+    <path d="M196,94 L190,94 L190,188 L196,188"/>
+    <path d="M196,200 L190,200 L190,220 L196,220"/>
+    <path d="M196,232 L190,232 L190,258 L196,258"/>
+  </g>
+  <g text-anchor="end">
+    <text x="180" y="66" font-size="14" font-weight="700" fill="#1e293b">Request line</text>
+    <text x="180" y="84" font-size="13" fill="#475569">method, path, version</text>
+    <text x="180" y="136" font-size="14" font-weight="700" fill="#1e293b">Headers</text>
+    <text x="180" y="154" font-size="13" fill="#475569">one "Name: value" per line</text>
+    <text x="180" y="214" font-size="14" font-weight="700" fill="#1e293b">Empty line</text>
+    <text x="180" y="250" font-size="14" font-weight="700" fill="#1e293b">Body</text>
+  </g>
+
+  <!-- middle arrow -->
+  <line x1="545" y1="278" x2="545" y2="324" stroke="#475569" stroke-width="2" marker-end="url(#arr-rr)"/>
+  <text x="560" y="306" font-size="14" fill="#475569">the server answers on the same connection</text>
+
+  <!-- ============ RESPONSE ============ -->
+  <text x="210" y="352" font-size="17" font-weight="700" fill="#166534">Response: server to browser</text>
+  <rect x="210" y="364" width="670" height="236" rx="10" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
+
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="14" fill="#0f172a">
+    <text x="230" y="394">HTTP/1.1 <tspan fill="#166534" font-weight="700">200 OK</tspan></text>
+    <text x="230" y="434">Content-Type: application/json; charset=utf-8</text>
+    <text x="230" y="458">Set-Cookie: sid=a8f3c1; Path=/; HttpOnly; Secure</text>
+    <text x="230" y="482">Cache-Control: no-store</text>
+    <text x="230" y="506">Content-Length: 33</text>
+    <text x="230" y="578">{"status":"success","name":"Amy"}</text>
+  </g>
+  <text x="230" y="542" font-size="13" font-style="italic" fill="#94a3b8">(empty line)</text>
+
+  <!-- response brackets -->
+  <g stroke="#16a34a" stroke-width="2" fill="none">
+    <path d="M196,378 L190,378 L190,402 L196,402"/>
+    <path d="M196,418 L190,418 L190,512 L196,512"/>
+    <path d="M196,528 L190,528 L190,548 L196,548"/>
+    <path d="M196,560 L190,560 L190,586 L196,586"/>
+  </g>
+  <g text-anchor="end">
+    <text x="180" y="390" font-size="14" font-weight="700" fill="#1e293b">Status line</text>
+    <text x="180" y="408" font-size="13" fill="#475569">version, code, reason</text>
+    <text x="180" y="460" font-size="14" font-weight="700" fill="#1e293b">Headers</text>
+    <text x="180" y="542" font-size="14" font-weight="700" fill="#1e293b">Empty line</text>
+    <text x="180" y="578" font-size="14" font-weight="700" fill="#1e293b">Body</text>
+  </g>
+</svg>

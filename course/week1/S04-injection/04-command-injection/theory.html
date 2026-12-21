@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command injection</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 4, module 04: Command injection. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 4</b> · Injection · Module 04</p><h1>Command injection</h1><p class="meta"><span>Theory</span><span>About 30 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#the-shell-is-an-interpreter">The shell is an interpreter</a></li><li class="l3"><a href="#why-apps-run-programs-at-all">Why apps run programs at all</a></li><li class="l3"><a href="#what-it-looks-like-in-code">What it looks like in code</a></li><li class="l2"><a href="#shell-operators">Shell operators</a></li><li class="l2"><a href="#how-testers-find-it">How testers find it</a></li><li class="l2"><a href="#argument-injection">Argument injection</a></li><li class="l2"><a href="#why-blocklists-fail">Why blocklists fail</a></li><li class="l2"><a href="#fixing-command-injection">Fixing command injection</a></li><li class="l3"><a href="#proving-the-fix">Proving the fix</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>How an app ends up running a shell command built from user input, and what the shell does with it</li>
+<li>The shell operators attackers use, and how testers find command injection even when the page shows no output</li>
+<li>Argument injection: no shell at all, but the input turns into an option of the program</li>
+<li>Why a blocklist of "dangerous characters" always has gaps</li>
+<li>The fixes, in order: a library instead of a program, an argument array without a shell, allowlist validation, ending the options, and least privilege</li>
+</ul>
+<h2 id="the-shell-is-an-interpreter">The shell is an interpreter</h2>
+<p>Imagine a smart speaker at the office. You say "add milk to the shopping list" and it adds milk. Now someone says "add milk and unlock the front door". The speaker hears the word "and", decides it has been given two instructions, and runs both. The words after "and" were meant to be the name of an item, but the speaker never knew that.</p>
+<p>A <strong>shell</strong> (<code>/bin/sh</code> on Linux and macOS, <code>cmd.exe</code> on Windows) works the same way. It is a small programming language. It reads a line of text, splits it into commands, and runs each one. Characters such as <code>;</code>, <code>&amp;</code> and <code>|</code> mean "here a new command starts". If your code builds that line from user input, the user can add commands of their own. That is <strong>OS command injection</strong> (CWE-78), part of A05 Injection in the OWASP Top 10:2025.</p>
+<h3 id="why-apps-run-programs-at-all">Why apps run programs at all</h3>
+<p>Many features are easiest to build by calling a program that already exists: <code>ping</code> or <code>nslookup</code> for a "test connection" button, ImageMagick or <code>ffmpeg</code> to convert images and videos, <code>zip</code> or <code>tar</code> for downloads, <code>git</code> for repository features, LibreOffice or wkhtmltopdf for PDF export. Every language has a function that runs a command line as one string, and most of them start a shell to do it:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Starts a shell (risky with user input)</th>
+<th>Runs a program without a shell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js</td>
+<td><code>exec()</code>, <code>execSync()</code>, <code>spawn(cmd, { shell: true })</code></td>
+<td><code>execFile()</code>, <code>spawn()</code> with an argument array</td>
+</tr>
+<tr>
+<td>Python</td>
+<td><code>os.system()</code>, <code>os.popen()</code>, <code>subprocess.run(cmd, shell=True)</code></td>
+<td><code>subprocess.run([...])</code>, where <code>shell=False</code> is the default</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td><code>system()</code>, <code>exec()</code>, <code>shell_exec()</code>, <code>passthru()</code>, backticks</td>
+<td><code>proc_open([...])</code> with an array (PHP 7.4 and later)</td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>new ProcessBuilder("sh", "-c", cmd)</code></td>
+<td><code>new ProcessBuilder(list)</code>, <code>Runtime.exec(String[])</code></td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>exec.Command("sh", "-c", cmd)</code></td>
+<td><code>exec.Command(name, args...)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Java's <code>Runtime.exec(String)</code> with one string is a special case. It does not start a shell, so <code>;</code> does nothing there, but it splits the string at spaces, which still lets an attacker add arguments. It has been deprecated since Java 18.</p>
+<h3 id="what-it-looks-like-in-code">What it looks like in code</h3>
+<p>DocShare, our example app, makes a small preview of each uploaded image with ImageMagick:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Vulnerable: the file name goes into a shell command</span>
+<span style="color: #E6EDF3">app.post(</span><span style="color: #A5D6FF">'/api/preview'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">name</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body.name;</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// "holiday.png"</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">exec(</span><span style="color: #A5D6FF">`convert uploads/${</span><span style="color: #E6EDF3">name</span><span style="color: #A5D6FF">} -thumbnail 200x200 previews/${</span><span style="color: #E6EDF3">name</span><span style="color: #A5D6FF">}.png`</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">res.json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ok</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">err</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>With <code>holiday.png</code> the shell runs one command, as the developer expected. With the name <code>x.png; id #</code> the line becomes:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>convert<span style="color: #6E7681"> </span>uploads/x.png<span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span>id<span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic"># -thumbnail 200x200 previews/x.png; id #.png</span>
+</code></pre></div>
+
+<p>The shell runs <code>convert uploads/x.png</code>, then <code>id</code>, and treats everything after <code>#</code> as a comment. The attacker's command runs on the server with the same rights as the app: it can read the app's configuration and secrets, connect to the database, and attack other machines on the internal network.</p>
+<figure><a href="files/shell-vs-argv.svg" target="_blank" rel="noopener"><img src="files/shell-vs-argv.svg" alt="exec() hands one string to a shell; execFile() hands an argument array to one program"></a><figcaption>exec() hands one string to a shell; execFile() hands an argument array to one program <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Command injection is often the most serious finding in a test, because it gives the attacker the server itself. In January 2024, Ivanti disclosed a command injection in its Connect Secure VPN appliances (CVE-2024-21887, CVSS 9.1). Attackers had chained it with an authentication bypass (CVE-2023-46805) since December 2023 to run commands on the devices without logging in, before any patch existed.</p>
+<h2 id="shell-operators">Shell operators</h2>
+<p>These are the ways to start a second command after the developer's own. In the examples, the input is added after <code>ping -c 1</code>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>What the shell does</th>
+<th>Input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>;</code></td>
+<td>Runs the first command, then the second</td>
+<td><code>127.0.0.1; id</code></td>
+</tr>
+<tr>
+<td>newline (<code>%0a</code> in a URL)</td>
+<td>Same as <code>;</code></td>
+<td><code>127.0.0.1%0aid</code></td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>Runs the second command only if the first one worked</td>
+<td><code>127.0.0.1 &amp;&amp; id</code></td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>Runs the second command only if the first one failed</td>
+<td><code>x || id</code></td>
+</tr>
+<tr>
+<td><code>|</code></td>
+<td>Starts both and sends the first command's output into the second</td>
+<td><code>127.0.0.1 | id</code></td>
+</tr>
+<tr>
+<td><code>&amp;</code></td>
+<td>Starts the first command in the background and the second one at once</td>
+<td><code>127.0.0.1 &amp; id</code></td>
+</tr>
+<tr>
+<td><code>$(cmd)</code> and <code>`cmd`</code></td>
+<td>Runs <code>cmd</code> first and pastes its output into the command line</td>
+<td><code>$(id)</code></td>
+</tr>
+<tr>
+<td><code>&gt;</code> and <code>&lt;</code></td>
+<td>Write output to a file, or read input from one</td>
+<td><code>127.0.0.1 &gt; /tmp/x</code></td>
+</tr>
+</tbody>
+</table></div>
+<figure><a href="files/shell-operators.svg" target="_blank" rel="noopener"><img src="files/shell-operators.svg" alt="How each operator joins the developer's command A and the attacker's command B"></a><figcaption>How each operator joins the developer's command A and the attacker's command B <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Three details matter in practice:</p>
+<ul>
+<li><strong>Quotes.</strong> If the developer put the value inside single quotes (<code>ping -c 1 '${host}'</code>), you must close the quote first, as with SQL: <code>127.0.0.1'; id; echo '</code>. Double quotes do not help the developer at all: the shell still runs <code>$( )</code> and backticks inside double quotes.</li>
+<li><strong>Windows.</strong> On Windows, <code>exec()</code> uses <code>cmd.exe</code>. There, <code>&amp;</code>, <code>&amp;&amp;</code>, <code>||</code> and <code>|</code> work, but <code>;</code> and <code>$( )</code> do not. PowerShell has its own rules again. Find out which shell runs before you decide that an input is safe.</li>
+<li><strong>Output.</strong> Some operators show you the result, some do not. With <code>$(id)</code> the output of <code>id</code> becomes part of ping's arguments, ping fails, and you may see nothing at all.</li>
+</ul>
+<h2 id="how-testers-find-it">How testers find it</h2>
+<p>First, look for features that sound like a program behind them: network tools in admin pages (ping, traceroute, DNS lookup, "test SMTP connection"), file conversion, archive downloads, backup and restore, git integration, and the admin web pages of routers, VPNs and other appliances. In source code, search for the functions in the "starts a shell" column above.</p>
+<p>Then test each input, from the least to the most noisy:</p>
+<ol>
+<li><strong>Output in the response.</strong> Add <code>; id</code>, <code>| id</code> or <code>&amp;&amp; id</code> to a valid value and look for <code>uid=</code> in the page. Try several operators: you do not know which ones the developer filtered. Try with a valid value (<code>127.0.0.1</code>) and with an invalid one (<code>x</code>), because <code>&amp;&amp;</code> needs the first command to work and <code>||</code> needs it to fail.</li>
+<li><strong>Time delay (blind).</strong> When the page shows no output, add a command that takes a known time, such as <code>| sleep 5</code>. If the response comes back about five seconds later, a command ran. Repeat with <code>sleep 0</code> and <code>sleep 10</code> to rule out a slow network. If <code>sleep</code> is filtered, <code>ping -c 6 127.0.0.1</code> also takes about five seconds (one ping per second). On Windows, use <code>ping -n 6 127.0.0.1</code>.</li>
+<li><strong>Out-of-band (blind).</strong> Make the server contact a machine you control, for example <code>nslookup</code> of a unique name under your own domain, and watch for the DNS lookup. Burp Suite Professional's Collaborator and the free interactsh tool give you such a domain. Use this only in a test you are allowed to do: the request leaves the target's network.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Only harmless commands, and only where you are allowed</p>
+<p>A command injection gives you a real shell on a real server. In this course's labs, many learners share the same server. Use only read-only commands such as <code>id</code>, <code>whoami</code>, <code>uname -a</code> and <code>cat /etc/passwd</code>. Never delete or change files, never stop processes, and never start a reverse shell (a command that makes the server connect back to you and hand you an interactive shell). Outside the labs, test only systems you have written permission to test.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Finding command injection in a review</p>
+<p>In a code review, search for the shell sinks first (<code>exec(</code>, <code>shell=True</code>, <code>system(</code>, <code>"sh", "-c"</code>). For each one, follow every part of the command string back to where it comes from. If any part comes from a request, a file name, a database field or another system, you have a finding to check.</p>
+</div>
+<h2 id="argument-injection">Argument injection</h2>
+<p>Suppose the developer already avoids the shell and passes an argument array. Can the input still do harm? Yes, if it starts with <code>-</code>. The program cannot tell an option from a value, so a value that looks like an option is read as one. This is <strong>argument injection</strong> (CWE-88). Some programs have options that run other programs:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Dangerous option</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git</code></td>
+<td><code>--upload-pack=&lt;command&gt;</code> runs <code>&lt;command&gt;</code> when it clones or fetches from a local or SSH repository</td>
+</tr>
+<tr>
+<td><code>tar</code> (GNU)</td>
+<td><code>--checkpoint-action=exec=&lt;command&gt;</code> runs <code>&lt;command&gt;</code> while archiving</td>
+</tr>
+<tr>
+<td><code>ssh</code></td>
+<td><code>-oProxyCommand=&lt;command&gt;</code> runs <code>&lt;command&gt;</code> before connecting</td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td><code>-exec &lt;command&gt; ;</code> runs a command for every file found</td>
+</tr>
+<tr>
+<td><code>curl</code></td>
+<td><code>-o &lt;file&gt;</code> writes the response to any file the app can write</td>
+</tr>
+</tbody>
+</table></div>
+<p>A classic case combines a file name with a wildcard. A backup script runs <code>tar cf backup.tar *</code> in an upload folder. An attacker uploads two empty files named <code>--checkpoint=1</code> and <code>--checkpoint-action=exec=sh x.sh</code>, plus a script <code>x.sh</code>. The shell expands <code>*</code> into the list of file names, tar reads the two names as options, and runs the script.</p>
+<p>The fixes for argument injection:</p>
+<ul>
+<li><strong>End the options.</strong> Put <code>--</code> before user values: <code>execFile('tar', ['-cf', 'backup.tar', '--', ...names])</code>. By POSIX convention, everything after <code>--</code> is a value, never an option. Check that the program follows the convention. Git uses <code>--</code> to separate commits from file paths, so it added <code>--end-of-options</code> (Git 2.24) for this purpose.</li>
+<li><strong>Make sure a value cannot start with <code>-</code>.</strong> Validate it (an allowlist pattern that starts with a letter or digit), or build the value yourself: a path such as <code>uploads/-x.png</code> or <code>./-x.png</code> can never be read as an option. Use <code>./*</code> instead of <code>*</code> in scripts.</li>
+</ul>
+<h2 id="why-blocklists-fail">Why blocklists fail</h2>
+<p>The first fix many developers try is to remove or reject "dangerous" characters. It feels sensible, and it almost always has a gap:</p>
+<ul>
+<li><strong>There are many operators.</strong> A filter for <code>;</code> and <code>&amp;</code> still lets through <code>|</code>, a newline, <code>$( )</code> and backticks.</li>
+<li><strong>A filter that removes text only once can be tricked.</strong> If a filter deletes the word <code>sleep</code> once, <code>slsleepeep 5</code> becomes <code>sleep 5</code> after the filter.</li>
+<li><strong>The shell has many ways to write the same thing.</strong> Spaces can be replaced by <code>${IFS}</code> (<code>cat${IFS}/etc/passwd</code>). Command names can be split by quotes or backslashes: <code>w'h'o'am'i</code> and <code>wh\oami</code> both run <code>whoami</code>.</li>
+<li><strong>Encodings and other layers.</strong> The value may be URL-decoded twice, or pass through another program first.</li>
+<li><strong>Each shell is different.</strong> A filter written for <code>sh</code> does not know <code>cmd.exe</code> or PowerShell syntax.</li>
+</ul>
+<figure><a href="files/blocklist-vs-allowlist.svg" target="_blank" rel="noopener"><img src="files/blocklist-vs-allowlist.svg" alt="A blocklist lists what is bad and misses tricks; an allowlist describes what is good"></a><figcaption>A blocklist lists what is bad and misses tricks; an allowlist describes what is good <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>The attacker needs one trick you did not think of. An allowlist turns this around: you describe what a valid value looks like, and everything else is rejected, including tricks nobody has found yet.</p>
+<h2 id="fixing-command-injection">Fixing command injection</h2>
+<p>Use these layers in order. The first ones remove the bug; the last ones limit the damage if something is still missed.</p>
+<p><strong>1. Do not run a program: use a library.</strong> Most tasks do not need an external program. Node.js has <code>fs</code> instead of <code>rm</code> or <code>cp</code>, <code>zlib</code> instead of <code>gzip</code>, <code>dns.promises.lookup()</code> or a TCP connection with <code>net</code> instead of <code>ping</code>, and packages such as <code>sharp</code> instead of ImageMagick. Python has <code>shutil</code>, <code>zipfile</code> and <code>socket</code>; Java has <code>java.nio.file.Files</code> and <code>InetAddress.isReachable()</code>. No program, no command injection.</p>
+<p><strong>2. If you must run a program: no shell, and an argument array.</strong> Pass the program name and each argument as separate items. The operating system gives each item to the program as it is, and nothing interprets <code>;</code> or <code>$( )</code>.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Node.js: execFile and spawn take an array and start no shell by default</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">execFile</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'node:child_process'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">execFile(</span><span style="color: #A5D6FF">'convert'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[</span><span style="color: #A5D6FF">`uploads/${</span><span style="color: #E6EDF3">name</span><span style="color: #A5D6FF">}`</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'-thumbnail'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'200x200'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`previews/${</span><span style="color: #E6EDF3">name</span><span style="color: #A5D6FF">}.png`</span><span style="color: #E6EDF3">],</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">timeout</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">10000</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(err)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">/* ... */</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #8B949E; font-style: italic">// Never add { shell: true } to execFile or spawn when an argument comes from a user.</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># Python: a list, and shell=False (the default)</span>
+<span style="color: #E6EDF3">subprocess</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">run([</span><span style="color: #A5D6FF">"convert"</span><span style="color: #E6EDF3">,</span> <span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"uploads/{</span><span style="color: #E6EDF3">name</span><span style="color: #A5D6FF">}"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"-thumbnail"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"200x200"</span><span style="color: #E6EDF3">,</span>
+                <span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"previews/{</span><span style="color: #E6EDF3">name</span><span style="color: #A5D6FF">}.png"</span><span style="color: #E6EDF3">],</span> <span style="color: #E6EDF3">check</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #79C0FF">True</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">timeout</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">10</span><span style="color: #E6EDF3">)</span>
+<span style="color: #8B949E; font-style: italic"># Vulnerable: os.system(cmd) and subprocess.run(cmd, shell=True)</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Java: ProcessBuilder with one item per argument</span>
+<span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ProcessBuilder(</span><span style="color: #A5D6FF">"convert"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"uploads/"</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">name,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"-thumbnail"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"200x200"</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">                   </span><span style="color: #A5D6FF">"previews/"</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">name</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">".png"</span><span style="color: #E6EDF3">).start();</span>
+<span style="color: #8B949E; font-style: italic">// Vulnerable: new ProcessBuilder("sh", "-c", "convert uploads/" + name + ...)</span>
+</code></pre></div>
+
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Go: exec.Command does not start a shell</span>
+<span style="color: #E6EDF3">cmd</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">:=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">exec.CommandContext(ctx,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"convert"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"uploads/"</span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #E6EDF3">name,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"-thumbnail"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"200x200"</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">    </span><span style="color: #A5D6FF">"previews/"</span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #E6EDF3">name</span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #A5D6FF">".png"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #8B949E; font-style: italic">// Vulnerable: exec.Command("sh", "-c", "convert uploads/"+name+...)</span>
+</code></pre></div>
+
+<p>Two traps. First, an argument array that starts with <code>sh -c</code> is a shell again. Second, on Windows, <code>.bat</code> and <code>.cmd</code> files always run through <code>cmd.exe</code>, even without the shell option. Node.js fixed a vulnerability in this area in April 2024 (CVE-2024-27980): since then, <code>spawn()</code> of a <code>.bat</code> or <code>.cmd</code> file throws an <code>EINVAL</code> error unless you set <code>shell: true</code>.</p>
+<p><strong>3. Validate with an allowlist.</strong> Before the call, check that the value is what it should be: an IP address (<code>net.isIP()</code> in Node.js, <code>ipaddress</code> in Python), a host name that matches a strict pattern, a file name such as <code>^[a-zA-Z0-9_-]{1,64}\.(png|jpe?g)$</code>, a number in a range, or one choice from a fixed list that you map to your own value (<code>"small"</code> to <code>"200x200"</code>). If the check fails, reject the request with <code>400 Bad Request</code>. Do not try to "clean" the value: that is a blocklist again.</p>
+<p><strong>4. End the options.</strong> Put <code>--</code> before user values when the program supports it, and make sure no value can start with <code>-</code>.</p>
+<p><strong>5. Limit the damage.</strong> Run the app as a normal user, never as root. In a container, set a <code>USER</code> and keep the file system read-only where you can. Set a timeout and an output limit on child processes. Keep secrets out of places a shell can read easily, and limit which hosts the server can connect to.</p>
+<div class="admonition note">
+<p class="admonition-title">Escaping is the last resort</p>
+<p>PHP's <code>escapeshellarg()</code> and Python's <code>shlex.quote()</code> wrap a value in single quotes so that a POSIX shell treats it as one word. That works only for the shell it was written for, it is easy to forget in one place, and it does not stop argument injection. PHP's <code>escapeshellcmd()</code> is worse: it escapes the whole line but still lets an attacker add options. Use an argument array instead, so there is nothing to escape.</p>
+</div>
+<h3 id="proving-the-fix">Proving the fix</h3>
+<p>A good test for a command injection fix checks four things. Normal values still work. Each operator from the table (<code>;</code>, newline, <code>&amp;&amp;</code>, <code>||</code>, <code>|</code>, <code>&amp;</code>, <code>$( )</code>, backticks) is rejected and no injected command runs. A value that starts with <code>-</code> is rejected. And the code no longer starts a shell at all, so that a gap in the validation alone cannot bring the bug back. In the lab you reason about a test like this for a small Node.js app, before and after your fix.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html">OWASP Cheat Sheet: OS Command Injection Defense</a></li>
+<li><a href="https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/07-Input_Validation_Testing/12-Testing_for_Command_Injection">OWASP WSTG: Testing for Command Injection</a></li>
+<li><a href="https://nodejs.org/api/child_process.html">Node.js: child_process, including "Spawning .bat and .cmd files on Windows"</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/78.html">CWE-78: OS Command Injection</a> and <a href="https://cwe.mitre.org/data/definitions/88.html">CWE-88: Argument Injection</a></li>
+<li><a href="https://portswigger.net/web-security/os-command-injection">PortSwigger Web Security Academy: OS command injection</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#the-shell-is-an-interpreter">The shell is an interpreter</a></li><li class="l3"><a href="#why-apps-run-programs-at-all">Why apps run programs at all</a></li><li class="l3"><a href="#what-it-looks-like-in-code">What it looks like in code</a></li><li class="l2"><a href="#shell-operators">Shell operators</a></li><li class="l2"><a href="#how-testers-find-it">How testers find it</a></li><li class="l2"><a href="#argument-injection">Argument injection</a></li><li class="l2"><a href="#why-blocklists-fail">Why blocklists fail</a></li><li class="l2"><a href="#fixing-command-injection">Fixing command injection</a></li><li class="l3"><a href="#proving-the-fix">Proving the fix</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

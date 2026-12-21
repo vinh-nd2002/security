@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="font-variant-ligatures:none" viewBox="0 0 940 480" width="940" height="480" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-sva-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-sva-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="480" fill="#ffffff"/>
+
+  <!-- lane 1: exec -->
+  <rect x="10" y="10" width="920" height="200" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="30" y="38" font-size="15" font-weight="700" fill="#991b1b">exec(): the whole string goes to a shell</text>
+
+  <rect x="30" y="52" width="250" height="144" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="46" y="76" font-size="14" font-weight="700" fill="#1e293b">Your code</text>
+  <text x="46" y="104" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">exec('ping -c 1 ' + host)</text>
+  <text x="46" y="140" font-size="13" fill="#475569">host from the request:</text>
+  <text x="46" y="166" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#b91c1c">8.8.8.8; id</text>
+
+  <line x1="282" y1="124" x2="318" y2="124" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-sva-red)"/>
+
+  <rect x="322" y="52" width="260" height="144" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="338" y="76" font-size="14" font-weight="700" fill="#1e293b">One string</text>
+  <text x="338" y="106" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">ping -c 1 8.8.8.8<tspan fill="#b91c1c" font-weight="700">; id</tspan></text>
+  <text x="338" y="142" font-size="13" fill="#475569">Node.js hands it to /bin/sh,</text>
+  <text x="338" y="162" font-size="13" fill="#475569">which reads it like a small</text>
+  <text x="338" y="182" font-size="13" fill="#475569">script.</text>
+
+  <line x1="584" y1="124" x2="620" y2="124" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-sva-red)"/>
+
+  <rect x="624" y="52" width="286" height="144" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="640" y="76" font-size="14" font-weight="700" fill="#1e293b">The shell splits it at <tspan font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#b91c1c">;</tspan></text>
+  <rect x="640" y="88" width="254" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="652" y="108" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">ping -c 1 8.8.8.8</text>
+  <rect x="640" y="126" width="254" height="30" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="652" y="146" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#b91c1c">id</text>
+  <text x="682" y="146" font-size="13" fill="#991b1b">the attacker's command</text>
+  <text x="640" y="182" font-size="14" font-weight="700" fill="#b91c1c">✗ Two programs run.</text>
+
+  <!-- lane 2: execFile -->
+  <rect x="10" y="226" width="920" height="200" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="30" y="254" font-size="15" font-weight="700" fill="#166534">execFile(): an argument array goes straight to the program</text>
+
+  <rect x="30" y="268" width="250" height="144" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="46" y="292" font-size="14" font-weight="700" fill="#1e293b">Your code</text>
+  <text x="46" y="318" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">execFile('ping',</text>
+  <text x="62" y="338" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">['-c', '1', host])</text>
+  <text x="46" y="368" font-size="13" fill="#475569">same host value:</text>
+  <text x="46" y="394" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#1e293b">8.8.8.8; id</text>
+
+  <line x1="282" y1="340" x2="318" y2="340" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-sva-green)"/>
+
+  <rect x="322" y="268" width="260" height="144" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="338" y="292" font-size="14" font-weight="700" fill="#1e293b">An argument array</text>
+  <g font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace">
+    <text x="338" y="318" fill="#475569">argv[0]</text><text x="414" y="318" fill="#1e293b">ping</text>
+    <text x="338" y="338" fill="#475569">argv[1]</text><text x="414" y="338" fill="#1e293b">-c</text>
+    <text x="338" y="358" fill="#475569">argv[2]</text><text x="414" y="358" fill="#1e293b">1</text>
+    <text x="338" y="378" fill="#475569">argv[3]</text>
+  </g>
+  <rect x="408" y="364" width="112" height="20" rx="4" fill="#dcfce7"/>
+  <text x="414" y="378" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#166534">8.8.8.8; id</text>
+  <text x="338" y="402" font-size="13" fill="#475569">No shell reads it.</text>
+
+  <line x1="584" y1="340" x2="620" y2="340" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-sva-green)"/>
+
+  <rect x="624" y="268" width="286" height="144" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="640" y="292" font-size="14" font-weight="700" fill="#1e293b">One program runs: ping</text>
+  <text x="640" y="316" font-size="13" fill="#475569">argv[3] is one odd host name.</text>
+  <text x="640" y="336" font-size="13" fill="#475569">ping tries to look it up and fails:</text>
+  <text x="640" y="360" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">ping: 8.8.8.8; id:</text>
+  <text x="640" y="378" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">Name or service not known</text>
+  <text x="640" y="402" font-size="14" font-weight="700" fill="#15803d">✓ Nothing else runs.</text>
+
+  <text x="470" y="460" text-anchor="middle" font-size="16" fill="#1e293b">The shell is what gives <tspan font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700">; | &amp; $( )</tspan> a meaning. Without a shell they are just text.</text>
+</svg>

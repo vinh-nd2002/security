@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map and probe Juice Shop with Burp</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 2, module 03: Map and probe Juice Shop with Burp. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S02-M03" data-title="Map and probe Juice Shop with Burp" data-session="Session 2: Web basics and OWASP standards" data-module-title="03 Burp Suite and ZAP">
+<header><div class="in"><p class="crumb"><b>Session 2</b> · Web basics and OWASP standards · Module 03</p><h1>Map and probe Juice Shop with Burp</h1><p class="meta"><span>Assignment</span><span>About 45 min</span><span>Lab + write-up</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#part-a-proxy-and-map-the-app-with-burp">Part A: Proxy and map the app with Burp</a></li><li class="l2"><a href="#part-b-change-and-replay-a-request-in-repeater">Part B: Change and replay a request in Repeater</a></li><li class="l2"><a href="#part-c-make-the-server-fail">Part C: Make the server fail</a></li><li class="l2"><a href="#part-d-wrap-up">Part D: Wrap up</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Proxy the hosted OWASP Juice Shop through Burp, map its API, change and replay requests in Repeater, and make the server fail on purpose.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need <strong>Burp Suite Community Edition</strong>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Rules for this lab</p>
+<p>In scope: <code>http://103.172.79.179:21550</code> and nothing else on that server. Allowed: browsing, reading traffic and sending requests <strong>by hand</strong> in Repeater. Not allowed: Intruder, any scanner, spider or fuzzer (in Burp, ZAP or another tool), and any other tool that sends many requests. Use only your own account and do not delete or change anything that belongs to someone else. The lab is shared by the whole class. If it stops answering, stop and tell your trainer which request you sent last.</p>
+</div>
+<h2 id="part-a-proxy-and-map-the-app-with-burp">Part A: Proxy and map the app with Burp</h2>
+<div class="admonition note">
+<p class="admonition-title">Lab access</p>
+<p>Open <code>http://103.172.79.179:21550/__unlock?key=w1-bb83b2591e98</code> once in Burp's browser. It sets a <code>labkey</code> cookie and takes you to the shop. Without it, every request gets <code>403 This lab is locked</code>.</p>
+</div>
+<ol>
+<li>Start Burp: <strong>Temporary project in memory</strong>, <strong>Use Burp defaults</strong>, <strong>Start Burp</strong>.</li>
+<li>Go to <strong>Proxy &gt; Intercept</strong>. Make sure interception is off, then click <strong>Open browser</strong>.</li>
+<li>In Burp's browser, open the unlock link from the box above. Close the welcome banner and the cookie notice.</li>
+<li>In <strong>Target &gt; Site map</strong>, right-click the lab's host, choose <strong>Add to scope</strong>, and answer <strong>Yes</strong> to stop logging out-of-scope items. In <strong>Proxy &gt; HTTP history</strong>, set the filter to <strong>Show only in-scope items</strong>.</li>
+<li>Map the app for about 10 minutes. Open a product to read its reviews. Use the search (the magnifier at the top) for <code>apple</code>. Switch the language and back. Open <strong>Customer Feedback</strong> and <strong>About Us</strong> from the side menu (do not submit feedback). Log in with your module 01 account, or register one with a made-up email such as <code>yourname.s02@example.com</code> if you have none. Put one product in your basket, open the basket, and log out.</li>
+<li>Read <strong>Proxy &gt; HTTP history</strong>. Click the <strong>URL</strong> column to sort, and look at the requests to <code>/rest/</code> and <code>/api/</code>.</li>
+</ol>
+<p><strong>A1.</strong> Pick three different API endpoints from your history. For each, write the method and path, what it does (judge from the response), and whether it needs you to be logged in. How can you tell?</p>
+<div class="field" data-field="A1" data-type="area" data-label="A1 Three API endpoints: method, path, what it does, login needed or not"><label class="lbl" for="f-A1">A1 Three API endpoints: method, path, what it does, login needed or not</label><textarea id="f-A1" rows="8" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>A2.</strong> When you searched for <code>apple</code> in the shop, which request did the browser send to the server? Find it in the history.</p>
+<fieldset class="field" data-field="A2" data-type="choice" data-label="A2 The request the search box sends"><legend>A2 The request the search box sends</legend><div class="opts"><label><input type="radio" name="f-A2" value="GET /rest/products/search?q=apple"> GET /rest/products/search?q=apple</label><label><input type="radio" name="f-A2" value="GET /rest/products/search?q= (empty)"> GET /rest/products/search?q= (empty)</label><label><input type="radio" name="f-A2" value="POST /rest/products/search with apple in the body"> POST /rest/products/search with apple in the body</label><label><input type="radio" name="f-A2" value="GET /api/Products?name=apple"> GET /api/Products?name=apple</label></div></fieldset>
+<h2 id="part-b-change-and-replay-a-request-in-repeater">Part B: Change and replay a request in Repeater</h2>
+<ol>
+<li>In the history, find the search request you identified in A2. Right-click it and choose <strong>Send to Repeater</strong> (Ctrl+R).</li>
+<li>In the <strong>Repeater</strong> tab, click <strong>Send</strong> once without changes, and note the status and the length of the response.</li>
+<li>Change the request so that the <strong>server</strong> does the search for <code>apple</code>. Send it again.</li>
+</ol>
+<p><strong>B1.</strong> Paste your modified request and the start of its response (status line, headers and the first lines of the body).</p>
+<div class="field" data-field="B1" data-type="code" data-label="B1 Modified request and the start of the response"><label class="lbl" for="f-B1">B1 Modified request and the start of the response</label><textarea id="f-B1" rows="20" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<div class="field" data-field="B2" data-type="text" data-label="B2 Number of products in the response to your modified request"><label class="lbl" for="f-B2">B2 Number of products in the response to your modified request</label><input type="text" id="f-B2" autocomplete="off"></div>
+<h2 id="part-c-make-the-server-fail">Part C: Make the server fail</h2>
+<p>A server has to cope with every input, not only the values its own web page sends. Stay on the same search request in Repeater and try unusual values for <code>q</code>, <strong>one at a time</strong>: a very long text, characters that mean something to a database, a URL-encoded control character. Keep the other headers as they are. Stop as soon as you get a <code>500 Internal Server Error</code>.</p>
+<p>The request from the history already carries the app's header <code>Accept: application/json, text/plain, */*</code>, so the error comes back as JSON with full details. If you send the request with curl or the browser's address bar instead, the server answers with an HTML error page that shows less. With curl, add <code>-H 'Accept: application/json'</code> to get the JSON.</p>
+<details>
+<summary>Hint: which characters to try</summary>
+<p>A single quote on its own is not enough here, so do not give up after the first try. Combine a quote with a bracket, or try a URL-encoded null byte (<code>%00</code>). Remember that Repeater sends exactly what you type.</p>
+</details>
+<p><strong>C1.</strong> Paste the request line you sent and the full 500 response (status line, headers and body).</p>
+<div class="field" data-field="C1" data-type="code" data-label="C1 The request line and the full 500 response"><label class="lbl" for="f-C1">C1 The request line and the full 500 response</label><textarea id="f-C1" rows="24" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<fieldset class="field" data-field="C2" data-type="multi" data-label="C2 What the 500 response tells an attacker (tick all that apply)"><legend>C2 What the 500 response tells an attacker (tick all that apply)</legend><div class="opts"><label><input type="checkbox" name="f-C2" value="The database engine the app uses"> The database engine the app uses</label><label><input type="checkbox" name="f-C2" value="The SQL query the server ran, with your input inside it"> The SQL query the server ran, with your input inside it</label><label><input type="checkbox" name="f-C2" value="The name of a database table"> The name of a database table</label><label><input type="checkbox" name="f-C2" value="Users&#x27; passwords"> Users&#x27; passwords</label><label><input type="checkbox" name="f-C2" value="The source file and line number of the bug"> The source file and line number of the bug</label></div></fieldset>
+<p><strong>C3.</strong> Explain in your own words: why did the server fail on your input, what can an attacker learn from this response, and what should the developers change? (Two fixes: one for the error page, one for the code that built the query.)</p>
+<div class="field" data-field="C3" data-type="area" data-label="C3 Why it failed, what an attacker learns, and the two fixes"><label class="lbl" for="f-C3">C3 Why it failed, what an attacker learns, and the two fixes</label><textarea id="f-C3" rows="6" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h2 id="part-d-wrap-up">Part D: Wrap up</h2>
+<p><strong>D1.</strong> Name one thing you found by hand in Burp that ZAP's passive scan (theory, "ZAP") would never have found on its own, and explain why.</p>
+<div class="field" data-field="D1" data-type="area" data-label="D1 Something only manual testing found, and why"><label class="lbl" for="f-D1">D1 Something only manual testing found, and why</label><textarea id="f-D1" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#part-a-proxy-and-map-the-app-with-burp">Part A: Proxy and map the app with Burp</a></li><li class="l2"><a href="#part-b-change-and-replay-a-request-in-repeater">Part B: Change and replay a request in Repeater</a></li><li class="l2"><a href="#part-c-make-the-server-fail">Part C: Make the server fail</a></li><li class="l2"><a href="#part-d-wrap-up">Part D: Wrap up</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

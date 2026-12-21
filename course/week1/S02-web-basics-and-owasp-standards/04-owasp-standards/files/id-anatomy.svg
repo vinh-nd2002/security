@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" width="940" height="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="940" height="600" fill="#ffffff"/>
+
+  <!-- ===== ASVS ID ===== -->
+  <text x="20" y="34" font-size="16" font-weight="700" fill="#1e293b">An ASVS requirement ID</text>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="38" font-weight="700" text-anchor="middle">
+    <text x="330" y="96" fill="#7c3aed">v5.0.0</text>
+    <text x="418" y="96" fill="#94a3b8">-</text>
+    <text x="452" y="96" fill="#2563eb">3</text>
+    <text x="480" y="96" fill="#94a3b8">.</text>
+    <text x="508" y="96" fill="#16a34a">4</text>
+    <text x="536" y="96" fill="#94a3b8">.</text>
+    <text x="564" y="96" fill="#ea580c">6</text>
+  </g>
+  <line x1="330" y1="108" x2="130" y2="150" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="452" y1="108" x2="360" y2="150" stroke="#2563eb" stroke-width="2"/>
+  <line x1="508" y1="108" x2="590" y2="150" stroke="#16a34a" stroke-width="2"/>
+  <line x1="564" y1="108" x2="815" y2="150" stroke="#ea580c" stroke-width="2"/>
+
+  <rect x="20" y="150" width="220" height="74" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="130" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">Version</text>
+  <text x="130" y="196" text-anchor="middle" font-size="13" fill="#334155">ASVS 5.0.0, lowercase v,</text>
+  <text x="130" y="214" text-anchor="middle" font-size="13" fill="#334155">always include it</text>
+
+  <rect x="250" y="150" width="220" height="74" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="360" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Chapter</text>
+  <text x="360" y="196" text-anchor="middle" font-size="13" fill="#334155">V3 Web Frontend</text>
+  <text x="360" y="214" text-anchor="middle" font-size="13" fill="#334155">Security</text>
+
+  <rect x="480" y="150" width="220" height="74" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="590" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Section</text>
+  <text x="590" y="196" text-anchor="middle" font-size="13" fill="#334155">3.4 Browser Security</text>
+  <text x="590" y="214" text-anchor="middle" font-size="13" fill="#334155">Mechanism Headers</text>
+
+  <rect x="710" y="150" width="210" height="74" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="815" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">Requirement</text>
+  <text x="815" y="196" text-anchor="middle" font-size="13" fill="#334155">the 6th one in the</text>
+  <text x="815" y="214" text-anchor="middle" font-size="13" fill="#334155">section, Level 2</text>
+
+  <!-- ===== WSTG ID ===== -->
+  <text x="20" y="270" font-size="16" font-weight="700" fill="#1e293b">A WSTG test ID</text>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="38" font-weight="700" text-anchor="middle">
+    <text x="300" y="330" fill="#475569">WSTG</text>
+    <text x="364" y="330" fill="#94a3b8">-</text>
+    <text x="412" y="330" fill="#7c3aed">v42</text>
+    <text x="460" y="330" fill="#94a3b8">-</text>
+    <text x="522" y="330" fill="#2563eb">CLNT</text>
+    <text x="584" y="330" fill="#94a3b8">-</text>
+    <text x="622" y="330" fill="#ea580c">09</text>
+  </g>
+  <line x1="300" y1="342" x2="130" y2="384" stroke="#475569" stroke-width="2"/>
+  <line x1="412" y1="342" x2="360" y2="384" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="522" y1="342" x2="590" y2="384" stroke="#2563eb" stroke-width="2"/>
+  <line x1="622" y1="342" x2="815" y2="384" stroke="#ea580c" stroke-width="2"/>
+
+  <rect x="20" y="384" width="220" height="56" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="130" y="408" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Guide</text>
+  <text x="130" y="428" text-anchor="middle" font-size="13" fill="#334155">Web Security Testing Guide</text>
+
+  <rect x="250" y="384" width="220" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="360" y="408" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">Version</text>
+  <text x="360" y="428" text-anchor="middle" font-size="13" fill="#334155">4.2 with the dot removed</text>
+
+  <rect x="480" y="384" width="220" height="56" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="590" y="408" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Category</text>
+  <text x="590" y="428" text-anchor="middle" font-size="13" fill="#334155">CLNT = client-side tests</text>
+
+  <rect x="710" y="384" width="210" height="56" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="815" y="408" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">Test number</text>
+  <text x="815" y="428" text-anchor="middle" font-size="13" fill="#334155">Testing for Clickjacking</text>
+
+  <!-- ===== Same number, different meaning ===== -->
+  <rect x="20" y="466" width="900" height="120" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="40" y="494" font-size="15" font-weight="700" fill="#991b1b">Same number, different meaning: this is why you write the version</text>
+  <text x="40" y="524" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#1e293b">ASVS 2.1.1</text>
+  <text x="200" y="524" font-size="14" fill="#334155">4.0.3: passwords of at least 12 characters</text>
+  <text x="560" y="524" font-size="14" fill="#334155">5.0.0: document input validation rules</text>
+  <text x="40" y="560" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-weight="700" fill="#1e293b">WSTG-CLNT-09</text>
+  <text x="200" y="560" font-size="14" fill="#334155">4.2: Testing for Clickjacking</text>
+  <text x="560" y="560" font-size="14" fill="#334155">5.0 draft: WebSockets</text>
+</svg>

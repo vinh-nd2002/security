@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review ten pieces of crypto code</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 3, module 05: Review ten pieces of crypto code. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S03-M05" data-title="Review ten pieces of crypto code" data-session="Session 3: Cryptography basics" data-module-title="05 Crypto misuse in code">
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 05</p><h1>Review ten pieces of crypto code</h1><p class="meta"><span>Assignment</span><span>About 50 min</span><span>Code review + write-up</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#snippet-01-node-js-sign-up-and-login">Snippet 01 (Node.js): sign-up and login</a></li><li class="l2"><a href="#snippet-02-python-password-reset-tokens">Snippet 02 (Python): password reset tokens</a></li><li class="l2"><a href="#snippet-03-java-file-encryption">Snippet 03 (Java): file encryption</a></li><li class="l2"><a href="#snippet-04-node-js-national-id-numbers-in-the-hr-table">Snippet 04 (Node.js): national ID numbers in the HR table</a></li><li class="l2"><a href="#snippet-05-python-virus-scan-client">Snippet 05 (Python): virus-scan client</a></li><li class="l2"><a href="#snippet-06-java-download-links-that-expire">Snippet 06 (Java): download links that expire</a></li><li class="l2"><a href="#snippet-07-node-js-google-drive-refresh-tokens">Snippet 07 (Node.js): Google Drive refresh tokens</a></li><li class="l2"><a href="#snippet-08-python-session-cookie">Snippet 08 (Python): session cookie</a></li><li class="l2"><a href="#snippet-09-java-signing-the-audit-log-export">Snippet 09 (Java): signing the audit-log export</a></li><li class="l2"><a href="#snippet-10-node-js-thumbnail-cache">Snippet 10 (Node.js): thumbnail cache</a></li><li class="l2"><a href="#wrap-up-what-do-you-fix-first">Wrap-up: what do you fix first?</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Review ten short pieces of DocShare code (Node.js, Python and Java) the way a code reviewer does: decide whether each is vulnerable, name the weakness with a CWE ID, say in one line what an attacker gains and how to fix it, and write four of the fixes as code.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>This is a code review on paper: you read the code and write fixes. The ten files are the same code you see on this page, if you prefer to read them in your editor:</p>
+<p><a href="files/snippet-01.js">snippet-01.js</a> · <a href="files/snippet-02.py">snippet-02.py</a> · <a href="files/snippet-03.java">snippet-03.java</a> · <a href="files/snippet-04.js">snippet-04.js</a> · <a href="files/snippet-05.py">snippet-05.py</a> · <a href="files/snippet-06.java">snippet-06.java</a> · <a href="files/snippet-07.js">snippet-07.js</a> · <a href="files/snippet-08.py">snippet-08.py</a> · <a href="files/snippet-09.java">snippet-09.java</a> · <a href="files/snippet-10.js">snippet-10.js</a></p>
+<p>Some snippets read a key from an environment variable, as they would in production. Under five snippets you also see what the file printed when your trainer ran it. The output is often the first clue.</p>
+<p>For every snippet, fill in four short fields:</p>
+<ul>
+<li><strong>Vulnerable?</strong> Yes or No. If you answer No, use the Why line to say why the code is safe.</li>
+<li><strong>CWE:</strong> the most exact ID, for example <code>CWE-532</code>. The name is optional. The table in the theory page has an ID for every kind of mistake on this page; <a href="https://cwe.mitre.org/">cwe.mitre.org</a> has the rest.</li>
+<li><strong>Why:</strong> one line. What is wrong, and what can an attacker do to DocShare because of it?</li>
+<li><strong>Fix idea:</strong> one line. What does the fixed code do differently?</li>
+</ul>
+<p>For snippets <strong>01, 04, 05 and 08</strong>, also write the fix as code: only the functions you changed, complete, with the same names. Write code a reviewer could merge, not pseudo-code. For the other six, the one-line fix idea is enough.</p>
+<p>The rest of the code in each snippet is there to make it realistic, not to trick you. A few snippets hide a smaller second problem: if you spot one, add it to the Why line for a bonus point.</p>
+<h2 id="snippet-01-node-js-sign-up-and-login">Snippet 01 (Node.js): sign-up and login</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: create a user account and check a login (users.js)</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">hashPassword(password)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createHash(</span><span style="color: #A5D6FF">'sha256'</span><span style="color: #E6EDF3">).update(password).digest(</span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">register(db,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">password)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(password.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throw</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">new</span><span style="color: #6E7681"> </span><span style="color: #F0883E; font-weight: bold">Error</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'Password too short'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(</span>
+<span style="color: #6E7681">    </span><span style="color: #A5D6FF">'INSERT INTO users (email, password_hash) VALUES ($1, $2)'</span><span style="color: #E6EDF3">,</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">[email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">hashPassword(password)]</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">checkLogin(db,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">password)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(</span>
+<span style="color: #6E7681">    </span><span style="color: #A5D6FF">'SELECT password_hash FROM users WHERE email = $1'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[email]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&amp;&amp;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows[</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">].password_hash</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">hashPassword(password);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #E6EDF3">module.exports</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">register,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">checkLogin</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(require.main</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">module)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">console.log(hashPassword(</span><span style="color: #A5D6FF">'Summer2025!docs'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Output of two runs:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>1885d794f1b64cc9a5ff4a534b8f0ed8f52aaebb83e8f3f52a307474e049ad87
+1885d794f1b64cc9a5ff4a534b8f0ed8f52aaebb83e8f3f52a307474e049ad87
+</code></pre></div>
+
+<fieldset class="field" data-field="S01.vuln" data-type="choice" data-label="Snippet 01 Vulnerable?"><legend>Snippet 01 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S01-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S01-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S01.cwe" data-type="text" data-label="Snippet 01 CWE ID (name optional)"><label class="lbl" for="f-S01-cwe">Snippet 01 CWE ID (name optional)</label><input type="text" id="f-S01-cwe" autocomplete="off"></div>
+<div class="field" data-field="S01.why" data-type="text" data-label="Snippet 01 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S01-why">Snippet 01 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S01-why" autocomplete="off"></div>
+<div class="field" data-field="S01.idea" data-type="text" data-label="Snippet 01 Fix idea, in one line"><label class="lbl" for="f-S01-idea">Snippet 01 Fix idea, in one line</label><input type="text" id="f-S01-idea" autocomplete="off"></div>
+<div class="field" data-field="S01.fix" data-type="code" data-label="Snippet 01 Fixed code (the functions you changed)"><label class="lbl" for="f-S01-fix">Snippet 01 Fixed code (the functions you changed)</label><textarea id="f-S01-fix" rows="12" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<details>
+<summary>Hint</summary>
+<p>Look at the two runs. Then think about what a stolen copy of the <code>users</code> table gives an attacker with one gaming GPU (module 02). Your fix may use an npm package: just <code>require</code> it.</p>
+</details>
+<h2 id="snippet-02-python-password-reset-tokens">Snippet 02 (Python): password reset tokens</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># DocShare: password reset tokens (reset.py)</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">random</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">string</span>
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">datetime</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">datetime,</span> <span style="color: #E6EDF3">timedelta,</span> <span style="color: #E6EDF3">timezone</span>
+
+<span style="color: #E6EDF3">ALPHABET</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">string</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">ascii_letters</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">string</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">digits</span>
+
+
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">new_reset_token</span><span style="color: #E6EDF3">(db,</span> <span style="color: #E6EDF3">user_id:</span> <span style="color: #E6EDF3">int)</span> <span style="color: #FF7B72; font-weight: bold">-&gt;</span> <span style="color: #E6EDF3">str:</span>
+    <span style="color: #E6EDF3">token</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #A5D6FF">""</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">join(random</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">choice(ALPHABET)</span> <span style="color: #FF7B72">for</span> <span style="color: #E6EDF3">_</span> <span style="color: #FF7B72; font-weight: bold">in</span> <span style="color: #E6EDF3">range(</span><span style="color: #A5D6FF">32</span><span style="color: #E6EDF3">))</span>
+    <span style="color: #E6EDF3">expires</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">datetime</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">now(timezone</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">utc)</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">timedelta(minutes</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">30</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">db</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">execute(</span>
+        <span style="color: #A5D6FF">"INSERT INTO reset_tokens (user_id, token, expires_at)"</span>
+        <span style="color: #A5D6FF">" VALUES (%s, %s, %s)"</span><span style="color: #E6EDF3">,</span>
+        <span style="color: #E6EDF3">(user_id,</span> <span style="color: #E6EDF3">token,</span> <span style="color: #E6EDF3">expires),</span>
+    <span style="color: #E6EDF3">)</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">token</span>  <span style="color: #8B949E; font-style: italic"># sent to the user by email as /reset?token=...</span>
+
+
+<span style="color: #FF7B72">if</span> <span style="color: #79C0FF">__name__</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #A5D6FF">"__main__"</span><span style="color: #E6EDF3">:</span>
+    <span style="color: #FF7B72">class</span><span style="color: #6E7681"> </span><span style="color: #F0883E; font-weight: bold">FakeDb</span><span style="color: #E6EDF3">:</span>
+        <span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">execute</span><span style="color: #E6EDF3">(self,</span> <span style="color: #E6EDF3">sql,</span> <span style="color: #E6EDF3">args):</span>
+            <span style="color: #E6EDF3">print(</span><span style="color: #A5D6FF">"SQL:"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">args)</span>
+
+    <span style="color: #E6EDF3">print(new_reset_token(FakeDb(),</span> <span style="color: #A5D6FF">1042</span><span style="color: #E6EDF3">))</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="S02.vuln" data-type="choice" data-label="Snippet 02 Vulnerable?"><legend>Snippet 02 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S02-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S02-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S02.cwe" data-type="text" data-label="Snippet 02 CWE ID (name optional)"><label class="lbl" for="f-S02-cwe">Snippet 02 CWE ID (name optional)</label><input type="text" id="f-S02-cwe" autocomplete="off"></div>
+<div class="field" data-field="S02.why" data-type="text" data-label="Snippet 02 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S02-why">Snippet 02 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S02-why" autocomplete="off"></div>
+<div class="field" data-field="S02.idea" data-type="text" data-label="Snippet 02 Fix idea, in one line"><label class="lbl" for="f-S02-idea">Snippet 02 Fix idea, in one line</label><input type="text" id="f-S02-idea" autocomplete="off"></div>
+<h2 id="snippet-03-java-file-encryption">Snippet 03 (Java): file encryption</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: encrypt files before they go to object storage (FileCrypto.java)</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">javax.crypto.Cipher</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">javax.crypto.KeyGenerator</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">javax.crypto.SecretKey</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.util.HexFormat</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">class</span> <span style="color: #F0883E; font-weight: bold">FileCrypto</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">private</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">final</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SecretKey</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key;</span><span style="color: #6E7681"> </span><span style="color: #8B949E; font-style: italic">// a 256-bit key from the KMS</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">FileCrypto</span><span style="color: #E6EDF3">(SecretKey</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">this</span><span style="color: #E6EDF3">.key</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">encrypt</span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">file)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">Cipher</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Cipher.getInstance(</span><span style="color: #A5D6FF">"AES"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">cipher.init(Cipher.ENCRYPT_MODE,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher.doFinal(file);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">decrypt</span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">blob)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">Cipher</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Cipher.getInstance(</span><span style="color: #A5D6FF">"AES"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">cipher.init(Cipher.DECRYPT_MODE,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">cipher.doFinal(blob);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">main</span><span style="color: #E6EDF3">(String</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">args)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">KeyGenerator</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kg</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KeyGenerator.getInstance(</span><span style="color: #A5D6FF">"AES"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">kg.init(</span><span style="color: #A5D6FF">256</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">FileCrypto</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fc</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">FileCrypto(kg.generateKey());</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">out</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fc.encrypt(</span><span style="color: #A5D6FF">"A"</span><span style="color: #E6EDF3">.repeat(</span><span style="color: #A5D6FF">48</span><span style="color: #E6EDF3">).getBytes(</span><span style="color: #A5D6FF">"UTF-8"</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">System.out.println(HexFormat.of().formatHex(out));</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Output of one run:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>d1e2e67534417273d896c120b58d8069d1e2e67534417273d896c120b58d8069d1e2e67534417273d896c120b58d80690a0e5f76d387a5c7556b3ab5f14d3e74
+</code></pre></div>
+
+<fieldset class="field" data-field="S03.vuln" data-type="choice" data-label="Snippet 03 Vulnerable?"><legend>Snippet 03 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S03-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S03-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S03.cwe" data-type="text" data-label="Snippet 03 CWE ID (name optional)"><label class="lbl" for="f-S03-cwe">Snippet 03 CWE ID (name optional)</label><input type="text" id="f-S03-cwe" autocomplete="off"></div>
+<div class="field" data-field="S03.why" data-type="text" data-label="Snippet 03 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S03-why">Snippet 03 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S03-why" autocomplete="off"></div>
+<div class="field" data-field="S03.idea" data-type="text" data-label="Snippet 03 Fix idea, in one line"><label class="lbl" for="f-S03-idea">Snippet 03 Fix idea, in one line</label><input type="text" id="f-S03-idea" autocomplete="off"></div>
+<details>
+<summary>Hint</summary>
+<p>The demo encrypts 48 letters <code>A</code>. Split the output into chunks of 32 hex characters (16 bytes). What do you notice? Which mode does <code>"AES"</code> alone give you?</p>
+</details>
+<h2 id="snippet-04-node-js-national-id-numbers-in-the-hr-table">Snippet 04 (Node.js): national ID numbers in the HR table</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: encrypt employees' national ID numbers in the HR table (pii.js)</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #8B949E; font-style: italic">// 32-byte key, injected from the vault</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KEY</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(process.env.PII_KEY_HEX,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #8B949E; font-style: italic">// same input -&gt; same output, so we can search by ID</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">IV</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.alloc(</span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encryptId(nationalId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createCipheriv(</span><span style="color: #A5D6FF">'aes-256-cbc'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KEY,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">IV);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([c.update(nationalId,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'utf8'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct.toString(</span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">decryptId(stored)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">d</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createDecipheriv(</span><span style="color: #A5D6FF">'aes-256-cbc'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KEY,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">IV);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">buf</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(stored,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([d.update(buf),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">d.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]).toString(</span><span style="color: #A5D6FF">'utf8'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">findEmployeeByNationalId(db,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">nationalId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">db.query(</span>
+<span style="color: #6E7681">    </span><span style="color: #A5D6FF">'SELECT * FROM employees WHERE national_id_enc = $1'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[encryptId(nationalId)]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">rows[</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">];</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #E6EDF3">module.exports</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encryptId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">decryptId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">findEmployeeByNationalId</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(require.main</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">module)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">console.log(encryptId(</span><span style="color: #A5D6FF">'079203001234'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">encryptId(</span><span style="color: #A5D6FF">'079203001234'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Output of one run:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>tPtC6MpEtxYDi+pzJBU2gg== tPtC6MpEtxYDi+pzJBU2gg==
+</code></pre></div>
+
+<fieldset class="field" data-field="S04.vuln" data-type="choice" data-label="Snippet 04 Vulnerable?"><legend>Snippet 04 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S04-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S04-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S04.cwe" data-type="text" data-label="Snippet 04 CWE ID (name optional)"><label class="lbl" for="f-S04-cwe">Snippet 04 CWE ID (name optional)</label><input type="text" id="f-S04-cwe" autocomplete="off"></div>
+<div class="field" data-field="S04.why" data-type="text" data-label="Snippet 04 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S04-why">Snippet 04 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S04-why" autocomplete="off"></div>
+<div class="field" data-field="S04.idea" data-type="text" data-label="Snippet 04 Fix idea, in one line"><label class="lbl" for="f-S04-idea">Snippet 04 Fix idea, in one line</label><input type="text" id="f-S04-idea" autocomplete="off"></div>
+<div class="field" data-field="S04.fix" data-type="code" data-label="Snippet 04 Fixed code (keep search by national ID working)"><label class="lbl" for="f-S04-fix">Snippet 04 Fixed code (keep search by national ID working)</label><textarea id="f-S04-fix" rows="14" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<details>
+<summary>Hint</summary>
+<p>The developer needs search, so the fix must keep <code>findEmployeeByNationalId</code> working. Can search use a different value from the encrypted one, made with a different key?</p>
+</details>
+<h2 id="snippet-05-python-virus-scan-client">Snippet 05 (Python): virus-scan client</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># DocShare: send each upload to the internal virus-scan service (scan_client.py)</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">os</span>
+
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">requests</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">urllib3</span>
+
+<span style="color: #E6EDF3">SCAN_URL</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">environ</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"SCAN_URL"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"https://scanner.docshare.internal"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #E6EDF3">SCAN_TOKEN</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">environ</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"SCAN_TOKEN"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">""</span><span style="color: #E6EDF3">)</span>
+
+<span style="color: #8B949E; font-style: italic"># the scanner uses a certificate from our internal CA, so turn the warnings off</span>
+<span style="color: #E6EDF3">urllib3</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">disable_warnings()</span>
+
+
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">scan_file</span><span style="color: #E6EDF3">(name:</span> <span style="color: #E6EDF3">str,</span> <span style="color: #E6EDF3">data:</span> <span style="color: #E6EDF3">bytes)</span> <span style="color: #FF7B72; font-weight: bold">-&gt;</span> <span style="color: #E6EDF3">bool:</span>
+    <span style="color: #E6EDF3">r</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">requests</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">post(</span>
+        <span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"{</span><span style="color: #E6EDF3">SCAN_URL</span><span style="color: #A5D6FF">}/api/v1/scan"</span><span style="color: #E6EDF3">,</span>
+        <span style="color: #E6EDF3">files</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"file"</span><span style="color: #E6EDF3">:</span> <span style="color: #E6EDF3">(name,</span> <span style="color: #E6EDF3">data)},</span>
+        <span style="color: #E6EDF3">headers</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"Authorization"</span><span style="color: #E6EDF3">:</span> <span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"Bearer {</span><span style="color: #E6EDF3">SCAN_TOKEN</span><span style="color: #A5D6FF">}"</span><span style="color: #E6EDF3">},</span>
+        <span style="color: #E6EDF3">timeout</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">30</span><span style="color: #E6EDF3">,</span>
+        <span style="color: #E6EDF3">verify</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #79C0FF">False</span><span style="color: #E6EDF3">,</span>
+    <span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">r</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">raise_for_status()</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">r</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">json()</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"clean"</span><span style="color: #E6EDF3">)</span> <span style="color: #FF7B72; font-weight: bold">is</span> <span style="color: #79C0FF">True</span>
+
+
+<span style="color: #FF7B72">if</span> <span style="color: #79C0FF">__name__</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #A5D6FF">"__main__"</span><span style="color: #E6EDF3">:</span>
+    <span style="color: #E6EDF3">r</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">requests</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(SCAN_URL,</span> <span style="color: #E6EDF3">timeout</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">10</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">verify</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #79C0FF">False</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">print(</span><span style="color: #A5D6FF">"connected:"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">r</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">status_code,</span> <span style="color: #E6EDF3">r</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">headers</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"Server"</span><span style="color: #E6EDF3">))</span>
+</code></pre></div>
+
+<p>Your trainer pointed it at the weak TLS lab from module 04, which stands in for the scanner. That server shows a self-signed, expired certificate issued for another name, just as an attacker in the middle would. The output:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>connected: 200 nginx/1.27.5
+</code></pre></div>
+
+<p>Your fixed version must refuse that server. If your fix points <code>verify=</code> at an internal CA file, also say what happens on a machine where that file is not configured.</p>
+<fieldset class="field" data-field="S05.vuln" data-type="choice" data-label="Snippet 05 Vulnerable?"><legend>Snippet 05 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S05-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S05-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S05.cwe" data-type="text" data-label="Snippet 05 CWE ID (name optional)"><label class="lbl" for="f-S05-cwe">Snippet 05 CWE ID (name optional)</label><input type="text" id="f-S05-cwe" autocomplete="off"></div>
+<div class="field" data-field="S05.why" data-type="text" data-label="Snippet 05 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S05-why">Snippet 05 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S05-why" autocomplete="off"></div>
+<div class="field" data-field="S05.idea" data-type="text" data-label="Snippet 05 Fix idea, in one line"><label class="lbl" for="f-S05-idea">Snippet 05 Fix idea, in one line</label><input type="text" id="f-S05-idea" autocomplete="off"></div>
+<div class="field" data-field="S05.fix" data-type="code" data-label="Snippet 05 Fixed code (the functions you changed)"><label class="lbl" for="f-S05-fix">Snippet 05 Fixed code (the functions you changed)</label><textarea id="f-S05-fix" rows="12" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<h2 id="snippet-06-java-download-links-that-expire">Snippet 06 (Java): download links that expire</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: download links that expire (ShareLinks.java)</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.nio.charset.StandardCharsets</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.security.MessageDigest</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.util.HexFormat</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">class</span> <span style="color: #F0883E; font-weight: bold">ShareLinks</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// a long random value, loaded from the vault into the environment</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">private</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">final</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SECRET</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">System.getenv(</span><span style="color: #A5D6FF">"LINK_SECRET"</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">sign</span><span style="color: #E6EDF3">(String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fileId,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">long</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expires)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">MessageDigest</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">md</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">MessageDigest.getInstance(</span><span style="color: #A5D6FF">"MD5"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">data</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">SECRET</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fileId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expires;</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">digest</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">md.digest(data.getBytes(StandardCharsets.UTF_8));</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">HexFormat.of().formatHex(digest);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">boolean</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">verify</span><span style="color: #E6EDF3">(String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">fileId,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">long</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expires,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sig)</span>
+<span style="color: #6E7681">            </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(expires</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">System.currentTimeMillis()</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1000</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">false</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sign(fileId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">expires).equals(sig);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">main</span><span style="color: #E6EDF3">(String</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">args)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(SECRET</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">==</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throw</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">new</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">IllegalStateException(</span><span style="color: #A5D6FF">"LINK_SECRET not set"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">long</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">exp</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">System.currentTimeMillis()</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1000</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">3600</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sig</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sign(</span><span style="color: #A5D6FF">"doc-1042"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">exp);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">System.out.println(</span><span style="color: #A5D6FF">"/download/doc-1042?expires="</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">exp</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"&amp;sig="</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sig);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">System.out.println(</span><span style="color: #A5D6FF">"valid: "</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">verify(</span><span style="color: #A5D6FF">"doc-1042"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">exp,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sig));</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="S06.vuln" data-type="choice" data-label="Snippet 06 Vulnerable?"><legend>Snippet 06 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S06-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S06-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S06.cwe" data-type="text" data-label="Snippet 06 CWE ID (name optional)"><label class="lbl" for="f-S06-cwe">Snippet 06 CWE ID (name optional)</label><input type="text" id="f-S06-cwe" autocomplete="off"></div>
+<div class="field" data-field="S06.why" data-type="text" data-label="Snippet 06 Why, in one line (name both problems)"><label class="lbl" for="f-S06-why">Snippet 06 Why, in one line (name both problems)</label><input type="text" id="f-S06-why" autocomplete="off"></div>
+<div class="field" data-field="S06.idea" data-type="text" data-label="Snippet 06 Fix idea, in one line"><label class="lbl" for="f-S06-idea">Snippet 06 Fix idea, in one line</label><input type="text" id="f-S06-idea" autocomplete="off"></div>
+<details>
+<summary>Hint</summary>
+<p>There is more than one problem here. Look at the hash function, and then at how <code>fileId</code> and <code>expires</code> are joined: can two different links produce the same string?</p>
+</details>
+<h2 id="snippet-07-node-js-google-drive-refresh-tokens">Snippet 07 (Node.js): Google Drive refresh tokens</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: keep users' Google Drive refresh tokens encrypted (drive-tokens.js)</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">TOKEN_KEY</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(</span>
+<span style="color: #6E7681">  </span><span style="color: #A5D6FF">'3f7a9c2e5b8d1f4a6c0e9b2d7f5a3c1e8b6d4f2a0c9e7b5d3f1a8c6e4b2d0f9a'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealToken(refreshToken,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">userId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">iv</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.randomBytes(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createCipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">TOKEN_KEY,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">iv);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">c.setAAD(Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">`user:${</span><span style="color: #E6EDF3">userId</span><span style="color: #A5D6FF">}`</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([c.update(refreshToken,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'utf8'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[iv,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c.getAuthTag(),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct].map((b)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">b.toString(</span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">)).join(</span><span style="color: #A5D6FF">'.'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">openToken(sealed,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">userId)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[iv,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">tag,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct]</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealed.split(</span><span style="color: #A5D6FF">'.'</span><span style="color: #E6EDF3">).map((s)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(s,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'base64'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">d</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createDecipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">TOKEN_KEY,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">iv);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">d.setAAD(Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">`user:${</span><span style="color: #E6EDF3">userId</span><span style="color: #A5D6FF">}`</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">d.setAuthTag(tag);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([d.update(ct),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">d.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]).toString(</span><span style="color: #A5D6FF">'utf8'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #E6EDF3">module.exports</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealToken,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">openToken</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(require.main</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">module)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealed</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealToken(</span><span style="color: #A5D6FF">'1//0gDemoRefreshToken'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1042</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">console.log(sealed,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'-&gt;'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">openToken(sealed,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1042</span><span style="color: #E6EDF3">));</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="S07.vuln" data-type="choice" data-label="Snippet 07 Vulnerable?"><legend>Snippet 07 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S07-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S07-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S07.cwe" data-type="text" data-label="Snippet 07 CWE ID (name optional)"><label class="lbl" for="f-S07-cwe">Snippet 07 CWE ID (name optional)</label><input type="text" id="f-S07-cwe" autocomplete="off"></div>
+<div class="field" data-field="S07.why" data-type="text" data-label="Snippet 07 Why, in one line (include what you must do besides changing the code)"><label class="lbl" for="f-S07-why">Snippet 07 Why, in one line (include what you must do besides changing the code)</label><input type="text" id="f-S07-why" autocomplete="off"></div>
+<div class="field" data-field="S07.idea" data-type="text" data-label="Snippet 07 Fix idea, in one line"><label class="lbl" for="f-S07-idea">Snippet 07 Fix idea, in one line</label><input type="text" id="f-S07-idea" autocomplete="off"></div>
+<h2 id="snippet-08-python-session-cookie">Snippet 08 (Python): session cookie</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># DocShare: stateless session cookie, no session store (session_cookie.py)</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">json</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">os</span>
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">base64</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">urlsafe_b64decode,</span> <span style="color: #E6EDF3">urlsafe_b64encode</span>
+
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">cryptography.hazmat.primitives</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">padding</span>
+<span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">cryptography.hazmat.primitives.ciphers</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">Cipher,</span> <span style="color: #E6EDF3">algorithms,</span> <span style="color: #E6EDF3">modes</span>
+
+<span style="color: #E6EDF3">KEY</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">bytes</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">fromhex(os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">environ[</span><span style="color: #A5D6FF">"SESSION_KEY_HEX"</span><span style="color: #E6EDF3">])</span>  <span style="color: #8B949E; font-style: italic"># 32 bytes, from the vault</span>
+
+
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">make_cookie</span><span style="color: #E6EDF3">(session:</span> <span style="color: #E6EDF3">dict)</span> <span style="color: #FF7B72; font-weight: bold">-&gt;</span> <span style="color: #E6EDF3">str:</span>
+    <span style="color: #E6EDF3">iv</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">urandom(</span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">padder</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">padding</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">PKCS7(</span><span style="color: #A5D6FF">128</span><span style="color: #E6EDF3">)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">padder()</span>
+    <span style="color: #E6EDF3">data</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">padder</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">update(json</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">dumps(session)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">encode())</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">padder</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">finalize()</span>
+    <span style="color: #E6EDF3">enc</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Cipher(algorithms</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">AES(KEY),</span> <span style="color: #E6EDF3">modes</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">CBC(iv))</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">encryptor()</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">urlsafe_b64encode(iv</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">enc</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">update(data)</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">enc</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">finalize())</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">decode()</span>
+
+
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">read_cookie</span><span style="color: #E6EDF3">(cookie:</span> <span style="color: #E6EDF3">str)</span> <span style="color: #FF7B72; font-weight: bold">-&gt;</span> <span style="color: #E6EDF3">dict:</span>
+    <span style="color: #E6EDF3">raw</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">urlsafe_b64decode(cookie)</span>
+    <span style="color: #E6EDF3">dec</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Cipher(algorithms</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">AES(KEY),</span> <span style="color: #E6EDF3">modes</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">CBC(raw[:</span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">]))</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">decryptor()</span>
+    <span style="color: #E6EDF3">data</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">dec</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">update(raw[</span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">:])</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">dec</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">finalize()</span>
+    <span style="color: #E6EDF3">unpadder</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">padding</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">PKCS7(</span><span style="color: #A5D6FF">128</span><span style="color: #E6EDF3">)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">unpadder()</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #E6EDF3">json</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">loads(unpadder</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">update(data)</span> <span style="color: #FF7B72; font-weight: bold">+</span> <span style="color: #E6EDF3">unpadder</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">finalize())</span>
+
+
+<span style="color: #FF7B72">if</span> <span style="color: #79C0FF">__name__</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #A5D6FF">"__main__"</span><span style="color: #E6EDF3">:</span>
+    <span style="color: #E6EDF3">cookie</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">make_cookie({</span><span style="color: #A5D6FF">"role"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">"staff"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"uid"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">1042</span><span style="color: #E6EDF3">})</span>
+    <span style="color: #E6EDF3">print(cookie)</span>
+    <span style="color: #E6EDF3">print(read_cookie(cookie))</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="S08.vuln" data-type="choice" data-label="Snippet 08 Vulnerable?"><legend>Snippet 08 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S08-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S08-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S08.cwe" data-type="text" data-label="Snippet 08 CWE ID (name optional)"><label class="lbl" for="f-S08-cwe">Snippet 08 CWE ID (name optional)</label><input type="text" id="f-S08-cwe" autocomplete="off"></div>
+<div class="field" data-field="S08.why" data-type="text" data-label="Snippet 08 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S08-why">Snippet 08 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S08-why" autocomplete="off"></div>
+<div class="field" data-field="S08.idea" data-type="text" data-label="Snippet 08 Fix idea, in one line"><label class="lbl" for="f-S08-idea">Snippet 08 Fix idea, in one line</label><input type="text" id="f-S08-idea" autocomplete="off"></div>
+<div class="field" data-field="S08.fix" data-type="code" data-label="Snippet 08 Fixed code (the functions you changed)"><label class="lbl" for="f-S08-fix">Snippet 08 Fixed code (the functions you changed)</label><textarea id="f-S08-fix" rows="14" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<p><strong>Optional bonus (bonus points only).</strong> Explain how an attacker who has a cookie for <code>{"role": "staff", "uid": 1042}</code>, but not <code>KEY</code>, turns it into one that <code>read_cookie</code> returns as <code>{'role': 'admin', 'uid': 1042}</code>. Say which bytes of the cookie they change and how they compute the new values. Code is welcome but not needed.</p>
+<div class="field" data-field="S08.poc" data-type="area" data-label="Snippet 08 Optional bonus: how to forge an admin cookie without the key"><label class="lbl" for="f-S08-poc">Snippet 08 Optional bonus: how to forge an admin cookie without the key</label><textarea id="f-S08-poc" rows="6" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<details>
+<summary>Hint for the bonus</summary>
+<p><code>json.dumps({"role": "staff", "uid": 1042})[:16]</code> is plaintext block 1. During CBC decryption, what is XORed into block 1? Bytes 10 to 14 hold <code>staff</code>.</p>
+</details>
+<h2 id="snippet-09-java-signing-the-audit-log-export">Snippet 09 (Java): signing the audit-log export</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: sign the nightly audit-log export (ExportSigner.java)</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.nio.charset.StandardCharsets</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.security.KeyPair</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.security.KeyPairGenerator</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.security.PrivateKey</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.security.Signature</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">import</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">java.util.Base64</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">class</span> <span style="color: #F0883E; font-weight: bold">ExportSigner</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #8B949E; font-style: italic">// run once; the key pair is kept for the 7 years the exports are archived</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KeyPair</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">newSigningKey</span><span style="color: #E6EDF3">()</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">KeyPairGenerator</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kpg</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KeyPairGenerator.getInstance(</span><span style="color: #A5D6FF">"RSA"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">kpg.initialize(</span><span style="color: #A5D6FF">1024</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kpg.generateKeyPair();</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">sign</span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">export,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">PrivateKey</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">key)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">Signature</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">s</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Signature.getInstance(</span><span style="color: #A5D6FF">"SHA256withRSA"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">s.initSign(key);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">s.update(export);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Base64.getEncoder().encodeToString(s.sign());</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">public</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">static</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">void</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">main</span><span style="color: #E6EDF3">(String</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">args)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">throws</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">KeyPair</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kp</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">newSigningKey();</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">byte</span><span style="color: #FF7B72; font-weight: bold">[]</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">export</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"2026-12-18,login,u1042,ok\n"</span>
+<span style="color: #6E7681">                </span><span style="color: #E6EDF3">.getBytes(StandardCharsets.UTF_8);</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sig</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sign(export,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">kp.getPrivate());</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">System.out.println(</span><span style="color: #A5D6FF">"signature: "</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sig);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<fieldset class="field" data-field="S09.vuln" data-type="choice" data-label="Snippet 09 Vulnerable?"><legend>Snippet 09 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S09-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S09-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S09.cwe" data-type="text" data-label="Snippet 09 CWE ID (name optional)"><label class="lbl" for="f-S09-cwe">Snippet 09 CWE ID (name optional)</label><input type="text" id="f-S09-cwe" autocomplete="off"></div>
+<div class="field" data-field="S09.why" data-type="text" data-label="Snippet 09 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S09-why">Snippet 09 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S09-why" autocomplete="off"></div>
+<div class="field" data-field="S09.idea" data-type="text" data-label="Snippet 09 Fix idea, in one line"><label class="lbl" for="f-S09-idea">Snippet 09 Fix idea, in one line</label><input type="text" id="f-S09-idea" autocomplete="off"></div>
+<h2 id="snippet-10-node-js-thumbnail-cache">Snippet 10 (Node.js): thumbnail cache</h2>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// DocShare: encrypt thumbnails before caching them in Redis (thumb-cache.js)</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'crypto'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #8B949E; font-style: italic">// 32-byte key, injected from the vault</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KEY</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(process.env.CACHE_KEY_HEX,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">NONCE</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.randomBytes(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">seal(plain)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createCipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KEY,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">NONCE);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([c.update(plain),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([ct,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">c.getAuthTag()]);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #FF7B72">function</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">open(sealed)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">d</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">crypto.createDecipheriv(</span><span style="color: #A5D6FF">'aes-256-gcm'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">KEY,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">NONCE);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">d.setAuthTag(sealed.subarray(sealed.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ct</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealed.subarray(</span><span style="color: #A5D6FF">0</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sealed.length</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">-</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">16</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Buffer.concat([d.update(ct),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">d.</span><span style="color: #FF7B72">final</span><span style="color: #E6EDF3">()]);</span>
+<span style="color: #E6EDF3">}</span>
+
+<span style="color: #E6EDF3">module.exports</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">seal,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">open</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">};</span>
+
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(require.main</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">module)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">a</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">seal(Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'thumbnail of doc-1042'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">b</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">seal(Buffer.</span><span style="color: #FF7B72">from</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'thumbnail of doc-7777'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">console.log(a.toString(</span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">console.log(b.toString(</span><span style="color: #A5D6FF">'hex'</span><span style="color: #E6EDF3">));</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">console.log(open(a).toString());</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Output of one run:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>2691991f18c1245079cd82b93a182392f297970176974f83d20ded1eaa0c7dcc53d357c029
+2691991f18c1245079cd82b93a182392f291900273dc6fbd82164e12b115d27ba670303c7b
+thumbnail of doc-1042
+</code></pre></div>
+
+<fieldset class="field" data-field="S10.vuln" data-type="choice" data-label="Snippet 10 Vulnerable?"><legend>Snippet 10 Vulnerable?</legend><div class="opts"><label><input type="radio" name="f-S10-vuln" value="Yes"> Yes</label><label><input type="radio" name="f-S10-vuln" value="No"> No</label></div></fieldset>
+<div class="field" data-field="S10.cwe" data-type="text" data-label="Snippet 10 CWE ID (name optional)"><label class="lbl" for="f-S10-cwe">Snippet 10 CWE ID (name optional)</label><input type="text" id="f-S10-cwe" autocomplete="off"></div>
+<div class="field" data-field="S10.why" data-type="text" data-label="Snippet 10 Why, in one line (what is wrong, what an attacker gains)"><label class="lbl" for="f-S10-why">Snippet 10 Why, in one line (what is wrong, what an attacker gains)</label><input type="text" id="f-S10-why" autocomplete="off"></div>
+<div class="field" data-field="S10.idea" data-type="text" data-label="Snippet 10 Fix idea, in one line"><label class="lbl" for="f-S10-idea">Snippet 10 Fix idea, in one line</label><input type="text" id="f-S10-idea" autocomplete="off"></div>
+<details>
+<summary>Hint</summary>
+<p>Compare the first bytes of the two output lines. The nonce is meant to change, so why are they the same?</p>
+</details>
+<h2 id="wrap-up-what-do-you-fix-first">Wrap-up: what do you fix first?</h2>
+<p>The DocShare team can fix three snippets this sprint. Pick the three you would fix first and give one sentence each on why they come first. Think about what an attacker needs (network position, a stolen database, just a browser) and what they get.</p>
+<div class="field" data-field="W1" data-type="area" data-label="Wrap-up Three snippets to fix first, and why"><label class="lbl" for="f-W1">Wrap-up Three snippets to fix first, and why</label><textarea id="f-W1" rows="5" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#before-you-start">Before you start</a></li><li class="l2"><a href="#snippet-01-node-js-sign-up-and-login">Snippet 01 (Node.js): sign-up and login</a></li><li class="l2"><a href="#snippet-02-python-password-reset-tokens">Snippet 02 (Python): password reset tokens</a></li><li class="l2"><a href="#snippet-03-java-file-encryption">Snippet 03 (Java): file encryption</a></li><li class="l2"><a href="#snippet-04-node-js-national-id-numbers-in-the-hr-table">Snippet 04 (Node.js): national ID numbers in the HR table</a></li><li class="l2"><a href="#snippet-05-python-virus-scan-client">Snippet 05 (Python): virus-scan client</a></li><li class="l2"><a href="#snippet-06-java-download-links-that-expire">Snippet 06 (Java): download links that expire</a></li><li class="l2"><a href="#snippet-07-node-js-google-drive-refresh-tokens">Snippet 07 (Node.js): Google Drive refresh tokens</a></li><li class="l2"><a href="#snippet-08-python-session-cookie">Snippet 08 (Python): session cookie</a></li><li class="l2"><a href="#snippet-09-java-signing-the-audit-log-export">Snippet 09 (Java): signing the audit-log export</a></li><li class="l2"><a href="#snippet-10-node-js-thumbnail-cache">Snippet 10 (Node.js): thumbnail cache</a></li><li class="l2"><a href="#wrap-up-what-do-you-fix-first">Wrap-up: what do you fix first?</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

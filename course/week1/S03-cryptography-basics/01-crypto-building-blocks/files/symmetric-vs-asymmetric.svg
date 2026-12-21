@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 480" width="940" height="480" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-sva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <!-- key icon, drawn at origin, 46 wide -->
+    <g id="key-sva">
+      <circle cx="9" cy="0" r="8" fill="none" stroke-width="4"/>
+      <line x1="17" y1="0" x2="46" y2="0" stroke-width="4"/>
+      <line x1="36" y1="0" x2="36" y2="9" stroke-width="4"/>
+      <line x1="44" y1="0" x2="44" y2="9" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="940" height="480" fill="#ffffff"/>
+
+  <!-- ================= Symmetric ================= -->
+  <rect x="10" y="10" width="450" height="400" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="235" y="44" text-anchor="middle" font-size="19" font-weight="700" fill="#1e293b">Symmetric: one shared key</text>
+
+  <rect x="30" y="74" width="90" height="52" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="75" y="106" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">Alice</text>
+  <text x="159" y="88" text-anchor="middle" font-size="13" fill="#475569">encrypt</text>
+  <line x1="122" y1="100" x2="196" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arr-sva)"/>
+  <rect x="200" y="74" width="80" height="52" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="240" y="105" text-anchor="middle" font-size="14" font-family="Consolas, Menlo, monospace" fill="#1e293b">x7#Qp9</text>
+  <text x="319" y="88" text-anchor="middle" font-size="13" fill="#475569">decrypt</text>
+  <line x1="282" y1="100" x2="356" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arr-sva)"/>
+  <rect x="360" y="74" width="80" height="52" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="400" y="106" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">Bob</text>
+
+  <use href="#key-sva" x="52" y="160" stroke="#2563eb"/>
+  <text x="75" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#1e40af">key K</text>
+  <use href="#key-sva" x="377" y="160" stroke="#2563eb"/>
+  <text x="400" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#1e40af">the same key K</text>
+  <path d="M110,162 Q240,215 365,162" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <text x="34" y="252" font-size="15" font-weight="700" fill="#166534">✓ Fast, works on any amount of data</text>
+  <text x="34" y="274" font-size="14" fill="#475569">AES-GCM, ChaCha20-Poly1305</text>
+  <text x="34" y="318" font-size="15" font-weight="700" fill="#b91c1c">✗ Both sides need the key first</text>
+  <text x="34" y="340" font-size="14" fill="#475569">How does Alice get K to Bob without</text>
+  <text x="34" y="360" font-size="14" fill="#475569">anyone on the network seeing it?</text>
+
+  <!-- ================= Asymmetric ================= -->
+  <rect x="480" y="10" width="450" height="400" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="705" y="44" text-anchor="middle" font-size="19" font-weight="700" fill="#1e293b">Asymmetric: a key pair</text>
+
+  <rect x="500" y="74" width="90" height="52" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="545" y="106" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">Alice</text>
+  <text x="629" y="88" text-anchor="middle" font-size="13" fill="#475569">encrypt</text>
+  <line x1="592" y1="100" x2="666" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arr-sva)"/>
+  <rect x="670" y="74" width="80" height="52" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="710" y="105" text-anchor="middle" font-size="14" font-family="Consolas, Menlo, monospace" fill="#1e293b">k2!Vb0</text>
+  <text x="789" y="88" text-anchor="middle" font-size="13" fill="#475569">decrypt</text>
+  <line x1="752" y1="100" x2="826" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arr-sva)"/>
+  <rect x="830" y="74" width="80" height="52" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="870" y="106" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">Bob</text>
+
+  <use href="#key-sva" x="522" y="160" stroke="#16a34a"/>
+  <text x="545" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#166534">Bob's public key</text>
+  <text x="545" y="214" text-anchor="middle" font-size="13" fill="#475569">anyone may have it</text>
+  <use href="#key-sva" x="847" y="160" stroke="#7c3aed"/>
+  <text x="870" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#5b21b6">Bob's private key</text>
+  <text x="870" y="214" text-anchor="middle" font-size="13" fill="#475569">never leaves Bob</text>
+
+  <text x="504" y="252" font-size="15" font-weight="700" fill="#166534">✓ No shared secret: Bob publishes his</text>
+  <text x="504" y="274" font-size="15" font-weight="700" fill="#166534">   public key, keeps the private key</text>
+  <text x="504" y="318" font-size="15" font-weight="700" fill="#b91c1c">✗ Slow, small messages only</text>
+  <text x="504" y="340" font-size="14" fill="#475569">RSA (2048+ bits), ECC (X25519, P-256)</text>
+  <text x="504" y="378" font-size="14" fill="#5b21b6">Signing runs the other way: Bob signs with his</text>
+  <text x="504" y="398" font-size="14" fill="#5b21b6">private key, anyone verifies with the public key.</text>
+
+  <text x="470" y="448" text-anchor="middle" font-size="16" fill="#1e293b">Real systems combine both: asymmetric crypto agrees on a key,</text>
+  <text x="470" y="470" text-anchor="middle" font-size="16" fill="#1e293b">symmetric crypto encrypts the data. TLS works exactly like this.</text>
+</svg>

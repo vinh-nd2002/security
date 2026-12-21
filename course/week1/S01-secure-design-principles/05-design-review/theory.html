@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewing a design</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 1, module 05: Reviewing a design. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 05</p><h1>Reviewing a design</h1><p class="meta"><span>Theory</span><span>About 10 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-review-the-design">Why review the design</a></li><li class="l2"><a href="#five-steps">Five steps</a></li><li class="l2"><a href="#writing-an-issue">Writing an issue</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>A five-step method to review a design before the code is written</li>
+<li>How to use the ten principles and the Top 10 as a checklist</li>
+<li>How to write an issue that a developer can act on</li>
+</ul>
+<h2 id="why-review-the-design">Why review the design</h2>
+<p>Before a building goes up, a fire inspector reads the drawings. Moving a staircase on paper costs an eraser. Moving it after the concrete is poured costs a fortune. Software works the same way: a missing control found in a one-page design takes an hour to fix; found after release, it takes a sprint, a hotfix and maybe a breach report.</p>
+<p>A <strong>design review</strong> reads a design document (an architecture diagram and a description of how the features work) and finds security problems before they are built. You do not need code for it, and you will do it often as an AppSec engineer: for new products, big features and changes to how systems talk to each other.</p>
+<h2 id="five-steps">Five steps</h2>
+<figure><a href="files/review-steps.svg" target="_blank" rel="noopener"><img src="files/review-steps.svg" alt="Five steps of a design review, with DocShare examples"></a><figcaption>Five steps of a design review, with DocShare examples <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p><strong>1. Assets.</strong> List what is worth stealing, changing or breaking: documents, the user list, share links, passwords and keys, admin functions, money. Every later question is "how could someone reach <em>this</em>?".</p>
+<p><strong>2. Entry points.</strong> List every place where input or requests come in: web pages, API routes, the admin panel, file uploads, links sent by email, message queues, files read by background jobs, webhooks from partners. Each one is a door.</p>
+<p><strong>3. Trust boundaries and data flows.</strong> Draw (or read) the diagram and mark every place where data crosses from a less trusted zone into a more trusted one, as in module 01: internet to API, API to worker, worker back to API. Then follow one asset, such as a customer contract, from upload to download, and note every component that touches it.</p>
+<p><strong>4. Walk the checklist.</strong> For each entry point and each flow, ask the ten questions from module 01 (least privilege, defense in depth, fail secure and the rest) and think through the Top 10 from module 02. Three questions find most issues:</p>
+<ul>
+<li><em>Who can call this, and where is that checked?</em> (A01, complete mediation, zero trust)</li>
+<li><em>What happens when this fails or times out?</em> (A10, fail secure, module 03)</li>
+<li><em>If someone abuses this, will we know?</em> (A09, module 04)</li>
+</ul>
+<p><strong>5. Abuse cases.</strong> A user story describes what a user wants. An <strong>abuse case</strong> describes what an attacker wants: <em>"As a logged-in user, I want to upload an HTML file and send its link to a colleague, so that my script runs in their browser on the DocShare domain."</em> (That is stored XSS from module 01: the script would act with the colleague's DocShare session.) Write three or four of these for the riskiest features, then check whether the design stops each one. (DocShare's design stops this one: files are always sent as downloads, never shown as pages.)</p>
+<div class="admonition tip">
+<p class="admonition-title">Read what is there, and what is missing</p>
+<p>Many design issues are not a wrong sentence but a missing one. If a design says who can <em>create</em> an API token but never says when tokens <em>expire</em> or how they are <em>revoked</em>, that silence is the finding.</p>
+</div>
+<h2 id="writing-an-issue">Writing an issue</h2>
+<p>A finding is only useful if someone fixes it. Compare two ways to report the same problem:</p>
+<blockquote>
+<p><em>"Password reset is insecure. Please fix."</em></p>
+</blockquote>
+<p>That gives the developer nothing to work with. A good issue has five parts:</p>
+<figure><a href="files/issue-card.svg" target="_blank" rel="noopener"><img src="files/issue-card.svg" alt="The five parts of a good issue"></a><figcaption>The five parts of a good issue <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What to write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Title</strong></td>
+<td>What is wrong, and where. Specific enough to stand alone in a list.</td>
+</tr>
+<tr>
+<td><strong>Principle</strong></td>
+<td>The design principle it breaks (module 01).</td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>The OWASP Top 10:2025 category (module 02).</td>
+</tr>
+<tr>
+<td><strong>Risk</strong></td>
+<td>Who could attack, what they gain, and how easy it is. Write it for a manager who will decide the priority.</td>
+</tr>
+<tr>
+<td><strong>Fix</strong></td>
+<td>The smallest change that removes the risk, concrete enough to become a ticket.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A few habits make your issues better:</p>
+<ul>
+<li><strong>One root cause per issue.</strong> If five routes miss the same ownership check, that is one issue that lists five routes, not five issues.</li>
+<li><strong>Be specific.</strong> Name the route, the field, the component or the sentence in the design.</li>
+<li><strong>Write the risk from the attacker's side.</strong> "Any logged-in user can read every other company's invoices by changing the number in the URL" is clearer than "missing authorization".</li>
+<li><strong>Give a fix the team can build.</strong> "Improve security" is not a fix. "In the invoice route, check that the invoice belongs to the user's company, and return 404 if not" is.</li>
+<li><strong>Leave severity for later.</strong> You will score severity with CVSS in Session 18. For now, put your most serious issues first. A rule of thumb: an issue that needs no login, reaches many users' data and is easy to script comes before one that needs an insider or a lucky timing.</li>
+</ul>
+<p>In the assignment you will review the design for DocShare v2 and report what you find this way.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://owasp.org/www-project-code-review-guide/">OWASP Code Review Guide</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html">OWASP Threat Modeling Cheat Sheet</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html">OWASP Secure Product Design Cheat Sheet</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#why-review-the-design">Why review the design</a></li><li class="l2"><a href="#five-steps">Five steps</a></li><li class="l2"><a href="#writing-an-issue">Writing an issue</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

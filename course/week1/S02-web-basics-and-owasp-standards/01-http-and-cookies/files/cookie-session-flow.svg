@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="900" height="550" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-ck-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-ck-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-ck-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+  <rect width="900" height="550" fill="#ffffff"/>
+
+  <!-- actors -->
+  <rect x="30" y="20" width="200" height="56" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="130" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Amy's browser</text>
+  <rect x="420" y="20" width="200" height="56" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text x="520" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Web server</text>
+  <rect x="690" y="20" width="200" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="790" y="46" text-anchor="middle" font-size="17" font-weight="700" fill="#5b21b6">Session store</text>
+  <text x="790" y="66" text-anchor="middle" font-size="13" fill="#475569">memory, a cache or a table</text>
+
+  <!-- lifelines -->
+  <g stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5">
+    <line x1="130" y1="76" x2="130" y2="500"/>
+    <line x1="520" y1="76" x2="520" y2="500"/>
+    <line x1="790" y1="76" x2="790" y2="500"/>
+  </g>
+
+  <!-- step 1 -->
+  <circle cx="168" cy="108" r="11" fill="#2563eb"/>
+  <text x="168" y="113" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  <text x="188" y="113" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="14" fill="#1e293b">POST /login</text>
+  <text x="188" y="132" font-size="13" fill="#475569">with email and password</text>
+  <line x1="132" y1="144" x2="516" y2="144" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-ck-b)"/>
+
+  <!-- step 2 -->
+  <circle cx="548" cy="164" r="11" fill="#7c3aed"/>
+  <text x="548" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  <text x="566" y="169" font-size="13" fill="#5b21b6">create session a8f3c1 for Amy</text>
+  <line x1="522" y1="182" x2="786" y2="182" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-ck-p)"/>
+
+  <!-- step 3 -->
+  <circle cx="168" cy="206" r="11" fill="#16a34a"/>
+  <text x="168" y="211" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="13.5" fill="#1e293b">
+    <text x="188" y="211">200 OK</text>
+    <text x="188" y="231">Set-Cookie: sid=a8f3c1; Path=/;</text>
+    <text x="188" y="250">  HttpOnly; Secure; SameSite=Lax</text>
+  </g>
+  <line x1="518" y1="266" x2="134" y2="266" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-ck-g)"/>
+
+  <!-- step 4: browser stores -->
+  <rect x="30" y="284" width="200" height="56" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <circle cx="52" cy="312" r="11" fill="#2563eb"/>
+  <text x="52" y="317" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  <text x="72" y="307" font-size="13" fill="#1e3a8a">Cookie jar keeps sid</text>
+  <text x="72" y="326" font-size="13" fill="#1e3a8a">for shop.example.com</text>
+
+  <!-- step 5 -->
+  <circle cx="168" cy="368" r="11" fill="#2563eb"/>
+  <text x="168" y="373" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5</text>
+  <g font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="14" fill="#1e293b">
+    <text x="188" y="373">GET /account</text>
+    <text x="188" y="393">Cookie: sid=a8f3c1</text>
+  </g>
+  <line x1="132" y1="408" x2="516" y2="408" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-ck-b)"/>
+
+  <!-- step 6 -->
+  <circle cx="548" cy="428" r="11" fill="#7c3aed"/>
+  <text x="548" y="433" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">6</text>
+  <text x="566" y="433" font-size="13" fill="#5b21b6">who is a8f3c1? Amy</text>
+  <line x1="522" y1="446" x2="786" y2="446" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-ck-p)"/>
+
+  <!-- step 7 -->
+  <circle cx="168" cy="466" r="11" fill="#16a34a"/>
+  <text x="168" y="471" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">7</text>
+  <text x="188" y="471" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="14" fill="#1e293b">200 OK</text>
+  <text x="250" y="471" font-size="13" fill="#475569">Amy's account page</text>
+  <line x1="518" y1="486" x2="134" y2="486" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-ck-g)"/>
+
+  <text x="450" y="532" text-anchor="middle" font-size="15" fill="#0f172a">The cookie is only a claim ticket. Who Amy is stays on the server.</text>
+</svg>

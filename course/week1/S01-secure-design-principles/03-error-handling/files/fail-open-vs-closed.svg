@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 460" width="940" height="460" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="foc-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="foc-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="foc-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  </defs>
+  <rect width="940" height="460" fill="#ffffff"/>
+
+  <!-- request -->
+  <rect x="20" y="150" width="190" height="110" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="115" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#991b1b">Anonymous user</text>
+  <text x="115" y="206" text-anchor="middle" font-size="14" fill="#334155">no session cookie</text>
+  <text x="115" y="236" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">GET /admin/users</text>
+
+  <!-- check -->
+  <rect x="270" y="130" width="250" height="150" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+  <text x="395" y="162" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">requireAdmin()</text>
+  <text x="290" y="192" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">user = findById(undefined)</text>
+  <text x="318" y="214" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">→ null</text>
+  <text x="290" y="244" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#dc2626">user.role → TypeError</text>
+  <text x="395" y="268" text-anchor="middle" font-size="13" fill="#475569">the check itself crashes</text>
+
+  <line x1="212" y1="205" x2="266" y2="205" stroke="#475569" stroke-width="2.5" marker-end="url(#foc-grey)"/>
+
+  <!-- fail open branch -->
+  <rect x="600" y="30" width="320" height="170" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="620" y="60" font-size="17" font-weight="700" fill="#991b1b">Fails open</text>
+  <text x="620" y="88" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">catch (err) { log(err) }</text>
+  <text x="620" y="108" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">next()</text>
+  <text x="620" y="140" font-size="14" fill="#1e293b">The error is "handled", the request</text>
+  <text x="620" y="160" font-size="14" fill="#1e293b">goes on to the admin route.</text>
+  <text x="620" y="186" font-size="14" font-weight="700" fill="#991b1b">200 OK: list of every user</text>
+
+  <!-- fail closed branch -->
+  <rect x="600" y="230" width="320" height="170" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="620" y="260" font-size="17" font-weight="700" fill="#166534">Fails closed</text>
+  <text x="620" y="288" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">catch (err) { next(err) }</text>
+  <text x="620" y="308" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#334155">// only a proven admin gets in</text>
+  <text x="620" y="340" font-size="14" fill="#1e293b">Any error ends the request in the</text>
+  <text x="620" y="360" font-size="14" fill="#1e293b">error handler, never in the route.</text>
+  <text x="620" y="386" font-size="14" font-weight="700" fill="#166534">403 or 500: no data</text>
+
+  <line x1="522" y1="180" x2="596" y2="120" stroke="#dc2626" stroke-width="3" marker-end="url(#foc-red)"/>
+  <line x1="522" y1="230" x2="596" y2="310" stroke="#16a34a" stroke-width="3" marker-end="url(#foc-green)"/>
+
+  <text x="470" y="440" text-anchor="middle" font-size="16" fill="#0f172a">Same crash, two outcomes. The catch block decides whether an error is an outage or a breach.</text>
+</svg>

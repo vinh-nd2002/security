@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-cbc-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-cbc-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="480" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#1e293b">CBC decryption: change C1 and P2 changes in the same place</text>
+
+  <!-- row 1: what the attacker can see and edit -->
+  <rect x="60" y="62" width="200" height="54" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="160" y="85" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">IV</text>
+  <text x="160" y="105" text-anchor="middle" font-size="13" fill="#475569">16 bytes, sent in clear</text>
+
+  <rect x="340" y="62" width="220" height="54" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="450" y="85" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">C1 (ciphertext block 1)</text>
+  <text x="450" y="105" text-anchor="middle" font-size="13" fill="#dc2626">attacker flips some bits</text>
+
+  <rect x="640" y="62" width="220" height="54" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="750" y="85" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">C2 (ciphertext block 2)</text>
+  <text x="750" y="105" text-anchor="middle" font-size="13" fill="#475569">not touched</text>
+
+  <!-- row 2: block decryption -->
+  <rect x="360" y="160" width="180" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="450" y="187" text-anchor="middle" font-size="14" fill="#1e293b">AES decrypt (key)</text>
+  <rect x="660" y="160" width="180" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="750" y="187" text-anchor="middle" font-size="14" fill="#1e293b">AES decrypt (key)</text>
+
+  <line x1="450" y1="116" x2="450" y2="158" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-cbc-red)"/>
+  <line x1="750" y1="116" x2="750" y2="158" stroke="#475569" stroke-width="2" marker-end="url(#arr-cbc-ink)"/>
+  <line x1="450" y1="204" x2="450" y2="244" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-cbc-red)"/>
+  <line x1="750" y1="204" x2="750" y2="244" stroke="#475569" stroke-width="2" marker-end="url(#arr-cbc-ink)"/>
+
+  <!-- IV feeds XOR of block 1 -->
+  <path d="M160,116 V262 H432" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr-cbc-ink)"/>
+  <!-- C1 feeds XOR of block 2 -->
+  <path d="M560,89 H600 V262 H732" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-cbc-red)"/>
+  <rect x="604" y="222" width="34" height="22" fill="#ffffff"/>
+  <text x="608" y="238" font-size="13" font-weight="700" fill="#dc2626">C1</text>
+
+  <!-- XOR nodes -->
+  <circle cx="450" cy="262" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <line x1="438" y1="262" x2="462" y2="262" stroke="#1e293b" stroke-width="2"/>
+  <line x1="450" y1="250" x2="450" y2="274" stroke="#1e293b" stroke-width="2"/>
+  <circle cx="750" cy="262" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <line x1="738" y1="262" x2="762" y2="262" stroke="#1e293b" stroke-width="2"/>
+  <line x1="750" y1="250" x2="750" y2="274" stroke="#1e293b" stroke-width="2"/>
+  <text x="478" y="258" font-size="13" fill="#475569">XOR</text>
+  <text x="778" y="258" font-size="13" fill="#475569">XOR</text>
+
+  <line x1="450" y1="278" x2="450" y2="314" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-cbc-ink)"/>
+  <line x1="750" y1="278" x2="750" y2="314" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-cbc-red)"/>
+
+  <!-- row 4: results -->
+  <rect x="340" y="316" width="220" height="92" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="450" y="342" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">P1 (plaintext block 1)</text>
+  <text x="450" y="366" text-anchor="middle" font-size="13" fill="#1e293b">turns into 16 bytes</text>
+  <text x="450" y="386" text-anchor="middle" font-size="13" fill="#1e293b">of random-looking garbage</text>
+
+  <rect x="640" y="316" width="220" height="92" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="750" y="342" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">P2 (plaintext block 2)</text>
+  <text x="662" y="366" font-size="13" fill="#475569">before</text>
+  <text x="716" y="366" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#475569">"role":"staff"}</text>
+  <text x="662" y="388" font-size="13" font-weight="700" fill="#dc2626">after</text>
+  <text x="716" y="388" font-size="13" font-weight="700" font-family="JetBrains Mono, Consolas, monospace" fill="#dc2626">"role":"admin"}</text>
+
+  <!-- explanation -->
+  <rect x="40" y="316" width="260" height="92" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="56" y="342" font-size="13" font-family="JetBrains Mono, Consolas, monospace" fill="#1e293b">P2 = decrypt(C2) XOR C1</text>
+  <text x="56" y="366" font-size="13" fill="#1e293b">Flip bit n of C1 and bit n of</text>
+  <text x="56" y="386" font-size="13" fill="#1e293b">P2 flips. No key needed.</text>
+
+  <text x="450" y="440" text-anchor="middle" font-size="14" fill="#475569">Flip bits in the IV instead and only P1 changes, with no garbage at all.</text>
+  <text x="450" y="463" text-anchor="middle" font-size="14" fill="#475569">Without a MAC or AEAD tag, the server cannot tell that the ciphertext was edited.</text>
+</svg>

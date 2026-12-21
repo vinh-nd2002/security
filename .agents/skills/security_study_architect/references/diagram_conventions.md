@@ -1,7 +1,7 @@
 # Quy ước vẽ sơ đồ Mermaid
 
 > [!NOTE]
-> Áp dụng xuyên suốt toàn bộ 7 chương trong `output/` cùng các bản Threat Model DFD.
+> Áp dụng xuyên suốt toàn bộ 7 tuần trong `output/` cùng các bản Threat Model DFD.
 
 ---
 
@@ -10,9 +10,9 @@
 - **Cấm ký tự vẽ khung ASCII:**
   - Không dùng `┌`, `┐`, `└`, `┘`, `├`, `┤`, `─`, `│`, `═`, `║`. Mọi sơ đồ viết trong khối `mermaid`.
 - **Chọn đúng loại sơ đồ:**
-  - `flowchart TB` hoặc `flowchart LR`: Bản đồ chương, kiến trúc hệ thống, Threat Model DFD có Trust Boundary, DevSecOps CI/CD pipeline, phòng thủ đa lớp.
-  - `sequenceDiagram`: Luồng HTTP/API từng bước, OAuth 2.0 handshake, luồng khai thác.
-  - `stateDiagram-v2`: Vòng đời xử lý lỗ hổng hoặc trạng thái sự cố.
+  - `flowchart TB` hoặc `flowchart LR`: Bản đồ tuần, kiến trúc hệ thống `DocShare`, Threat Model DFD có Trust Boundary, lộ trình tra cứu chuẩn OWASP, DevSecOps CI/CD pipeline, phòng thủ đa lớp.
+  - `sequenceDiagram`: Luồng HTTP/API từng bước, TLS 1.3 handshake, OAuth 2.0 PKCE handshake, luồng khai thác.
+  - `stateDiagram-v2`: Vòng đời khóa mật mã, vòng đời xử lý lỗ hổng hoặc trạng thái sự cố.
 - **Nhãn node:**
   - Bắt buộc bọc nhãn trong dấu ngoặc kép `"..."` khi nhãn chứa `()`, `:`, `/`, `,`, `<br/>` hoặc ký tự đặc biệt.
   - Cho phép dùng `<br/>` bên trong nhãn có ngoặc kép của `flowchart` / `graph`.
@@ -46,9 +46,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Untrusted Source** | `#FFCDD2` | `#B71C1C` | `#B71C1C` | Attacker, Malicious Payload, Compromised Package |
 | **Security Control** | `#C8E6C9` | `#1B5E20` | `#1B5E20` | Auth Middleware, AWS WAF, Semgrep Gate, Trivy, OPA |
-| **Application Process** | `#BBDEFB` | `#0D47A1` | `#0D47A1` | Node.js API, Lambda, ECS Task, AI Agent |
-| **Data Store** | `#FFE0B2` | `#E65100` | `#BF360C` | PostgreSQL, S3 Bucket, KMS Key, Secrets Manager |
-| **Observability** | `#FFF8E1` | `#F57F17` | `#E65100` | CloudTrail, Security Hub, GuardDuty, DefectDojo |
+| **Application Process** | `#BBDEFB` | `#0D47A1` | `#0D47A1` | DocShare API, Thumbnail Worker, Lambda, AI Agent |
+| **Data Store** | `#FFE0B2` | `#E65100` | `#BF360C` | PostgreSQL, Object Storage, KMS Key, Vault |
+| **Observability** | `#FFF8E1` | `#F57F17` | `#E65100` | Structured Logs, CloudTrail, Security Hub, DefectDojo |
 
 ### Đường nối (`Links`)
 
@@ -60,34 +60,38 @@
 
 ---
 
-## 3. Mẫu Threat Model DFD
+## 3. Mẫu kiến trúc DocShare Trust Boundaries
 
 ```mermaid
 flowchart LR
     subgraph Untrusted["Untrusted Zone (Internet)"]
-        User["Client / Attacker<br/>(Untrusted Input)"]
+        User["Browser / Attacker<br/>(Untrusted Input)"]
     end
 
     subgraph Edge["Trust Boundary 1: Edge"]
-        WAF["AWS WAF + API Gateway<br/>(Rate Limit + Schema Check)"]
+        WAF["Reverse Proxy + WAF<br/>(TLS 1.3 + Rate Limit)"]
     end
 
-    subgraph AppZone["Trust Boundary 2: Private VPC"]
-        Auth["Auth Middleware<br/>(Verify JWT + Check ownerId)"]
-        API["Order API<br/>(Node.js ECS Fargate)"]
+    subgraph AppZone["Trust Boundary 2: Private App"]
+        Auth["Auth Middleware<br/>(Verify Session + Ownership)"]
+        API["DocShare API<br/>(Upload / Share / Download)"]
+        Worker["Thumbnail Worker<br/>(Isolated Process)"]
     end
 
     subgraph DataZone["Trust Boundary 3: Isolated Data"]
-        DB["Aurora PostgreSQL<br/>(Parameterized Query)"]
-        KMS["AWS Secrets Manager"]
+        DB["PostgreSQL<br/>(Least Privilege Role)"]
+        Store["Object Storage<br/>(Non-Web Bucket)"]
+        Vault["KMS / Vault"]
     end
 
     User -->|"1. HTTPS Request"| WAF
     WAF --x|"Chặn payload độc hại"| User
     WAF -->|"2. Request hợp lệ"| Auth
-    Auth -->|"3. Đã xác thực ownerId"| API
-    API -->|"4. Query có tham số"| DB
-    API -.->|"5. Đọc DB secret"| KMS
+    Auth -->|"3. Đã xác thực quyền"| API
+    API -->|"4. Parameterized Query"| DB
+    API -->|"5. Lưu tệp UUID"| Store
+    API -.->|"6. Đọc khóa mã hóa"| Vault
+    Worker -->|"7. Chỉ đọc tệp tạo preview"| Store
 
     style Untrusted fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#B71C1C
     style Edge fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C
@@ -97,7 +101,30 @@ flowchart LR
     style WAF fill:#C8E6C9,stroke:#1B5E20,stroke-width:2px,color:#1B5E20
     style Auth fill:#C8E6C9,stroke:#1B5E20,stroke-width:2px,color:#1B5E20
     style API fill:#BBDEFB,stroke:#0D47A1,stroke-width:2px,color:#0D47A1
+    style Worker fill:#BBDEFB,stroke:#0D47A1,stroke-width:2px,color:#0D47A1
     style DB fill:#FFE0B2,stroke:#E65100,stroke-width:2px,color:#BF360C
-    style KMS fill:#FFE0B2,stroke:#E65100,stroke-width:2px,color:#BF360C
+    style Store fill:#FFE0B2,stroke:#E65100,stroke-width:2px,color:#BF360C
+    style Vault fill:#FFE0B2,stroke:#E65100,stroke-width:2px,color:#BF360C
+    linkStyle default stroke:#1565C0,stroke-width:2px
+```
+
+---
+
+## 4. Mẫu lộ trình tra cứu chuẩn OWASP
+
+```mermaid
+flowchart LR
+    F["Phát hiện cụ thể<br/>(HTTP Evidence)"] --> CWE["CWE cụ thể<br/>(cwe.mitre.org)"]
+    CWE --> T10["OWASP Top 10:2025<br/>(A01 - A10)"]
+    T10 --> ASVS["OWASP ASVS v5.0.0<br/>(v5.0.0-X.Y.Z)"]
+    ASVS --> WSTG["OWASP WSTG v4.2<br/>(WSTG-v42-CAT-NN)"]
+    WSTG --> CS["OWASP Cheat Sheets<br/>(Fix + Retest)"]
+
+    style F fill:#FFCDD2,stroke:#B71C1C,stroke-width:2px,color:#B71C1C
+    style CWE fill:#FFE0B2,stroke:#E65100,stroke-width:2px,color:#BF360C
+    style T10 fill:#BBDEFB,stroke:#0D47A1,stroke-width:2px,color:#0D47A1
+    style ASVS fill:#BBDEFB,stroke:#0D47A1,stroke-width:2px,color:#0D47A1
+    style WSTG fill:#FFF8E1,stroke:#F57F17,stroke-width:2px,color:#E65100
+    style CS fill:#C8E6C9,stroke:#1B5E20,stroke-width:2px,color:#1B5E20
     linkStyle default stroke:#1565C0,stroke-width:2px
 ```

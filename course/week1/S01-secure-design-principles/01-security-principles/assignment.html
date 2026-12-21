@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the broken principle</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 1, module 01: Spot the broken principle. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S01-M01" data-title="Spot the broken principle" data-session="Session 1: Secure design principles" data-module-title="01 Security principles">
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 01</p><h1>Spot the broken principle</h1><p class="meta"><span>Assignment</span><span>About 25 min</span><span>Quiz</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#part-a-concepts">Part A: Concepts</a></li><li class="l2"><a href="#part-b-scenarios">Part B: Scenarios</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Practise the core skill of a design review: read a short situation, name the principle it breaks, and say how to fix it.</p>
+<h2 id="part-a-concepts">Part A: Concepts</h2>
+<p><strong>A1.</strong> Match each DocShare incident to the CIA property it breaks.</p>
+<p><strong>A1.1</strong> A bug lets any user download any file by changing the number in <code>/api/docs/1042/download</code>.</p>
+<fieldset class="field" data-field="A1.1" data-type="choice" data-label="A1.1 Download any file by changing the number in the URL"><legend>A1.1 Download any file by changing the number in the URL</legend><div class="opts"><label><input type="radio" name="f-A1-1" value="Confidentiality"> Confidentiality</label><label><input type="radio" name="f-A1-1" value="Integrity"> Integrity</label><label><input type="radio" name="f-A1-1" value="Availability"> Availability</label></div></fieldset>
+<p><strong>A1.2</strong> A user uploads 50,000 tiny files in one minute and the server stops responding.</p>
+<fieldset class="field" data-field="A1.2" data-type="choice" data-label="A1.2 50,000 uploads in one minute stop the server"><legend>A1.2 50,000 uploads in one minute stop the server</legend><div class="opts"><label><input type="radio" name="f-A1-2" value="Confidentiality"> Confidentiality</label><label><input type="radio" name="f-A1-2" value="Integrity"> Integrity</label><label><input type="radio" name="f-A1-2" value="Availability"> Availability</label></div></fieldset>
+<p><strong>A1.3</strong> A script changes the <code>approved</code> flag on contracts from <code>false</code> to <code>true</code>.</p>
+<fieldset class="field" data-field="A1.3" data-type="choice" data-label="A1.3 A script flips the approved flag on contracts"><legend>A1.3 A script flips the approved flag on contracts</legend><div class="opts"><label><input type="radio" name="f-A1-3" value="Confidentiality"> Confidentiality</label><label><input type="radio" name="f-A1-3" value="Integrity"> Integrity</label><label><input type="radio" name="f-A1-3" value="Availability"> Availability</label></div></fieldset>
+<p><strong>A2.</strong> Read this sentence from a risk register:</p>
+<blockquote>
+<p><em>"Former contractors <strong>(1)</strong> can still log in because their DocShare accounts are never disabled <strong>(2)</strong>. They could download customer contracts <strong>(3)</strong>, which would mean a data breach report and lost customers <strong>(4)</strong>."</em></p>
+</blockquote>
+<p>Label each numbered part.</p>
+<div class="field" data-field="A2.1" data-type="select" data-label="A2 (1) Former contractors"><label class="lbl" for="f-A2-1">A2 (1) Former contractors</label><select id="f-A2-1"><option value="">Choose...</option><option>Threat</option><option>Vulnerability</option><option>Asset</option><option>Impact</option></select></div>
+<div class="field" data-field="A2.2" data-type="select" data-label="A2 (2) Accounts are never disabled"><label class="lbl" for="f-A2-2">A2 (2) Accounts are never disabled</label><select id="f-A2-2"><option value="">Choose...</option><option>Threat</option><option>Vulnerability</option><option>Asset</option><option>Impact</option></select></div>
+<div class="field" data-field="A2.3" data-type="select" data-label="A2 (3) Customer contracts"><label class="lbl" for="f-A2-3">A2 (3) Customer contracts</label><select id="f-A2-3"><option value="">Choose...</option><option>Threat</option><option>Vulnerability</option><option>Asset</option><option>Impact</option></select></div>
+<div class="field" data-field="A2.4" data-type="select" data-label="A2 (4) Breach report and lost customers"><label class="lbl" for="f-A2-4">A2 (4) Breach report and lost customers</label><select id="f-A2-4"><option value="">Choose...</option><option>Threat</option><option>Vulnerability</option><option>Asset</option><option>Impact</option></select></div>
+<h2 id="part-b-scenarios">Part B: Scenarios</h2>
+<p>For each scenario, tick every principle it breaks, then write why and a one-line fix. Several principles can be right for one scenario: tick each one you can justify in your "why". An extra tick that you justify does not cost points.</p>
+<p><strong>B1.</strong> The thumbnail worker uses the same cloud credentials as the main API. Those credentials can read, write and delete every storage bucket in the company account.</p>
+<fieldset class="field" data-field="B1.p" data-type="multi" data-label="B1 Principles broken"><legend>B1 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B1-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B1-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B1-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B1-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B1-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B1-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B1-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B1-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B1-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B1-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B1.fix" data-type="area" data-label="B1 Why, and your fix"><label class="lbl" for="f-B1-fix">B1 Why, and your fix</label><textarea id="f-B1-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B2.</strong> The React app shows the "Export all users" button only when <code>user.isAdmin</code> is true. The <code>GET /api/users/export</code> endpoint only checks that the user is logged in.</p>
+<fieldset class="field" data-field="B2.p" data-type="multi" data-label="B2 Principles broken"><legend>B2 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B2-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B2-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B2-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B2-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B2-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B2-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B2-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B2-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B2-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B2-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B2.fix" data-type="area" data-label="B2 Why, and your fix"><label class="lbl" for="f-B2-fix">B2 Why, and your fix</label><textarea id="f-B2-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B3.</strong> When the licence server does not answer within 2 seconds, the app lets the user in anyway, "so customers are never blocked".</p>
+<fieldset class="field" data-field="B3.p" data-type="multi" data-label="B3 Principles broken"><legend>B3 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B3-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B3-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B3-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B3-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B3-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B3-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B3-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B3-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B3-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B3-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B3.fix" data-type="area" data-label="B3 Why, and your fix"><label class="lbl" for="f-B3-fix">B3 Why, and your fix</label><textarea id="f-B3-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B4.</strong> New share links default to "Anyone on the internet with the link" and never expire. Users can change this, but few do.</p>
+<fieldset class="field" data-field="B4.p" data-type="multi" data-label="B4 Principles broken"><legend>B4 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B4-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B4-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B4-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B4-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B4-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B4-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B4-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B4-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B4-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B4-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B4.fix" data-type="area" data-label="B4 Why, and your fix"><label class="lbl" for="f-B4-fix">B4 Why, and your fix</label><textarea id="f-B4-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B5.</strong> Any developer can merge their own pull request into <code>main</code>. Merging to <code>main</code> deploys to production automatically.</p>
+<fieldset class="field" data-field="B5.p" data-type="multi" data-label="B5 Principles broken"><legend>B5 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B5-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B5-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B5-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B5-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B5-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B5-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B5-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B5-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B5-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B5-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B5.fix" data-type="area" data-label="B5 Why, and your fix"><label class="lbl" for="f-B5-fix">B5 Why, and your fix</label><textarea id="f-B5-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B6.</strong> The new DocShare mobile app calls a paid translation service directly. The service's API key is written into the app's code, so every phone that installs the app has a copy. The team says this is safe because "nobody unpacks a mobile app to look inside".</p>
+<fieldset class="field" data-field="B6.p" data-type="multi" data-label="B6 Principles broken"><legend>B6 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B6-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B6-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B6-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B6-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B6-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B6-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B6-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B6-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B6-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B6-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B6.fix" data-type="area" data-label="B6 Why, and your fix"><label class="lbl" for="f-B6-fix">B6 Why, and your fix</label><textarea id="f-B6-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B7.</strong> The checkout API calculates the total from the <code>price</code> field of each item in the JSON body that the browser sends.</p>
+<fieldset class="field" data-field="B7.p" data-type="multi" data-label="B7 Principles broken"><legend>B7 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B7-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B7-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B7-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B7-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B7-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B7-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B7-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B7-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B7-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B7-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B7.fix" data-type="area" data-label="B7 Why, and your fix"><label class="lbl" for="f-B7-fix">B7 Why, and your fix</label><textarea id="f-B7-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B8.</strong> Production still serves the Swagger UI, a <code>/debug/env</code> route and the v1 API that the mobile app stopped using last year.</p>
+<fieldset class="field" data-field="B8.p" data-type="multi" data-label="B8 Principles broken"><legend>B8 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B8-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B8-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B8-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B8-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B8-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B8-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B8-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B8-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B8-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B8-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B8.fix" data-type="area" data-label="B8 Why, and your fix"><label class="lbl" for="f-B8-fix">B8 Why, and your fix</label><textarea id="f-B8-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B9.</strong> The only control on file uploads is a JavaScript check in the browser that the file name ends with <code>.pdf</code>.</p>
+<fieldset class="field" data-field="B9.p" data-type="multi" data-label="B9 Principles broken"><legend>B9 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B9-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B9-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B9-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B9-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B9-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B9-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B9-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B9-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B9-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B9-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B9.fix" data-type="area" data-label="B9 Why, and your fix"><label class="lbl" for="f-B9-fix">B9 Why, and your fix</label><textarea id="f-B9-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B10.</strong> Each of the 40 API routes has its own copy-pasted permission check. Three of the copies differ slightly from the others.</p>
+<fieldset class="field" data-field="B10.p" data-type="multi" data-label="B10 Principles broken"><legend>B10 Principles broken</legend><div class="opts"><label><input type="checkbox" name="f-B10-p" value="Least privilege"> Least privilege</label><label><input type="checkbox" name="f-B10-p" value="Defense in depth"> Defense in depth</label><label><input type="checkbox" name="f-B10-p" value="Fail secure"> Fail secure</label><label><input type="checkbox" name="f-B10-p" value="Secure defaults"> Secure defaults</label><label><input type="checkbox" name="f-B10-p" value="Separation of duties"> Separation of duties</label><label><input type="checkbox" name="f-B10-p" value="Minimize the attack surface"> Minimize the attack surface</label><label><input type="checkbox" name="f-B10-p" value="Keep it simple"> Keep it simple</label><label><input type="checkbox" name="f-B10-p" value="Complete mediation"> Complete mediation</label><label><input type="checkbox" name="f-B10-p" value="No security by obscurity"> No security by obscurity</label><label><input type="checkbox" name="f-B10-p" value="Zero trust and trust boundaries"> Zero trust and trust boundaries</label></div></fieldset>
+<div class="field" data-field="B10.fix" data-type="area" data-label="B10 Why, and your fix"><label class="lbl" for="f-B10-fix">B10 Why, and your fix</label><textarea id="f-B10-fix" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#part-a-concepts">Part A: Concepts</a></li><li class="l2"><a href="#part-b-scenarios">Part B: Scenarios</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

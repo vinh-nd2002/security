@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" width="940" height="500" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-rep-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-rep-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+  <rect width="940" height="500" fill="#ffffff"/>
+
+  <!-- Entry: HTTP history -->
+  <rect x="20" y="40" width="220" height="86" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="130" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Proxy &gt; HTTP history</text>
+  <text x="130" y="94" text-anchor="middle" font-size="13" fill="#475569">pick one interesting</text>
+  <text x="130" y="112" text-anchor="middle" font-size="13" fill="#475569">request</text>
+  <line x1="242" y1="83" x2="306" y2="83" stroke="#475569" stroke-width="2.5" marker-end="url(#arr-rep-k)"/>
+  <text x="274" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Ctrl+R</text>
+
+  <!-- Loop boxes -->
+  <rect x="310" y="40" width="250" height="86" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="435" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">1 Change one thing</text>
+  <text x="435" y="94" text-anchor="middle" font-size="13" fill="#334155">a parameter, a header,</text>
+  <text x="435" y="112" text-anchor="middle" font-size="13" fill="#334155">the method, the path</text>
+
+  <rect x="660" y="40" width="250" height="86" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="785" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">2 Send</text>
+  <text x="785" y="94" text-anchor="middle" font-size="13" fill="#334155">Ctrl+Space or the</text>
+  <text x="785" y="112" text-anchor="middle" font-size="13" fill="#334155">Send button</text>
+
+  <rect x="660" y="200" width="250" height="86" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="785" y="230" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">3 Read the response</text>
+  <text x="785" y="254" text-anchor="middle" font-size="13" fill="#334155">status code, length,</text>
+  <text x="785" y="272" text-anchor="middle" font-size="13" fill="#334155">headers, body, time</text>
+
+  <rect x="310" y="200" width="250" height="86" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="435" y="230" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">4 Compare and guess</text>
+  <text x="435" y="254" text-anchor="middle" font-size="13" fill="#334155">what changed, and why?</text>
+  <text x="435" y="272" text-anchor="middle" font-size="13" fill="#334155">what will I try next?</text>
+
+  <line x1="562" y1="83" x2="656" y2="83" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-rep-p)"/>
+  <line x1="785" y1="128" x2="785" y2="196" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-rep-p)"/>
+  <line x1="658" y1="243" x2="564" y2="243" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-rep-p)"/>
+  <line x1="435" y1="198" x2="435" y2="130" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-rep-p)"/>
+  <text x="610" y="170" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">repeat</text>
+
+  <!-- Example strip -->
+  <rect x="20" y="320" width="900" height="166" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="350" font-size="15" font-weight="700" fill="#1e293b">Example: one parameter, three tries</text>
+
+  <text x="40" y="384" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">GET /rest/products/search?q=</text>
+  <rect x="500" y="368" width="96" height="24" rx="6" fill="#dcfce7"/>
+  <text x="548" y="385" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">200 OK</text>
+  <text x="612" y="385" font-size="13" fill="#334155">every product</text>
+
+  <text x="40" y="420" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">GET /rest/products/search?q=apple</text>
+  <rect x="500" y="404" width="96" height="24" rx="6" fill="#dcfce7"/>
+  <text x="548" y="421" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">200 OK</text>
+  <text x="612" y="421" font-size="13" fill="#334155">only matching products: the filter works</text>
+
+  <text x="40" y="456" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">GET /rest/products/search?q=&lt;odd input&gt;</text>
+  <rect x="500" y="440" width="96" height="24" rx="6" fill="#fee2e2"/>
+  <text x="548" y="457" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">500</text>
+  <text x="612" y="457" font-size="13" fill="#334155">the server broke: why? (your assignment)</text>
+</svg>

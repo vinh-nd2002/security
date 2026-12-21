@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORM and NoSQL injection</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 4, module 03: ORM and NoSQL injection. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 4</b> · Injection · Module 03</p><h1>ORM and NoSQL injection</h1><p class="meta"><span>Theory</span><span>About 30 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#orms-safe-by-default-not-by-magic">ORMs: safe by default, not by magic</a></li><li class="l3"><a href="#what-it-looks-like-in-code">What it looks like in code</a></li><li class="l3"><a href="#when-the-client-chooses-the-filter">When the client chooses the filter</a></li><li class="l2"><a href="#nosql-injection">NoSQL injection</a></li><li class="l3"><a href="#how-mongodb-queries-look">How MongoDB queries look</a></li><li class="l3"><a href="#operator-injection">Operator injection</a></li><li class="l3"><a href="#how-a-request-becomes-an-object">How a request becomes an object</a></li><li class="l3"><a href="#how-testers-find-it">How testers find it</a></li><li class="l3"><a href="#syntax-injection-and-server-side-javascript">Syntax injection and server-side JavaScript</a></li><li class="l2"><a href="#fixing-nosql-injection">Fixing NoSQL injection</a></li><li class="l3"><a href="#proving-the-fix">Proving the fix</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Why an ORM protects you only until you use its raw-query features</li>
+<li>How to spot ORM injection in Sequelize, Knex, Prisma, JPA/Hibernate and Django code</li>
+<li>How NoSQL operator injection works in MongoDB, and how a JSON body or a query string becomes an operator object</li>
+<li>What syntax injection and server-side JavaScript (<code>$where</code>) add to the picture</li>
+<li>The fixes: type checks, schema validation, stripping operators, Mongoose <code>sanitizeFilter</code>, and turning off server-side JavaScript</li>
+</ul>
+<h2 id="orms-safe-by-default-not-by-magic">ORMs: safe by default, not by magic</h2>
+<p>Think of an online bank transfer form. You fill in the amount and the account number, and the bank builds the transaction. You cannot type "and also send 1,000 to me" into the amount box, because the form only accepts a number. Now imagine the same page also has a free-text box labelled "advanced: write your own transaction". That box has none of the form's protection.</p>
+<p>An <strong>ORM</strong> (object-relational mapper) is the form. When you call its query methods, it writes the SQL with placeholders and passes your values separately, exactly like the parameterized queries in module 02:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Sequelize: safe whatever "title" contains</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.findAll({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">where</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ownerId</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.user.id,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Every ORM also has the free-text box: a way to write raw SQL, or its own query language as a string, for queries the methods cannot express. The moment you build that string from user data, SQL injection is back.</p>
+<figure><a href="files/orm-escape-hatch.svg" target="_blank" rel="noopener"><img src="files/orm-escape-hatch.svg" alt="ORM query methods bind values; escape hatches fed by strings do not"></a><figcaption>ORM query methods bind values; escape hatches fed by strings do not <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ORM</th>
+<th>Escape hatch to watch</th>
+<th>Safe way to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequelize</td>
+<td><code>sequelize.query()</code>, <code>Sequelize.literal()</code></td>
+<td><code>replacements</code> or <code>bind</code>; <code>literal()</code> only with constant SQL</td>
+</tr>
+<tr>
+<td>Knex</td>
+<td><code>knex.raw()</code>, <code>.whereRaw()</code>, <code>.orderByRaw()</code></td>
+<td><code>?</code> for values, <code>??</code> for identifiers, with an array of bindings</td>
+</tr>
+<tr>
+<td>Prisma</td>
+<td><code>$queryRawUnsafe()</code>, <code>$executeRawUnsafe()</code></td>
+<td>the tagged template <code>$queryRaw`... ${value}`</code>, which turns <code>${}</code> into parameters</td>
+</tr>
+<tr>
+<td>TypeORM</td>
+<td><code>.query()</code>, <code>.where()</code> with a built string</td>
+<td><code>.where('user.email = :email', { email })</code></td>
+</tr>
+<tr>
+<td>JPA, Hibernate</td>
+<td>JPQL or HQL strings built with <code>+</code></td>
+<td><code>:name</code> placeholders with <code>setParameter()</code>, or the Criteria API</td>
+</tr>
+<tr>
+<td>Django</td>
+<td><code>raw()</code>, <code>extra()</code>, <code>RawSQL()</code>, <code>cursor.execute()</code></td>
+<td><code>raw(sql, [params])</code>, or normal <code>filter()</code>; Django's docs call <code>extra()</code> a last resort</td>
+</tr>
+<tr>
+<td>SQLAlchemy</td>
+<td><code>text()</code> with an f-string</td>
+<td><code>text("... :name")</code> with a dictionary of values</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-it-looks-like-in-code">What it looks like in code</h3>
+<p>Vulnerable (Sequelize):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// literal() pastes raw SQL into the query</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.findAll({</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">where</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Sequelize.literal(</span><span style="color: #A5D6FF">`title LIKE '%${</span><span style="color: #E6EDF3">req.query.q</span><span style="color: #A5D6FF">}%'`</span><span style="color: #E6EDF3">),</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Fixed:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Op</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'sequelize'</span><span style="color: #E6EDF3">);</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.findAll({</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">where</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[Op.like]</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`%${</span><span style="color: #E6EDF3">req.query.q</span><span style="color: #A5D6FF">}%`</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">},</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Sequelize operators such as <code>Op.like</code> are JavaScript Symbols. JSON cannot contain a Symbol, so a client cannot smuggle a Sequelize operator in through the request body.</p>
+<p>Vulnerable and fixed (Knex):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Vulnerable</span>
+<span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">knex(</span><span style="color: #A5D6FF">'documents'</span><span style="color: #E6EDF3">).whereRaw(</span><span style="color: #A5D6FF">`owner_id = ${</span><span style="color: #E6EDF3">userId</span><span style="color: #A5D6FF">} AND title = '${</span><span style="color: #E6EDF3">title</span><span style="color: #A5D6FF">}'`</span><span style="color: #E6EDF3">);</span>
+<span style="color: #8B949E; font-style: italic">// Fixed: bindings</span>
+<span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">knex(</span><span style="color: #A5D6FF">'documents'</span><span style="color: #E6EDF3">).whereRaw(</span><span style="color: #A5D6FF">'owner_id = ? AND title = ?'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">[userId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title]);</span>
+<span style="color: #8B949E; font-style: italic">// Better: no raw SQL at all</span>
+<span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">knex(</span><span style="color: #A5D6FF">'documents'</span><span style="color: #E6EDF3">).where({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">owner_id</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">userId,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Vulnerable and fixed (JPA). JPQL and HQL are query languages too, so string building is injection (CWE-564 is "SQL injection: Hibernate"):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Vulnerable</span>
+<span style="color: #E6EDF3">String</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">jpql</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"SELECT d FROM Document d WHERE d.title = '"</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">+</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"'"</span><span style="color: #E6EDF3">;</span>
+<span style="color: #E6EDF3">List</span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">em.createQuery(jpql,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Document.class).getResultList();</span>
+
+<span style="color: #8B949E; font-style: italic">// Fixed</span>
+<span style="color: #E6EDF3">List</span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">em.createQuery(</span>
+<span style="color: #6E7681">        </span><span style="color: #A5D6FF">"SELECT d FROM Document d WHERE d.title = :title"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Document.class)</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">.setParameter(</span><span style="color: #A5D6FF">"title"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">title)</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">.getResultList();</span>
+</code></pre></div>
+
+<p>An attacker inside JPQL cannot use every SQL trick (only mapped entities are visible), but <code>' OR '1'='1</code> works, and so do subqueries on other entities such as <code>User</code>.</p>
+<p>Vulnerable and fixed (Django):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># Vulnerable</span>
+<span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">objects</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">raw(</span><span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"SELECT * FROM docs_document WHERE title = '{</span><span style="color: #E6EDF3">title</span><span style="color: #A5D6FF">}'"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">objects</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">extra(where</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #E6EDF3">[</span><span style="color: #79C0FF">f</span><span style="color: #A5D6FF">"title = '{</span><span style="color: #E6EDF3">title</span><span style="color: #A5D6FF">}'"</span><span style="color: #E6EDF3">])</span>
+
+<span style="color: #8B949E; font-style: italic"># Fixed</span>
+<span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">objects</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">raw(</span><span style="color: #A5D6FF">"SELECT * FROM docs_document WHERE title = %s"</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">[title])</span>
+<span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">objects</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">filter(title</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #E6EDF3">title)</span>
+</code></pre></div>
+
+<div class="admonition tip">
+<p class="admonition-title">Finding ORM injection in a review</p>
+<p>Search the code for the escape hatches: <code>query(</code>, <code>literal(</code>, <code>raw(</code>, <code>Raw(</code>, <code>$queryRawUnsafe</code>, <code>createQuery(</code>, <code>extra(</code>. Then check each hit for <code>+</code>, <code>${</code>, f-strings or <code>.format(</code> that put request data into the string. A hit with only placeholders and a separate list of values is fine.</p>
+</div>
+<h3 id="when-the-client-chooses-the-filter">When the client chooses the filter</h3>
+<p>There is a quieter ORM bug that needs no raw SQL at all: letting the request decide <strong>which fields</strong> to filter on.</p>
+<p>Vulnerable (Django):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># GET /api/docs?title=budget  ... the client chooses the filter fields</span>
+<span style="color: #E6EDF3">docs</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">objects</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">filter(</span><span style="color: #FF7B72; font-weight: bold">**</span><span style="color: #E6EDF3">request</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">GET</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">dict())</span>
+</code></pre></div>
+
+<p>Django lookups can follow relations, so a request such as <code>?owner__password__startswith=pbkdf2</code> filters documents by their owner's password hash. "Results" means yes, "no results" means no: a boolean oracle, like blind SQL injection, built from legal ORM features. Researchers call this an <strong>ORM leak</strong>. The same happens when an app passes a whole JSON body into a Prisma or Mongoose <code>where</code>.</p>
+<p>Fixed: allow only the filters you mean to offer.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">ALLOWED_FILTERS</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"title"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"title__icontains"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"created_at__gte"</span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">filters</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">{k:</span> <span style="color: #E6EDF3">v</span> <span style="color: #FF7B72">for</span> <span style="color: #E6EDF3">k,</span> <span style="color: #E6EDF3">v</span> <span style="color: #FF7B72; font-weight: bold">in</span> <span style="color: #E6EDF3">request</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">GET</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">items()</span> <span style="color: #FF7B72">if</span> <span style="color: #E6EDF3">k</span> <span style="color: #FF7B72; font-weight: bold">in</span> <span style="color: #E6EDF3">ALLOWED_FILTERS}</span>
+<span style="color: #E6EDF3">docs</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Document</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">objects</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">filter(owner</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #E6EDF3">request</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">user,</span> <span style="color: #FF7B72; font-weight: bold">**</span><span style="color: #E6EDF3">filters)</span>
+</code></pre></div>
+
+<h2 id="nosql-injection">NoSQL injection</h2>
+<h3 id="how-mongodb-queries-look">How MongoDB queries look</h3>
+<p>MongoDB stores JSON-like <strong>documents</strong>. Its queries are objects too:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">db.users.find({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'alice@docshare.local'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">active</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">})</span>
+<span style="color: #E6EDF3">db.documents.find({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sizeBytes</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">$gt</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1000000</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">})</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// larger than 1 MB</span>
+</code></pre></div>
+
+<p>Keys that start with <code>$</code> are <strong>operators</strong>: <code>$eq</code>, <code>$ne</code> (not equal), <code>$gt</code> (greater than), <code>$in</code>, <code>$regex</code>, <code>$exists</code>, <code>$where</code> and more. In SQL, code and data mix inside a string. In MongoDB, the <strong>structure of the object</strong> is the code. So the attacker does not need a quote. They need to turn a value that you expect to be a string into an object.</p>
+<h3 id="operator-injection">Operator injection</h3>
+<p>Suppose DocShare moved its accounts to MongoDB. Here is its password reset route. The user clicks a link from an email, and the page sends the email address, the token from the link, and a new password.</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.post(</span><span style="color: #A5D6FF">'/api/reset-password'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">newPassword</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body;</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">User.findOne({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">resetToken</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">user)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">400</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Invalid or expired link'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">user.passwordHash</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">bcrypt.hash(newPassword,</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">user.resetToken</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user.save();</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">204</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>The developer expects <code>token</code> to be the 64-character string from the email. The attacker first asks for a reset of the admin account, so that the admin has a pending token. They never see that email. Then they send:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #D2A8FF; font-weight: bold">POST</span> <span style="color: #FF7B72">/api/reset-password</span> <span style="color: #FF7B72">HTTP</span><span style="color: #FF7B72; font-weight: bold">/</span><span style="color: #A5D6FF">1.1</span>
+<span style="color: #E6EDF3">Content-Type</span><span style="color: #FF7B72; font-weight: bold">:</span> <span style="color: #A5D6FF">application/json</span>
+
+<span style="color: #E6EDF3">{</span><span style="color: #7EE787">"email"</span><span style="color: #E6EDF3">:</span><span style="color: #A5D6FF">"admin@docshare.local"</span><span style="color: #E6EDF3">,</span><span style="color: #7EE787">"token"</span><span style="color: #E6EDF3">:{</span><span style="color: #7EE787">"$ne"</span><span style="color: #E6EDF3">:</span><span style="color: #79C0FF">null</span><span style="color: #E6EDF3">},</span><span style="color: #7EE787">"newPassword"</span><span style="color: #E6EDF3">:</span><span style="color: #A5D6FF">"Attacker-chosen-1"</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<figure><a href="files/nosql-operator.svg" target="_blank" rel="noopener"><img src="files/nosql-operator.svg" alt="How a request turns a value into a MongoDB operator"></a><figcaption>How a request turns a value into a MongoDB operator <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p><code>express.json()</code> parses the body, so <code>token</code> is the object <code>{ $ne: null }</code>. MongoDB reads the filter as "the admin's reset token is not null", which is true, and the attacker now owns the admin account.</p>
+<p>Values that attackers put where a string should be:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>MongoDB reads it as</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{"$ne": null}</code></td>
+<td>is not null</td>
+<td>match any existing value</td>
+</tr>
+<tr>
+<td><code>{"$gt": ""}</code></td>
+<td>is greater than the empty string</td>
+<td>match any non-empty string</td>
+</tr>
+<tr>
+<td><code>{"$regex": "^a"}</code></td>
+<td>starts with <code>a</code></td>
+<td>blind extraction, one character at a time</td>
+</tr>
+<tr>
+<td><code>{"$in": ["admin", "root"]}</code></td>
+<td>is one of these</td>
+<td>try many values in one request</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>$regex</code> row is the NoSQL version of blind boolean injection. If <code>{"token":{"$regex":"^a"}}</code> succeeds and <code>^b</code> fails, the token starts with <code>a</code>. A few hundred requests later the attacker has the whole token.</p>
+<h3 id="how-a-request-becomes-an-object">How a request becomes an object</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Becomes an object?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON body (<code>express.json()</code>)</td>
+<td>always: JSON has objects</td>
+</tr>
+<tr>
+<td>Query string in Express 4</td>
+<td>yes: the default "extended" parser turns <code>?token[$ne]=x</code> into <code>{ token: { $ne: 'x' } }</code></td>
+</tr>
+<tr>
+<td>Query string in Express 5</td>
+<td>no: the default "simple" parser keeps <code>token[$ne]</code> as a plain key name</td>
+</tr>
+<tr>
+<td>Form body with <code>express.urlencoded({ extended: true })</code></td>
+<td>yes, same bracket syntax</td>
+</tr>
+<tr>
+<td>Form body with <code>extended: false</code> (the Express 5 default)</td>
+<td>no</td>
+</tr>
+<tr>
+<td>PHP <code>$_GET</code> and <code>$_POST</code></td>
+<td>yes: <code>token[$ne]=x</code> becomes an array</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not rely on the parser, though. One JSON endpoint is enough, and most APIs accept JSON.</p>
+<h3 id="how-testers-find-it">How testers find it</h3>
+<p>Black-box testing for NoSQL injection follows the same idea as for SQL: change the input and compare the responses.</p>
+<ol>
+<li><strong>Change the type.</strong> Where the app sends a string, send an object instead: in a JSON body, <code>"password": {"$ne": "x"}</code>; in a query string, <code>password[$ne]=x</code>. If a login suddenly succeeds, or a search returns more rows, the value reached the query as an operator.</li>
+<li><strong>Ask true and false questions.</strong> Compare <code>{"$regex": "^a"}</code> with <code>{"$regex": "^zzz"}</code>, or <code>{"$gt": ""}</code> with <code>{"$gt": "~"}</code>. Two different responses mean you have a boolean oracle.</li>
+<li><strong>Break the syntax.</strong> Where the app might build strings (<code>$where</code>, hand-made JSON), send <code>'</code>, <code>"</code> and <code>\</code>, and look for errors such as <code>SyntaxError</code> or <code>MongoServerError</code>.</li>
+<li><strong>Watch for type errors.</strong> A <code>CastError</code> or a 500 when you send an object shows that your object reached code that expected a string. That is not proof of injection, but it tells you where to look.</li>
+</ol>
+<p>Remember that a JSON body may be accepted even when the browser sends a form: try switching <code>Content-Type</code> to <code>application/json</code>.</p>
+<h3 id="syntax-injection-and-server-side-javascript">Syntax injection and server-side JavaScript</h3>
+<p>Most MongoDB code passes objects, but some code builds <strong>strings</strong>, and then the classic quote-based injection returns.</p>
+<p>The <code>$where</code> operator runs a JavaScript expression on the database server for every document:</p>
+<p>Vulnerable:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// user input inside JavaScript that MongoDB runs</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docs</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.find({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">$where</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">`this.ownerName == '${</span><span style="color: #E6EDF3">req.query.owner</span><span style="color: #A5D6FF">}'`</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>With <code>owner</code> set to <code>' || '1'=='1</code>, the expression becomes <code>this.ownerName == '' || '1'=='1'</code>, which is true for every document. Because it is real JavaScript, an attacker can also write a loop that keeps the database busy. MongoDB 8.0 deprecated <code>$where</code>, <code>$function</code> and <code>$accumulator</code>, and you can switch server-side JavaScript off completely with <code>security.javascriptEnabled: false</code> in the config file (or <code>--noscripting</code> on the command line).</p>
+<p>The same mistake appears when code builds a JSON string by hand and then parses it: a <code>"</code> in the input ends the value early, exactly like a <code>'</code> in SQL. Build objects in code, never JSON text.</p>
+<h2 id="fixing-nosql-injection">Fixing NoSQL injection</h2>
+<p>Use these layers together. The first two are the real fix.</p>
+<p><strong>1. Check the type.</strong> If a value must be a string, reject anything else before it reaches the query:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">newPassword</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.body;</span>
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">typeof</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'string'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">typeof</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'string'</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">||</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">typeof</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">newPassword</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'string'</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">400</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Invalid request'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p><code>String(token)</code> would also neutralise the object (it becomes <code>"[object Object]"</code>), but rejecting the request is clearer and shows up in your logs.</p>
+<p><strong>2. Validate the whole body with a schema.</strong> This checks types, formats and lengths in one place.</p>
+<p>Fixed (Node.js, zod 4):</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">z</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">require(</span><span style="color: #A5D6FF">'zod'</span><span style="color: #E6EDF3">);</span>
+
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ResetBody</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">z.object({</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">email</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">z.email(),</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">token</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">z.string().regex(</span><span style="color: #79C0FF">/^[a-f0-9]{64}$/</span><span style="color: #E6EDF3">),</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">newPassword</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">z.string().min(</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">).max(</span><span style="color: #A5D6FF">128</span><span style="color: #E6EDF3">),</span>
+<span style="color: #E6EDF3">});</span>
+
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">parsed</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">ResetBody.safeParse(req.body);</span>
+<span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">parsed.success)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.status(</span><span style="color: #A5D6FF">400</span><span style="color: #E6EDF3">).json({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">error</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'Invalid request'</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">email,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">token,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">newPassword</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">parsed.data;</span>
+</code></pre></div>
+
+<p>Joi does the same job (<code>Joi.string().hex().length(64)</code>). In Python, Pydantic rejects an object where a <code>str</code> is declared:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">from</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">pydantic</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">import</span> <span style="color: #E6EDF3">BaseModel,</span> <span style="color: #E6EDF3">Field</span>
+
+<span style="color: #FF7B72">class</span><span style="color: #6E7681"> </span><span style="color: #F0883E; font-weight: bold">ResetBody</span><span style="color: #E6EDF3">(BaseModel):</span>
+    <span style="color: #E6EDF3">email:</span> <span style="color: #E6EDF3">str</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Field(max_length</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">254</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">token:</span> <span style="color: #E6EDF3">str</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Field(pattern</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #79C0FF">r</span><span style="color: #A5D6FF">"^[a-f0-9]{64}$"</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">new_password:</span> <span style="color: #E6EDF3">str</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">Field(min_length</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">12</span><span style="color: #E6EDF3">,</span> <span style="color: #E6EDF3">max_length</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">128</span><span style="color: #E6EDF3">)</span>
+
+<span style="color: #E6EDF3">body</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">ResetBody</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">model_validate(request</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get_json())</span>   <span style="color: #8B949E; font-style: italic"># raises ValidationError for {"$ne": None}</span>
+</code></pre></div>
+
+<p><strong>3. Strip operators from input.</strong> The <code>mongo-sanitize</code> package removes keys that start with <code>$</code> from an object; <code>express-mongo-sanitize</code> is middleware that cleans <code>req.body</code>, <code>req.query</code>, <code>req.params</code> and headers. <code>express-mongo-sanitize</code> was written for Express 4 and has had no release since 2022, and Express 5 made <code>req.query</code> read-only, so test it with your Express version. Treat stripping as an extra layer: it changes the data silently instead of rejecting it.</p>
+<p><strong>4. Turn on Mongoose <code>sanitizeFilter</code> (Mongoose 6 and later).</strong> Mongoose then wraps any object it finds in a filter value in <code>$eq</code>, so the injected operator is compared as plain data and matches nothing:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">mongoose.set(</span><span style="color: #A5D6FF">'sanitizeFilter'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #E6EDF3">);</span>
+<span style="color: #8B949E; font-style: italic">// { resetToken: { $ne: null } } is sent as { resetToken: { $eq: { $ne: null } } }</span>
+
+<span style="color: #8B949E; font-style: italic">// for an operator you wrote yourself, mark it as trusted:</span>
+<span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.find({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">sizeBytes</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">mongoose.trusted({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">$gt</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1000000</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">})</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p><strong>5. Keep JavaScript out of the database.</strong> Do not use <code>$where</code> with input, and switch server-side JavaScript off if you do not need it.</p>
+<p><strong>6. Limit the damage.</strong> A database user with only the rights the app needs, and passwords stored as slow, salted hashes (Session 3), so that a leak is not a disaster.</p>
+<div class="admonition warning">
+<p class="admonition-title">Check what your library version supports</p>
+<p>nodejs-goof, the lab app, uses Mongoose 4.2.4 from 2015. <code>sanitizeFilter</code> does not exist there. Before you recommend a fix, check the library version in <code>package.json</code> and its documentation. In the lab you fix the bug with a type check.</p>
+</div>
+<h3 id="proving-the-fix">Proving the fix</h3>
+<p>The test for a NoSQL fix follows the same pattern as in module 02: the normal login still works, a wrong password still fails, and each operator object (<code>{"$ne": ...}</code>, <code>{"$gt": ""}</code>, <code>{"$regex": ".*"}</code>) is rejected. In the lab you read such a test, written with mocha and supertest, and work out which cases fail before the fix (red) and pass after it (green).</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05.6-Testing_for_NoSQL_Injection">OWASP WSTG: Testing for NoSQL Injection</a></li>
+<li><a href="https://mongoosejs.com/docs/migrating_to_6.html">Mongoose: sanitizeFilter and trusted()</a></li>
+<li><a href="https://www.mongodb.com/docs/manual/core/server-side-javascript/">MongoDB: Server-side JavaScript</a></li>
+<li><a href="https://cwe.mitre.org/data/definitions/943.html">CWE-943: Improper Neutralization of Special Elements in Data Query Logic</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#orms-safe-by-default-not-by-magic">ORMs: safe by default, not by magic</a></li><li class="l3"><a href="#what-it-looks-like-in-code">What it looks like in code</a></li><li class="l3"><a href="#when-the-client-chooses-the-filter">When the client chooses the filter</a></li><li class="l2"><a href="#nosql-injection">NoSQL injection</a></li><li class="l3"><a href="#how-mongodb-queries-look">How MongoDB queries look</a></li><li class="l3"><a href="#operator-injection">Operator injection</a></li><li class="l3"><a href="#how-a-request-becomes-an-object">How a request becomes an object</a></li><li class="l3"><a href="#how-testers-find-it">How testers find it</a></li><li class="l3"><a href="#syntax-injection-and-server-side-javascript">Syntax injection and server-side JavaScript</a></li><li class="l2"><a href="#fixing-nosql-injection">Fixing NoSQL injection</a></li><li class="l3"><a href="#proving-the-fix">Proving the fix</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

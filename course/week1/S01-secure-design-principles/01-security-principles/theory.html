@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security principles</title>
+<meta name="claude:search" content="Self-learning theory page of an application security course, session 1, module 01: Security principles. Learners read explanations, code examples and diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><p class="crumb"><b>Session 1</b> · Secure design principles · Module 01</p><h1>Security principles</h1><p class="meta"><span>Theory</span><span>About 35 min</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html" aria-current="page">Theory</a><a class="tab" href="assignment.html">Assignment</a><span class="grow"></span></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#meet-docshare">Meet DocShare</a></li><li class="l2"><a href="#what-does-secure-mean-the-cia-triad">What does "secure" mean? The CIA triad</a></li><li class="l2"><a href="#threat-vulnerability-risk">Threat, vulnerability, risk</a></li><li class="l2"><a href="#ten-principles-for-secure-design">Ten principles for secure design</a></li><li class="l3"><a href="#1-least-privilege">1. Least privilege</a></li><li class="l3"><a href="#2-defense-in-depth">2. Defense in depth</a></li><li class="l3"><a href="#3-fail-secure">3. Fail secure</a></li><li class="l3"><a href="#4-secure-defaults">4. Secure defaults</a></li><li class="l3"><a href="#5-separation-of-duties">5. Separation of duties</a></li><li class="l3"><a href="#6-minimize-the-attack-surface">6. Minimize the attack surface</a></li><li class="l3"><a href="#7-keep-it-simple">7. Keep it simple</a></li><li class="l3"><a href="#8-complete-mediation">8. Complete mediation</a></li><li class="l3"><a href="#9-no-security-by-obscurity">9. No security by obscurity</a></li><li class="l3"><a href="#10-zero-trust-and-trust-boundaries">10. Zero trust and trust boundaries</a></li><li class="l2"><a href="#using-the-principles-in-a-review">Using the principles in a review</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></details>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>What "secure" means for an application: the CIA triad, plus authenticity and non-repudiation</li>
+<li>The difference between a threat, a vulnerability and a risk</li>
+<li>Ten design principles that security engineers use every day, and what breaking each one looks like in real code</li>
+<li>How to turn the principles into questions you ask in a design or code review</li>
+</ul>
+<h2 id="meet-docshare">Meet DocShare</h2>
+<p>Throughout this session we will use one example app, so every idea has something concrete to stick to.</p>
+<p><strong>DocShare</strong> is a web app where employees upload documents and share them with colleagues or customers. It has:</p>
+<ul>
+<li>a login page and an API for upload, share and download</li>
+<li>an admin panel that support staff use to manage accounts</li>
+<li>a database for users, documents and share links</li>
+<li>file storage for the uploaded files</li>
+<li>a background worker that makes thumbnail previews</li>
+</ul>
+<p>You have probably built something like this before. As a developer, you ask: <em>"Does it work?"</em> As an AppSec engineer, you will learn to also ask: <em>"What happens if someone uses it in a way we did not plan?"</em> The principles in this module are the tools for that second question.</p>
+<h2 id="what-does-secure-mean-the-cia-triad">What does "secure" mean? The CIA triad</h2>
+<p>When people say a system is "secure", they usually mean it protects three things. Together they are called the <strong>CIA triad</strong>.</p>
+<figure><a href="files/cia-triad.svg" target="_blank" rel="noopener"><img src="files/cia-triad.svg" alt="The CIA triad with DocShare examples"></a><figcaption>The CIA triad with DocShare examples <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+<th>In DocShare</th>
+<th>How it breaks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Confidentiality</strong></td>
+<td>Only the right people can read the data</td>
+<td>Only people you shared a file with can open it</td>
+<td>A share link anyone can guess, so strangers read your contract</td>
+</tr>
+<tr>
+<td><strong>Integrity</strong></td>
+<td>Data is not changed by people who should not change it, and changes can be noticed</td>
+<td>Nobody can quietly replace the PDF you shared</td>
+<td>An API that lets any logged-in user overwrite any file</td>
+</tr>
+<tr>
+<td><strong>Availability</strong></td>
+<td>The system works when users need it</td>
+<td>You can open DocShare before your customer meeting</td>
+<td>One user uploads 50 GB of junk and the disk fills up</td>
+</tr>
+</tbody>
+</table></div>
+<p>An attacker wants the opposite of each one: <strong>disclosure</strong> (read what they should not), <strong>alteration</strong> (change what they should not) and <strong>denial</strong> (stop others from using the system).</p>
+<p>Two more properties matter a lot in applications:</p>
+<ul>
+<li><strong>Authenticity:</strong> you know <em>who or what</em> you are talking to. A login proves the user is Alice. A signed token proves the token came from your server and not from someone who wrote it by hand.</li>
+<li><strong>Non-repudiation:</strong> a user cannot later deny an action they took. If an admin deletes a customer folder and says <em>"it wasn't me"</em>, a log entry with their user ID, time and IP address settles it.</li>
+</ul>
+<blockquote>
+<p>Security is often a trade-off between these properties. Locking an account after 3 wrong passwords protects confidentiality, but an attacker can use it to lock out real users, which hurts availability. Good design finds the balance; you will see this again and again.</p>
+</blockquote>
+<h2 id="threat-vulnerability-risk">Threat, vulnerability, risk</h2>
+<p>These three words get mixed up all the time, even by experienced people. A house is a good way to keep them apart:</p>
+<ul>
+<li>A <strong>burglar</strong> in your area is a <strong>threat</strong>: someone who could cause harm.</li>
+<li>An <strong>unlocked back door</strong> is a <strong>vulnerability</strong>: a weakness the burglar can use.</li>
+<li>Your <strong>laptop and jewellery</strong> are the <strong>assets</strong>: what you want to protect.</li>
+<li>The <strong>risk</strong> is how likely the burglar is to come in through that door, multiplied by how bad it would be.</li>
+</ul>
+<p>Now the same idea in DocShare:</p>
+<figure><a href="files/threat-vulnerability-risk.svg" target="_blank" rel="noopener"><img src="files/threat-vulnerability-risk.svg" alt="Threat, vulnerability, asset, impact and risk"></a><figcaption>Threat, vulnerability, asset, impact and risk <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>A few more words you will hear:</p>
+<ul>
+<li><strong>Threat actor:</strong> the person or group behind a threat (outside attacker, malicious insider, bot, competitor).</li>
+<li><strong>Exploit:</strong> the actual method or code used to take advantage of a vulnerability.</li>
+<li><strong>Attack surface:</strong> all the places where an attacker can try to get in (more on this below).</li>
+</ul>
+<p>Why does this matter for you? Because <strong>you usually cannot remove the threat</strong>. You cannot stop attackers from existing. What you <em>can</em> do is remove vulnerabilities and reduce impact, and that lowers the risk. Most of your work as an AppSec engineer is exactly that. You will learn to score risk properly with CVSS (a standard severity score from 0 to 10) in Session 18.</p>
+<h2 id="ten-principles-for-secure-design">Ten principles for secure design</h2>
+<p>Security principles are rules of thumb that came out of decades of real breaches. They are not tied to a language or framework, so they work for any system you build or review.</p>
+<p>For each principle you will see the idea, how it looks in DocShare, and what breaking it looks like in code.</p>
+<h3 id="1-least-privilege">1. Least privilege</h3>
+<p><strong>The idea:</strong> every user, service and key gets only the access it needs, and only for as long as it needs it.</p>
+<p>Think of a hotel key card. It opens your room and the gym, not every room in the building. If you lose it, the damage is small.</p>
+<p>In DocShare, the team connected the app to the database with the owner account, because it was quick:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">-- What the team did: the app uses the database owner account</span>
+<span style="color: #8B949E; font-style: italic">-- DATABASE_URL=postgres://postgres:Passw0rd@db:5432/docshare</span>
+
+<span style="color: #8B949E; font-style: italic">-- What it should do: a role with only the rights the app needs</span>
+<span style="color: #FF7B72">CREATE</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">ROLE</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docshare_app</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">LOGIN</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">PASSWORD</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'stored-in-a-vault'</span><span style="color: #E6EDF3">;</span>
+<span style="color: #FF7B72">GRANT</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">SELECT</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">INSERT</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">UPDATE</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">ON</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">documents,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">shares</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">TO</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docshare_app;</span>
+<span style="color: #FF7B72">GRANT</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">SELECT</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">ON</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">users</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">TO</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">docshare_app;</span>
+<span style="color: #8B949E; font-style: italic">-- no DROP, no DELETE on users, no access to other databases</span>
+</code></pre></div>
+
+<p>Why does it matter? On its own, the owner account is not a hole. But on the day someone finds a SQL injection bug (input that the database runs as part of a query; Session 4), the attacker gets <em>everything the account can do</em>. With the owner account, that means reading every table, dropping them, and sometimes running commands on the server. With <code>docshare_app</code>, the same bug does far less damage.</p>
+<p>Least privilege applies everywhere:</p>
+<ul>
+<li>The thumbnail worker only needs to <strong>read</strong> files, so it should not have permission to delete them.</li>
+<li>An API token for a reporting script should be <strong>read-only</strong>.</li>
+<li>A support agent can reset passwords but should not be able to <strong>read</strong> customer documents.</li>
+</ul>
+<h3 id="2-defense-in-depth">2. Defense in depth</h3>
+<p><strong>The idea:</strong> use several independent layers of protection, so one failure does not become a breach.</p>
+<p>A castle does not rely only on its wall. It has a moat, a gate, guards and a keep. An attacker who gets past one layer still faces the next.</p>
+<p>Here is how DocShare should protect file uploads:</p>
+<figure><a href="files/defense-in-depth.svg" target="_blank" rel="noopener"><img src="files/defense-in-depth.svg" alt="Defense in depth for DocShare uploads"></a><figcaption>Defense in depth for DocShare uploads <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Notice that layer 1 (a check in the browser) is useless against an attacker, who simply sends the request with curl or Burp Suite (a tool that sits between the browser and the server and lets you change any request before it is sent; Session 2). That is fine, because the other layers do not depend on it. If a developer later introduces a bug in layer 2, layers 3 to 5 still limit what the attacker can do.</p>
+<p>Why is a web page with a script dangerous? If DocShare showed that file as a page, its script would run in the victim's browser as if DocShare had sent it, with the victim's logged-in session. This is called stored <strong>cross-site scripting (XSS)</strong>, and Session 6 covers it. Layers 3 and 4 stop it: the file is kept outside the web folder (the folder whose files the web server hands out directly by URL), and it is always sent as a download, so the browser saves it instead of running it.</p>
+<blockquote>
+<p>Layers must be <strong>independent</strong>. Two copies of the same file-name check, in two places, is not defense in depth: one trick beats both.</p>
+</blockquote>
+<h3 id="3-fail-secure">3. Fail secure</h3>
+<p><strong>The idea:</strong> when something goes wrong, the system should end up in a safe state. For access control, that means <em>deny</em>. This is also called <strong>fail closed</strong>. The opposite, <strong>fail open</strong>, means "if in doubt, let them in".</p>
+<p>Here is a real-looking piece of DocShare code. The permission check calls another service. What happens if that service is down?</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Fails OPEN: if the permission service is down, everyone can read everything</span>
+<span style="color: #FF7B72">boolean</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">canRead</span><span style="color: #E6EDF3">(User</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Document</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">doc)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">permissionService.check(user.getId(),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">doc.getId(),</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"read"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">e)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">log.warn(</span><span style="color: #A5D6FF">"Permission check failed"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">e);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">true</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// "we don't want to block users"</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>The developer had good intentions: don't annoy users during an outage. But an attacker who can make the permission service slow or crash (for example, by flooding it) now has access to every document.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Fails CLOSED: an error means "no"</span>
+<span style="color: #FF7B72">boolean</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">canRead</span><span style="color: #E6EDF3">(User</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">user,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Document</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">doc)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">try</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">permissionService.check(user.getId(),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">doc.getId(),</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"read"</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">catch</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(Exception</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">e)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">        </span><span style="color: #E6EDF3">log.error(</span><span style="color: #A5D6FF">"Permission check failed, denying access"</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">e);</span>
+<span style="color: #6E7681">        </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #79C0FF">false</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Users see an error for a few minutes instead of the company leaking data. Module 03 of this session goes deeper into error handling.</p>
+<h3 id="4-secure-defaults">4. Secure defaults</h3>
+<p><strong>The idea:</strong> the settings a system ships with should be the safe ones. Users or admins can choose less security on purpose, but they should never get it by accident.</p>
+<p>Most people never change defaults. So the default <em>is</em> the real setting for most of your users.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># Bad defaults: unsafe unless someone remembers to fix them</span>
+<span style="color: #E6EDF3">DEBUG</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">getenv(</span><span style="color: #A5D6FF">"DEBUG"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"true"</span><span style="color: #E6EDF3">)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">lower()</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #A5D6FF">"true"</span>
+<span style="color: #E6EDF3">SHARE_LINK_DEFAULTS</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"who_can_open"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">"anyone_with_link"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"expires_in_days"</span><span style="color: #E6EDF3">:</span> <span style="color: #79C0FF">None</span><span style="color: #E6EDF3">}</span>
+
+<span style="color: #8B949E; font-style: italic"># Secure defaults: safe unless someone turns safety off on purpose</span>
+<span style="color: #E6EDF3">DEBUG</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">os</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">getenv(</span><span style="color: #A5D6FF">"DEBUG"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"false"</span><span style="color: #E6EDF3">)</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">lower()</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #A5D6FF">"true"</span>
+<span style="color: #E6EDF3">SHARE_LINK_DEFAULTS</span> <span style="color: #FF7B72; font-weight: bold">=</span> <span style="color: #E6EDF3">{</span><span style="color: #A5D6FF">"who_can_open"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">"invited_people"</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">"expires_in_days"</span><span style="color: #E6EDF3">:</span> <span style="color: #A5D6FF">7</span><span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>In the first version, forgetting to set one environment variable in production turns on debug mode, which can show stack traces and configuration to anyone. And every new share link is public forever.</p>
+<p>Other examples: no default admin password (force a new one at first start), new accounts start with no permissions, cookies are <code>HttpOnly</code> (scripts in the page cannot read them) and <code>Secure</code> (sent only over HTTPS) by default (Session 2).</p>
+<h3 id="5-separation-of-duties">5. Separation of duties</h3>
+<p><strong>The idea:</strong> no single person or account should be able to complete a sensitive action alone.</p>
+<p>In a bank, the person who creates a large payment is not the person who approves it. That way, one dishonest or tricked employee cannot move money alone.</p>
+<p>In DocShare and in your team:</p>
+<ul>
+<li>A support agent can <strong>request</strong> an admin role for someone, but another admin must <strong>approve</strong> it. Nobody can approve their own request.</li>
+<li>A developer cannot merge their own pull request into <code>main</code>, which deploys to production. A second person must review it.</li>
+<li>The person who writes the payment export job is not the person who has the production database password.</li>
+</ul>
+<p>This principle is mostly about <strong>process and roles</strong>, so you will often find its violations in design documents and team workflows rather than in a single line of code.</p>
+<h3 id="6-minimize-the-attack-surface">6. Minimize the attack surface</h3>
+<p><strong>The idea:</strong> every feature, endpoint, port, parameter and library is a possible way in. Fewer of them means fewer things to defend.</p>
+<p>Look at what DocShare actually exposes in production:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Left over from development, still running in production</span>
+<span style="color: #E6EDF3">app.use(</span><span style="color: #A5D6FF">'/debug'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">debugRouter);</span><span style="color: #6E7681">        </span><span style="color: #8B949E; font-style: italic">// shows environment variables and config</span>
+<span style="color: #E6EDF3">app.use(</span><span style="color: #A5D6FF">'/api/v1'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">legacyApiRouter);</span><span style="color: #6E7681">   </span><span style="color: #8B949E; font-style: italic">// old API, no client uses it any more</span>
+<span style="color: #E6EDF3">app.use(</span><span style="color: #A5D6FF">'/admin'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">adminRouter);</span><span style="color: #6E7681">        </span><span style="color: #8B949E; font-style: italic">// reachable from the whole internet</span>
+</code></pre></div>
+
+<p>Each line is code that nobody tests or watches any more, but an attacker can still call. The fix is to remove what you do not use and limit who can reach the rest:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(process.env.NODE_ENV</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">'production'</span><span style="color: #E6EDF3">)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">app.use(</span><span style="color: #A5D6FF">'/debug'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">debugRouter);</span><span style="color: #6E7681">      </span><span style="color: #8B949E; font-style: italic">// development only</span>
+<span style="color: #E6EDF3">}</span>
+<span style="color: #8B949E; font-style: italic">// /api/v1 removed</span>
+<span style="color: #8B949E; font-style: italic">// the admin panel is served only on the internal network or behind a VPN</span>
+</code></pre></div>
+
+<p>The same thinking applies to dependencies (every npm or Maven package you add is code you trust), open ports, file upload features and verbose API responses that return more fields than the client needs.</p>
+<h3 id="7-keep-it-simple">7. Keep it simple</h3>
+<p><strong>The idea:</strong> complex security logic hides bugs. Simple, central, well-tested controls are safer than clever ones spread everywhere. (The textbook name is <strong>economy of mechanism</strong>.)</p>
+<p>DocShare has 40 API routes. At first, each route had its own copy-pasted permission check. Three of them were slightly different, and one route had no check at all. Nobody noticed for months.</p>
+<p>A simpler design puts the check in <strong>one place</strong> and reuses it:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// One reviewed, tested permission check, used by every route</span>
+<span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">authorize</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(action)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">allowed</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">permissions.isAllowed(req.user,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">action,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.params.id);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">allowed</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">?</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">next()</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">403</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">};</span>
+
+<span style="color: #E6EDF3">app.get(</span><span style="color: #A5D6FF">'/api/docs/:id'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">authorize(</span><span style="color: #A5D6FF">'read'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681">   </span><span style="color: #E6EDF3">getDoc);</span>
+<span style="color: #E6EDF3">app.put(</span><span style="color: #A5D6FF">'/api/docs/:id'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681">    </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">authorize(</span><span style="color: #A5D6FF">'write'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681">  </span><span style="color: #E6EDF3">updateDoc);</span>
+<span style="color: #E6EDF3">app.</span><span style="color: #FF7B72; font-weight: bold">delete</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'/api/docs/:id'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">authorize(</span><span style="color: #A5D6FF">'delete'</span><span style="color: #E6EDF3">),</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">deleteDoc);</span>
+</code></pre></div>
+
+<p>Keeping it simple also means: use proven libraries for hard problems (password hashing, crypto, authentication) instead of writing your own.</p>
+<h3 id="8-complete-mediation">8. Complete mediation</h3>
+<p><strong>The idea:</strong> check access on <strong>every</strong> request, on the <strong>server</strong>, every time. Do not trust that an earlier check, a cached answer or the user interface has already done it.</p>
+<p>This is one of the most common mistakes developers make. The frontend hides a button, and everyone assumes the action is protected:</p>
+<figure><a href="files/hidden-button-vs-api.svg" target="_blank" rel="noopener"><img src="files/hidden-button-vs-api.svg" alt="A hidden button does not protect the API"></a><figcaption>A hidden button does not protect the API <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Here is the code behind that picture:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic">// Frontend (React): only the owner sees the Delete button</span>
+<span style="color: #E6EDF3">{doc.ownerId</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">===</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">currentUser.id</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&amp;&amp;</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #E6EDF3">button</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">onClick</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #E6EDF3">{remove}</span><span style="color: #FF7B72; font-weight: bold">&gt;</span><span style="color: #E6EDF3">Delete</span><span style="color: #FF7B72; font-weight: bold">&lt;</span><span style="color: #F85149">/button&gt;}</span>
+
+<span style="color: #8B949E; font-style: italic">// Backend: assumes only owners will ever call this route</span>
+<span style="color: #E6EDF3">app.</span><span style="color: #FF7B72; font-weight: bold">delete</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'/api/docs/:id'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.deleteOne({</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">_id</span><span style="color: #FF7B72; font-weight: bold">:</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">req.params.id</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">});</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">204</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>Bob does not need the button. He sends the request himself with curl or Burp Suite. The fix is a check on the server, for this user and this document:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #E6EDF3">app.</span><span style="color: #FF7B72; font-weight: bold">delete</span><span style="color: #E6EDF3">(</span><span style="color: #A5D6FF">'/api/docs/:id'</span><span style="color: #E6EDF3">,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">requireLogin,</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">async</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(req,</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res)</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">=&gt;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">const</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">doc</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">Doc.findById(req.params.id);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(</span><span style="color: #FF7B72; font-weight: bold">!</span><span style="color: #E6EDF3">doc)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">404</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">if</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">(String(doc.ownerId)</span><span style="color: #6E7681"> </span><span style="color: #FF7B72; font-weight: bold">!==</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">String(req.user.id))</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">return</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">403</span><span style="color: #E6EDF3">);</span>
+<span style="color: #6E7681">  </span><span style="color: #FF7B72">await</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">doc.deleteOne();</span>
+<span style="color: #6E7681">  </span><span style="color: #E6EDF3">res.sendStatus(</span><span style="color: #A5D6FF">204</span><span style="color: #E6EDF3">);</span>
+<span style="color: #E6EDF3">});</span>
+</code></pre></div>
+
+<p>This bug class has a name, <strong>broken access control</strong>, and it is number 1 in the OWASP Top 10. You will attack and fix it properly in Session 8.</p>
+<h3 id="9-no-security-by-obscurity">9. No security by obscurity</h3>
+<p><strong>The idea:</strong> a system should stay secure even if the attacker knows exactly how it works. Secrets belong in <strong>keys and passwords</strong>, not in hidden designs. (The textbook name is <strong>open design</strong>.)</p>
+<p>The DocShare team built an internal metrics page and protected it like this: <em>"We put it at <code>/m3tr1cs-internal</code> and didn't link it anywhere, so nobody will find it."</em> There is no login on that page.</p>
+<p>Hidden URLs leak in many ways:</p>
+<ul>
+<li>the URL is in the JavaScript bundle that every visitor downloads</li>
+<li>it ends up in browser history, proxy logs and the <code>Referer</code> header</li>
+<li>a colleague pastes it into a chat or a ticket</li>
+<li>attackers run tools that guess thousands of common paths per minute</li>
+</ul>
+<p>The fix is a real control: require login and check the user's role. Hiding the URL can stay as an <em>extra</em> layer, but never as the only one.</p>
+<p>The same rule applies to cryptography (Session 3): the algorithm, such as AES, is public; only the key is secret. If your security breaks when someone reads your source code, it was never secure.</p>
+<h3 id="10-zero-trust-and-trust-boundaries">10. Zero trust and trust boundaries</h3>
+<p><strong>The idea:</strong> never trust a request because of where it comes from. Verify who is calling and check the data, every time it crosses a <strong>trust boundary</strong>.</p>
+<p>A <strong>trust boundary</strong> is a line where data or requests move from a less trusted place to a more trusted one. Here are DocShare's boundaries:</p>
+<figure><a href="files/docshare-trust-boundaries.svg" target="_blank" rel="noopener"><img src="files/docshare-trust-boundaries.svg" alt="DocShare components and trust boundaries"></a><figcaption>DocShare components and trust boundaries <span class="zoom">(tap to open full size)</span></figcaption></figure>
+<p>Everything that arrives from the internet is under the attacker's control, even if your own frontend sent it: form fields, JSON bodies, query parameters, headers, cookies, hidden fields and file names. Look at this endpoint:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># Bad: the role comes from a header that the browser sends</span>
+<span style="color: #D2A8FF; font-weight: bold">@app</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">post(</span><span style="color: #A5D6FF">"/api/users/&lt;int:user_id&gt;/disable"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">disable_user</span><span style="color: #E6EDF3">(user_id):</span>
+    <span style="color: #FF7B72">if</span> <span style="color: #E6EDF3">request</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">headers</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">get(</span><span style="color: #A5D6FF">"X-User-Role"</span><span style="color: #E6EDF3">)</span> <span style="color: #FF7B72; font-weight: bold">==</span> <span style="color: #A5D6FF">"admin"</span><span style="color: #E6EDF3">:</span>
+        <span style="color: #E6EDF3">users</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">disable(user_id)</span>
+        <span style="color: #FF7B72">return</span> <span style="color: #A5D6FF">""</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">204</span>
+    <span style="color: #E6EDF3">abort(</span><span style="color: #A5D6FF">403</span><span style="color: #E6EDF3">)</span>
+</code></pre></div>
+
+<p>Any user can add <code>X-User-Role: admin</code> to their request and disable other accounts. The role must come from data the server controls:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># Good: the role comes from the server-side session, loaded from our database</span>
+<span style="color: #D2A8FF; font-weight: bold">@app</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">post(</span><span style="color: #A5D6FF">"/api/users/&lt;int:user_id&gt;/disable"</span><span style="color: #E6EDF3">)</span>
+<span style="color: #D2A8FF; font-weight: bold">@login_required</span>
+<span style="color: #FF7B72">def</span><span style="color: #6E7681"> </span><span style="color: #D2A8FF; font-weight: bold">disable_user</span><span style="color: #E6EDF3">(user_id):</span>
+    <span style="color: #FF7B72">if</span> <span style="color: #E6EDF3">current_user</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">role</span> <span style="color: #FF7B72; font-weight: bold">!=</span> <span style="color: #A5D6FF">"admin"</span><span style="color: #E6EDF3">:</span>
+        <span style="color: #E6EDF3">abort(</span><span style="color: #A5D6FF">403</span><span style="color: #E6EDF3">)</span>
+    <span style="color: #E6EDF3">users</span><span style="color: #FF7B72; font-weight: bold">.</span><span style="color: #E6EDF3">disable(user_id)</span>
+    <span style="color: #FF7B72">return</span> <span style="color: #A5D6FF">""</span><span style="color: #E6EDF3">,</span> <span style="color: #A5D6FF">204</span>
+</code></pre></div>
+
+<p><strong>Zero trust</strong> takes this one step further: being "inside" the network is not proof of anything either. The thumbnail worker should authenticate to file storage with its own limited credentials, and internal services should check each other, because an attacker who gets into one internal service should not get the rest for free.</p>
+<h2 id="using-the-principles-in-a-review">Using the principles in a review</h2>
+<p>When you review a design or a pull request, turn each principle into a question:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Question to ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Least privilege</td>
+<td>Does this user, service or token have more access than it needs?</td>
+</tr>
+<tr>
+<td>Defense in depth</td>
+<td>If this one control fails, what else stops the attacker?</td>
+</tr>
+<tr>
+<td>Fail secure</td>
+<td>What happens when this call throws an error or times out?</td>
+</tr>
+<tr>
+<td>Secure defaults</td>
+<td>What do users get if nobody changes any setting?</td>
+</tr>
+<tr>
+<td>Separation of duties</td>
+<td>Can one person do this sensitive action alone?</td>
+</tr>
+<tr>
+<td>Minimize attack surface</td>
+<td>Is this endpoint, feature or package really needed in production?</td>
+</tr>
+<tr>
+<td>Keep it simple</td>
+<td>Is the security logic in one place, or copied around?</td>
+</tr>
+<tr>
+<td>Complete mediation</td>
+<td>Is access checked on the server, on every request?</td>
+</tr>
+<tr>
+<td>No security by obscurity</td>
+<td>Would this still be safe if the attacker read our code?</td>
+</tr>
+<tr>
+<td>Zero trust</td>
+<td>Which data here comes from the user, and do we check it?</td>
+</tr>
+</tbody>
+</table></div>
+<p>You will use this table in module 05, when you review the full DocShare design.</p>
+<h2 id="read-more">Read more</h2>
+<ul>
+<li><a href="https://devguide.owasp.org/">OWASP Developer Guide</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a></li>
+<li><a href="https://www.cisa.gov/securebydesign">CISA Secure by Design</a></li>
+</ul>
+<div class="next"><span>Done reading? Put it into practice.</span><a class="btn go" href="assignment.html">Go to the assignment</a></div>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#what-you-will-learn">What you will learn</a></li><li class="l2"><a href="#meet-docshare">Meet DocShare</a></li><li class="l2"><a href="#what-does-secure-mean-the-cia-triad">What does "secure" mean? The CIA triad</a></li><li class="l2"><a href="#threat-vulnerability-risk">Threat, vulnerability, risk</a></li><li class="l2"><a href="#ten-principles-for-secure-design">Ten principles for secure design</a></li><li class="l3"><a href="#1-least-privilege">1. Least privilege</a></li><li class="l3"><a href="#2-defense-in-depth">2. Defense in depth</a></li><li class="l3"><a href="#3-fail-secure">3. Fail secure</a></li><li class="l3"><a href="#4-secure-defaults">4. Secure defaults</a></li><li class="l3"><a href="#5-separation-of-duties">5. Separation of duties</a></li><li class="l3"><a href="#6-minimize-the-attack-surface">6. Minimize the attack surface</a></li><li class="l3"><a href="#7-keep-it-simple">7. Keep it simple</a></li><li class="l3"><a href="#8-complete-mediation">8. Complete mediation</a></li><li class="l3"><a href="#9-no-security-by-obscurity">9. No security by obscurity</a></li><li class="l3"><a href="#10-zero-trust-and-trust-boundaries">10. Zero trust and trust boundaries</a></li><li class="l2"><a href="#using-the-principles-in-a-review">Using the principles in a review</a></li><li class="l2"><a href="#read-more">Read more</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>

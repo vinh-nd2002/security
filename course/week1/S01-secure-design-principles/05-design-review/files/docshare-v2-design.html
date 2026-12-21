@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocShare v2: design overview (draft)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f5f9; color: #1e293b; font: 16px/1.6 Inter, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .page { max-width: 880px; margin: 24px auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 28px 36px 40px; }
+  .status { display: inline-block; background: #ffedd5; color: #9a3412; border: 1px solid #ea580c; border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 700; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 12px 0 4px; }
+  .meta { color: #475569; font-size: 14px; margin: 0 0 20px; }
+  h2 { font-size: 21px; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p, li { max-width: 74ch; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code { font: 14px/1.4 "JetBrains Mono", Consolas, Menlo, monospace; background: #f1f5f9; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+  figure { margin: 16px 0; }
+  figure img { width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  figcaption { font-size: 13px; color: #475569; margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; padding: 6px 8px; }
+  th { background: #f8fafc; }
+  a { color: #1d4ed8; }
+  @media (max-width: 600px) { .page { margin: 0; border-radius: 0; padding: 18px 16px 28px; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<span class="status">Draft for security review</span>
+<h1>DocShare v2: design overview</h1>
+<p class="meta">Platform team · 28 November 2026 · Planned release: February 2027</p>
+
+<h2>1. Goal</h2>
+<p>DocShare v2 moves the app to a cloud provider, lets users share files with people outside the company, gives support staff a new admin panel, and makes thumbnails in the background. This page describes the design. Three code samples show how key parts are built.</p>
+
+<h2>2. Architecture</h2>
+<figure>
+  <img src="docshare-v2-architecture.svg" alt="DocShare v2 architecture">
+  <figcaption>Figure 1. DocShare v2 components. Arrows show who calls whom.</figcaption>
+</figure>
+
+<h2>3. How it works</h2>
+
+<h3>3.1 Login and sessions</h3>
+<ul>
+  <li>One login form for customers, employees and support staff: email and password.</li>
+  <li>Passwords are hashed with Argon2id.</li>
+  <li>After 5 failed logins for one account within 15 minutes, that account is locked for 15 minutes.</li>
+  <li>The session cookie is <code>HttpOnly; Secure; SameSite=Lax</code> (page scripts cannot read it, it is sent only over HTTPS, and the browser leaves it off most requests that other websites start, which blocks most CSRF) and expires after 8 hours.</li>
+  <li>Multi-factor authentication is planned for v3.</li>
+</ul>
+
+<h3>3.2 Upload</h3>
+<ul>
+  <li><code>POST /api/files</code> accepts files up to 200 MB.</li>
+  <li>The API sends each new file to the virus scanner. If the scanner does not answer within 5 seconds, the file is saved with <code>scan_status = "skipped"</code> and is available at once, so that uploads never feel slow.</li>
+  <li>Files are stored in the bucket <code>docshare-files</code> under a random storage key. File IDs in the database are sequential numbers (1, 2, 3 ...).</li>
+  <li>The API then puts a thumbnail job on the queue.</li>
+</ul>
+
+<h3>3.3 Download</h3>
+<ul>
+  <li><code>GET /api/files/:id/download</code> streams the file from storage to the browser as an attachment. Code sample: <a href="v2-download.js">v2-download.js</a>.</li>
+</ul>
+
+<h3>3.4 Share links</h3>
+<ul>
+  <li>The owner of a file can create a share link of the form <code>https://docshare.example/s/&lt;token&gt;</code>. Code sample: <a href="v2-share.js">v2-share.js</a>.</li>
+  <li>A new link is open to "anyone with the link" unless the owner picks "people in my company". Links do not expire unless the owner sets a date.</li>
+  <li>Links keep working after the account that created them is disabled, so that customers are not cut off when an employee leaves.</li>
+  <li>Owners can turn off a link on the file page.</li>
+</ul>
+
+<h3>3.5 Admin panel</h3>
+<ul>
+  <li>Support staff use the admin panel at <code>https://admin.docshare.example</code>. It is open to the internet, because many support staff work from home. They sign in on the same login form as everyone else.</li>
+  <li>The admin panel calls the <code>/admin/*</code> routes of the API. Users with the role <code>support</code> can search users, reset a user's password, disable an account, export all users (name, email, role, last login) to CSV, and change any user's role, including their own. Role changes are open to all support staff so that temporary admin rights can be given quickly.</li>
+</ul>
+
+<h3>3.6 Thumbnail worker</h3>
+<ul>
+  <li>A Python worker takes jobs from the queue, reads the original file from storage, makes a thumbnail with ImageMagick, and writes the thumbnail back to the bucket.</li>
+  <li>It runs on the base image <code>docshare/worker-base:2016.04</code> (ImageMagick 6.9.2). The image has worked well, so the team has not rebuilt it.</li>
+  <li>To keep things simple, the worker uses the same storage key as the API. That key has the policy <code>storage-admin</code>: every action on every bucket in the cloud account. The key is in the worker's config file. Code sample: <a href="v2-worker-config.yaml">v2-worker-config.yaml</a>.</li>
+  <li>When a thumbnail is ready, the worker calls <code>POST /internal/thumbnails/:fileId</code> on the API with the thumbnail's storage key. Routes under <code>/internal/</code> need no login, because only the worker calls them.</li>
+</ul>
+
+<h3>3.7 Logging and errors</h3>
+<ul>
+  <li>The API logs every request at level INFO with the method, the full URL, all request headers and the response time. Logs go to the central OpenSearch cluster and are kept for 1 year. All 60 engineers can search them, which helps with support tickets.</li>
+  <li>Admin panel actions are logged like any other request.</li>
+  <li>Unexpected errors go to one global error handler. It logs the details with a reference ID and returns <code>{"error": "Something went wrong.", "reference": "&lt;id&gt;"}</code>.</li>
+</ul>
+
+<h2>4. Already in place</h2>
+<ul>
+  <li>HTTPS everywhere. Plain HTTP requests are redirected to HTTPS.</li>
+  <li>All database access goes through the ORM, with parameterised queries.</li>
+  <li>The API's database account can read and write the DocShare tables only. It cannot drop tables or read other databases.</li>
+  <li>Uploaded files are stored outside any web folder and always downloaded as attachments, never shown as pages.</li>
+  <li>Daily encrypted backups of the database and the bucket.</li>
+</ul>
+
+<h2>5. Code samples</h2>
+<table>
+  <tr><th>File</th><th>What it shows</th></tr>
+  <tr><td><a href="v2-download.js">v2-download.js</a></td><td>API route: download a file</td></tr>
+  <tr><td><a href="v2-share.js">v2-share.js</a></td><td>API route: create a share link</td></tr>
+  <tr><td><a href="v2-worker-config.yaml">v2-worker-config.yaml</a></td><td>Thumbnail worker configuration, as committed to Git</td></tr>
+</table>
+
+</div>
+</body>
+</html>

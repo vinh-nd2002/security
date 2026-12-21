@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 460" width="940" height="460" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-hsts-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-hsts-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-hsts-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="460" fill="#ffffff"/>
+
+  <!-- ===== Lane 1: without HSTS ===== -->
+  <rect x="10" y="14" width="920" height="200" rx="14" fill="#fef2f2"/>
+  <text x="30" y="42" font-size="17" font-weight="700" fill="#991b1b">Without HSTS</text>
+
+  <rect x="30" y="66" width="180" height="84" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="120" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Amy types</text>
+  <text x="120" y="124" text-anchor="middle" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">shop.example.com</text>
+
+  <rect x="360" y="60" width="220" height="96" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="470" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Attacker on cafe Wi-Fi</text>
+  <text x="470" y="112" text-anchor="middle" font-size="13" fill="#334155">answers Amy in plain HTTP</text>
+  <text x="470" y="132" text-anchor="middle" font-size="13" fill="#334155">and reads her password</text>
+
+  <rect x="730" y="66" width="180" height="84" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="820" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">The real shop</text>
+  <text x="820" y="122" text-anchor="middle" font-size="13" fill="#475569">HTTPS only</text>
+
+  <line x1="212" y1="108" x2="356" y2="108" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-hsts-r)"/>
+  <text x="284" y="96" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#dc2626">http://</text>
+  <line x1="582" y1="108" x2="726" y2="108" stroke="#475569" stroke-width="2" marker-end="url(#arr-hsts-k)"/>
+  <text x="654" y="96" text-anchor="middle" font-size="13" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#475569">https://</text>
+
+  <text x="470" y="190" text-anchor="middle" font-size="14" fill="#991b1b">The first request leaves as http://, so it is caught before the shop can redirect to HTTPS.</text>
+
+  <!-- ===== Lane 2: with HSTS ===== -->
+  <rect x="10" y="232" width="920" height="214" rx="14" fill="#f0fdf4"/>
+  <text x="30" y="260" font-size="17" font-weight="700" fill="#166534">With HSTS (Amy visited the shop before)</text>
+
+  <rect x="30" y="282" width="180" height="84" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="120" y="314" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">Browser remembers</text>
+  <text x="120" y="338" text-anchor="middle" font-size="13" fill="#334155">"HTTPS only, 1 year"</text>
+
+  <rect x="730" y="282" width="180" height="84" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="820" y="314" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">The real shop</text>
+  <text x="820" y="338" text-anchor="middle" font-size="13" fill="#475569">HTTPS only</text>
+
+  <line x1="212" y1="324" x2="726" y2="324" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-hsts-g)"/>
+  <text x="470" y="312" text-anchor="middle" font-size="13" fill="#166534"><tspan font-family="JetBrains Mono, Consolas, Menlo, monospace">https://</tspan> from the first byte: the browser upgrades it itself</text>
+
+  <rect x="370" y="350" width="200" height="56" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="470" y="374" text-anchor="middle" font-size="13" fill="#475569">Attacker on cafe Wi-Fi</text>
+  <text x="470" y="394" text-anchor="middle" font-size="13" fill="#475569">sees only encrypted bytes</text>
+
+  <text x="470" y="432" text-anchor="middle" font-size="14" fill="#166534">The rule came from a Strict-Transport-Security header on an earlier HTTPS response.</text>
+</svg>

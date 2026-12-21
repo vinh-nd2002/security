@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 600" width="860" height="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="860" height="600" fill="#ffffff"/>
+
+  <!-- triangle -->
+  <polygon points="430,110 190,430 670,430" fill="#eff6ff" stroke="#93c5fd" stroke-width="3"/>
+  <text x="430" y="320" text-anchor="middle" font-size="17" fill="#334155">A secure DocShare</text>
+  <text x="430" y="343" text-anchor="middle" font-size="17" fill="#334155">keeps all three</text>
+
+  <!-- corners -->
+  <circle cx="430" cy="110" r="46" fill="#2563eb"/>
+  <text x="430" y="121" text-anchor="middle" font-size="32" font-weight="700" fill="#ffffff">C</text>
+  <circle cx="190" cy="430" r="46" fill="#2563eb"/>
+  <text x="190" y="441" text-anchor="middle" font-size="32" font-weight="700" fill="#ffffff">I</text>
+  <circle cx="670" cy="430" r="46" fill="#2563eb"/>
+  <text x="670" y="441" text-anchor="middle" font-size="32" font-weight="700" fill="#ffffff">A</text>
+
+  <!-- C caption -->
+  <text x="495" y="66" font-size="19" font-weight="700" fill="#1e293b">Confidentiality</text>
+  <text x="495" y="90" font-size="15" fill="#334155">Only the people you share a file</text>
+  <text x="495" y="110" font-size="15" fill="#334155">with can open it.</text>
+  <text x="495" y="136" font-size="15" font-weight="600" fill="#dc2626">Attacker's goal: disclosure</text>
+  <text x="495" y="156" font-size="14" fill="#dc2626">(read files they should not see)</text>
+
+  <!-- I caption -->
+  <text x="190" y="508" text-anchor="middle" font-size="19" font-weight="700" fill="#1e293b">Integrity</text>
+  <text x="190" y="532" text-anchor="middle" font-size="15" fill="#334155">No one can secretly change</text>
+  <text x="190" y="552" text-anchor="middle" font-size="15" fill="#334155">your file or its settings.</text>
+  <text x="190" y="578" text-anchor="middle" font-size="15" font-weight="600" fill="#dc2626">Attacker's goal: alteration</text>
+
+  <!-- A caption -->
+  <text x="670" y="508" text-anchor="middle" font-size="19" font-weight="700" fill="#1e293b">Availability</text>
+  <text x="670" y="532" text-anchor="middle" font-size="15" fill="#334155">DocShare works when</text>
+  <text x="670" y="552" text-anchor="middle" font-size="15" fill="#334155">you need it.</text>
+  <text x="670" y="578" text-anchor="middle" font-size="15" font-weight="600" fill="#dc2626">Attacker's goal: denial (outage)</text>
+</svg>

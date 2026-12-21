@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 440" width="940" height="440" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="940" height="440" fill="#ffffff"/>
+
+  <!-- attacker -->
+  <rect x="15" y="150" width="150" height="110" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="90" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#991b1b">Attacker uploads</text>
+  <text x="90" y="204" text-anchor="middle" font-size="14" fill="#334155">a web page with</text>
+  <text x="90" y="222" text-anchor="middle" font-size="14" fill="#334155">a script, renamed</text>
+  <text x="90" y="240" text-anchor="middle" font-size="14" font-family="JetBrains Mono, Consolas, Menlo, monospace" fill="#1e293b">invoice.pdf</text>
+
+  <!-- layers -->
+  <g font-size="14" text-anchor="middle">
+    <!-- L1 broken -->
+    <rect x="195" y="40" width="130" height="290" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="260" y="70" font-weight="700" fill="#475569">Layer 1</text>
+    <text x="260" y="94" fill="#334155">Browser checks</text>
+    <text x="260" y="112" fill="#334155">the file name</text>
+    <text x="260" y="300" font-size="13" font-weight="600" fill="#dc2626">Skipped: attacker</text>
+    <text x="260" y="318" font-size="13" font-weight="600" fill="#dc2626">calls the API itself</text>
+
+    <!-- L2 stops it -->
+    <rect x="345" y="40" width="130" height="290" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+    <text x="410" y="70" font-weight="700" fill="#166534">Layer 2</text>
+    <text x="410" y="94" fill="#334155">Server checks the</text>
+    <text x="410" y="112" fill="#334155">real file type</text>
+    <text x="410" y="130" fill="#334155">and size</text>
+    <text x="410" y="300" font-size="13" font-weight="700" fill="#166534">Stops it here</text>
+
+    <!-- backup layers -->
+    <rect x="495" y="40" width="130" height="290" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+    <text x="560" y="70" font-weight="700" fill="#1e40af">Layer 3</text>
+    <text x="560" y="94" fill="#334155">Random name,</text>
+    <text x="560" y="112" fill="#334155">stored outside</text>
+    <text x="560" y="130" fill="#334155">the web folder</text>
+
+    <rect x="645" y="40" width="130" height="290" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+    <text x="710" y="70" font-weight="700" fill="#1e40af">Layer 4</text>
+    <text x="710" y="94" fill="#334155">Sent back as a</text>
+    <text x="710" y="112" fill="#334155">download, never</text>
+    <text x="710" y="130" fill="#334155">shown as a page</text>
+
+    <rect x="795" y="40" width="130" height="290" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+    <text x="860" y="70" font-weight="700" fill="#1e40af">Layer 5</text>
+    <text x="860" y="94" fill="#334155">Rejected uploads</text>
+    <text x="860" y="112" fill="#334155">are logged and</text>
+    <text x="860" y="130" fill="#334155">raise an alert</text>
+  </g>
+
+  <!-- attack path -->
+  <line x1="167" y1="205" x2="395" y2="205" stroke="#dc2626" stroke-width="3" marker-end="url(#red)"/>
+  <!-- stop sign -->
+  <circle cx="420" cy="205" r="20" fill="#16a34a"/>
+  <rect x="408" y="201" width="24" height="8" fill="#ffffff"/>
+
+  <!-- backup note -->
+  <path d="M500,342 L500,352 L920,352 L920,342" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="710" y="374" text-anchor="middle" font-size="14" font-style="italic" fill="#1e40af">Backup layers: if layer 2 had a bug, these still limit the damage</text>
+
+  <text x="470" y="420" text-anchor="middle" font-size="16" fill="#0f172a">Each layer works on its own. One failure is not a breach.</text>
+</svg>

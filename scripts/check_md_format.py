@@ -362,10 +362,21 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
     name = fp.name
     is_overview = name in ("00_tong_quan.md", "01_tong_quan.md")
     is_labs = name.endswith("_labs.md")
-    is_vuln_lesson = "/output/02_app_vulnerabilities/" in posix and not is_overview and not is_labs
+    is_vuln_lesson = (
+        any(
+            seg in posix
+            for seg in (
+                "/output/02_app_vulnerabilities/",
+                "/output/week_01_foundations/S04_injection/",
+                "/output/week_02_web_vulnerabilities/",
+            )
+        )
+        and not is_overview
+        and not is_labs
+    )
 
     in_fence = in_math = in_table = in_alert = prev_alert_end = False
-    fence_ticks = fence_ln = math_ln = blank_run = table_cols = 0
+    fence_ticks = fence_ln = math_ln = blank_run = table_cols = details_depth = 0
     fence_lang = ""
     fence_buf: List[str] = []
     math_buf: List[str] = []
@@ -393,7 +404,7 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
                     issues.extend(validate_json(fp, fence_ln, fence_buf))
                 elif fence_lang in ("yaml", "yml") and not is_skill:
                     issues.extend(validate_yaml_text(fp, fence_ln, fence_buf))
-                if is_labs and not is_skill and fence_lang in ("bash", "sh", "zsh", "shell", "http"):
+                if (is_labs or "/output/" in posix) and not is_skill and fence_lang in ("bash", "sh", "zsh", "shell", "http"):
                     for bi, bl in enumerate(fence_buf):
                         if not bl.strip().startswith("#"):
                             issues.extend(validate_lab_ethical_line(fp, fence_ln + 1 + bi, bl))
@@ -461,6 +472,16 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
 
         spans, masked, sp_issues = extract_code_spans(raw, fp, ln)
         issues.extend(sp_issues)
+        if not is_skill:
+            if re.search(r"<\s*details\b", masked, re.I):
+                details_depth += len(re.findall(r"<\s*details\b", masked, re.I))
+            if re.search(r"<\s*/\s*details\s*>", masked, re.I):
+                details_depth -= len(re.findall(r"<\s*/\s*details\s*>", masked, re.I))
+                if details_depth < 0:
+                    add(issues, fp, ln, "MD_UNBALANCED_DETAILS", "Thẻ đóng </details> không có thẻ mở <details> tương ứng.", snippet=s)
+                    details_depth = 0
+            if re.search(r"<\s*summary\b", masked, re.I) and details_depth <= 0:
+                add(issues, fp, ln, "MD_SUMMARY_OUTSIDE_DETAILS", "Thẻ <summary> phải nằm bên trong cặp thẻ <details>.", snippet=s)
         for ct in spans:
             if not ct:
                 add(issues, fp, ln, "INLINE_CODE_EMPTY", "Inline code rỗng.")
@@ -515,6 +536,8 @@ def validate_file(fp: Path, strict: bool = False) -> Tuple[List[Issue], List[Tup
         add(issues, fp, fence_ln, "MD_UNCLOSED_FENCE", "Khối code chưa được đóng trước cuối file.")
     if in_math:
         add(issues, fp, math_ln, "MATH_UNCLOSED_DISPLAY", "Khối $$ chưa được đóng trước cuối file.")
+    if details_depth > 0:
+        add(issues, fp, len(lines), "MD_UNBALANCED_DETAILS", f"Thiếu {details_depth} thẻ đóng </details> trước cuối file.")
     if is_labs and not is_skill:
         issues.extend(validate_labs(fp, lines))
     if is_vuln_lesson and has_code_blocks < 2:
@@ -582,7 +605,13 @@ def collect_files(targets: Iterable[str], include_yaml: bool = True) -> List[Pat
             out.append(p)
         elif p.is_dir():
             for f in sorted(p.rglob("*")):
-                if f.is_file() and f.suffix.lower() in exts and ".git" not in f.parts and "node_modules" not in f.parts:
+                if (
+                    f.is_file()
+                    and f.suffix.lower() in exts
+                    and ".git" not in f.parts
+                    and "node_modules" not in f.parts
+                    and not any(re.match(r"^S\d{2}-", part) for part in f.parts)
+                ):
                     out.append(f)
         else:
             print(f"Bỏ qua đường dẫn không hợp lệ: {t}", file=sys.stderr)

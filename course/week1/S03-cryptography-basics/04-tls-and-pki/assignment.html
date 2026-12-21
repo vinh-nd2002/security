@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit a weak TLS server</title>
+<meta name="claude:search" content="Self-learning assignment page of an application security course, session 3, module 04: Audit a weak TLS server. Learners answer questions in the page and export their answers to a Markdown file.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1622);--ink:light-dark(#141d2b,#e4eaf2);--muted:light-dark(#4a5768,#a7b3c4);--band:#141d2b;--band-ink:#e4eaf2;--acc:#9fef00;--acc-ink:#141d2b;--link:light-dark(#1f6feb,#7cb7ff);--soft:light-dark(#f2f5f9,#172131);--line:light-dark(#d9e0e8,#2a3647);--warn:light-dark(#fff4d6,#33290f);--warn-line:#e0a800;--tip:light-dark(#e9f9d8,#1b2a12);--tip-line:#5fa800;--note:light-dark(#e6f0ff,#14233b);--note-line:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:break-word}html{scroll-padding-top:64px}
+a{color:var(--link)}
+header{background:var(--band);color:var(--band-ink);padding:36px 20px 28px}
+header .in,main,.bar .in{max-width:860px;margin:0 auto}
+header .crumb{margin:0 0 8px;font-size:14px;color:#a7b3c4}
+header .crumb b{color:var(--acc);font-weight:600}
+header h1{font:700 clamp(30px,5.5vw,46px)/1.08 Outfit,Inter,sans-serif;margin:0 0 10px;color:#fff}
+header .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:0}
+header .meta span{background:#22304a;border-radius:999px;padding:3px 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:4px;padding:0 12px;flex-wrap:wrap}
+.bar a.tab{padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.bar a.tab[aria-current]{border-color:var(--acc)}
+.bar a.tab:hover,.bar a.tab:focus-visible{border-color:var(--muted);outline:none}
+.bar .grow{flex:1}
+.bar .count{font-size:14px;color:var(--muted);margin-right:8px}
+main{padding:8px 20px 80px}
+h2{font:700 26px/1.2 Outfit,Inter,sans-serif;margin:44px 0 12px}
+h3{font:700 20px/1.3 Outfit,Inter,sans-serif;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:72ch}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:8px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;border:1px solid #2a3647}
+pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codehilite{margin:16px 0}.codehilite pre{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:#4a5768;margin-top:8px}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 6px 6px 0}
+.admonition{margin:18px 0;padding:10px 16px;border-left:4px solid var(--note-line);background:var(--note);border-radius:0 8px 8px 0}
+.admonition p{margin:6px 0}
+.admonition-title{font-weight:700}
+.admonition.tip{border-color:var(--tip-line);background:var(--tip)}
+.admonition.warning,.admonition.danger{border-color:var(--warn-line);background:var(--warn)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--soft)}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.next{margin-top:48px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}main{padding:8px 14px 64px}h2{font-size:23px}}
+@media print{.bar,.next,.submit .actions{display:none}header{background:none;color:#000}header h1{color:#000}}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;padding:0 6px}.bar a.tab{padding:12px 8px}.bar .count{font-size:13px;margin-right:4px}.bar .btn{padding:0 12px}}
+code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+figure a{display:block}figure .zoom{display:none;font-size:12px;color:#4a5768}
+@media(max-width:700px){figure .zoom{display:inline}}
+.toc{display:none}
+.toc-m{margin:16px 0 8px}.toc-m summary{font-weight:600}.toc-m ol{margin:8px 0 4px;padding-left:0;list-style:none}.toc-m li{margin:4px 0}.toc-m li.l3{padding-left:16px;font-size:15px}.toc-m a{text-decoration:none}
+@media(min-width:1200px){
+header .in,.bar .in,main{max-width:1180px}
+.layout{display:grid;grid-template-columns:minmax(0,860px) 260px;gap:48px;justify-content:space-between}
+.toc-m{display:none}
+.toc{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto;margin-top:36px;padding:4px 0 4px 16px;border-left:1px solid var(--line);font-size:14px;line-height:1.4}
+.toc .toc-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc li.l3{padding-left:14px}
+.toc a{display:block;padding:5px 8px;margin-left:-9px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;border-radius:0 6px 6px 0}
+.toc li.l3 a{font-size:13.5px}
+.toc a:hover{color:var(--ink);background:var(--soft)}
+.toc a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--soft)}
+}
+@media print{.toc,.toc-m{display:none}}
+.field{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.field>.lbl,.field legend{display:block;font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+fieldset.field{min-inline-size:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px}
+.opts input{width:18px;height:18px;margin:0;accent-color:#5fa800}
+.opts label:has(input:checked){border-color:#5fa800;box-shadow:inset 0 0 0 1px #5fa800;background:var(--tip)}
+.field input[type=text],.field textarea,.field select,.submit input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.field select{max-width:100%;min-height:44px}
+.field textarea{resize:vertical;min-height:90px}
+.field textarea.mono{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.field.done{border-color:#5fa800}
+.submit{margin-top:48px;padding:20px;border-radius:12px;background:var(--band);color:var(--band-ink)}
+.submit h2{color:#fff;margin-top:0}
+.submit p{color:#c9d3e0}
+.submit label{font-weight:600;display:block;margin:12px 0 6px}
+.submit input{max-width:420px;background:#0f1622;color:#fff;border-color:#3a4a63}
+.submit .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.submit .btn{background:#22304a;border-color:#3a4a63;color:#fff}
+.submit .btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.submit textarea{width:100%;min-height:220px;margin-top:10px;font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;background:#0f1622;color:#e4eaf2;border:1px solid #3a4a63;border-radius:8px;padding:10px}
+.submit .msg{min-height:24px;font-size:14px;color:var(--acc)}
+.submit [hidden]{display:none}
+.opts input{flex:none}
+</style>
+</head>
+<body data-module="S03-M04" data-title="Audit a weak TLS server" data-session="Session 3: Cryptography basics" data-module-title="04 TLS and PKI">
+<header><div class="in"><p class="crumb"><b>Session 3</b> · Cryptography basics · Module 04</p><h1>Audit a weak TLS server</h1><p class="meta"><span>Assignment</span><span>About 40 min</span><span>Lab + write-up</span><span>Pass mark 80%</span></p></div></header>
+<nav class="bar"><div class="in"><a class="tab" href="theory.html">Theory</a><a class="tab" href="assignment.html" aria-current="page">Assignment</a><span class="grow"></span><span class="count" id="count"></span><a class="btn go" href="#submit">Export</a></div></nav>
+<main><div class="layout">
+<article>
+<details class="toc-m"><summary>On this page</summary><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#the-target">The target</a></li><li class="l2"><a href="#part-a-check-it-by-hand">Part A: Check it by hand</a></li><li class="l2"><a href="#part-b-findings">Part B: Findings</a></li><li class="l2"><a href="#part-c-fix-it">Part C: Fix it</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></details>
+<h2 id="goal">Goal</h2>
+<p>Check a badly configured HTTPS server by hand with <code>openssl</code> and <code>curl</code>, turn what you see into a ranked list of findings, and finish an nginx configuration that fixes them.</p>
+<h2 id="the-target">The target</h2>
+<p>SAS, the security team that runs this course and its labs, runs an nginx server set up the way many forgotten internal servers look. It is at:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>103.172.79.179:21553
+</code></pre></div>
+
+<p>It needs no lab key. Many learners test it at the same time, so run each command once and keep its output.</p>
+<h2 id="part-a-check-it-by-hand">Part A: Check it by hand</h2>
+<p>You need a terminal with <code>curl</code> and <code>openssl</code> (macOS, Linux, WSL or Git Bash). Set the target once:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #79C0FF">T</span><span style="color: #FF7B72; font-weight: bold">=</span><span style="color: #A5D6FF">103</span>.172.79.179:21553
+</code></pre></div>
+
+<p>If your <code>openssl</code> rejects the <code>-cipher</code> option (the LibreSSL built into macOS), run the command without <code>-cipher '...'</code>. On Windows, use <code>curl.exe</code> instead of <code>curl</code> in PowerShell.</p>
+<p>How to read the <code>openssl s_client</code> output (OpenSSL 3.0 and newer):</p>
+<ul>
+<li><strong>Accepted:</strong> the line <code>New, ..., Cipher is</code> ends with a real cipher name, such as <code>Cipher is AES128-SHA</code>, and the session block below it shows <code>Protocol</code> and <code>Cipher</code> lines.</li>
+<li><strong>Refused:</strong> an error line (often with <code>alert protocol version</code>) and <code>Cipher is (NONE)</code>. If the error says <code>no protocols available</code>, your own <code>openssl</code> refused before sending anything, which proves nothing about the server: add the <code>-cipher</code> option.</li>
+<li>The <code>verify error</code> and <code>Verification</code> lines only report the certificate check, never whether the connection worked. A refused connection receives no certificate, so it even prints <code>Verification: OK</code>.</li>
+<li>In <code>New, SSLv3, Cipher is AES128-SHA</code>, the <code>SSLv3</code> is a label that belongs to the cipher suite (the oldest version that defined it), not the version you got: read the <code>Protocol</code> line for that.</li>
+</ul>
+<p><strong>Step 1: the certificate.</strong> First see what a normal client says, then print the certificate's names and dates:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>curl<span style="color: #6E7681"> </span>-sS<span style="color: #6E7681"> </span>-I<span style="color: #6E7681"> </span>https://<span style="color: #79C0FF">$T</span>/
+openssl<span style="color: #6E7681"> </span>s_client<span style="color: #6E7681"> </span>-connect<span style="color: #6E7681"> </span><span style="color: #79C0FF">$T</span><span style="color: #6E7681"> </span>&lt;<span style="color: #6E7681"> </span>/dev/null<span style="color: #6E7681"> </span><span style="color: #A5D6FF">2</span>&gt;/dev/null<span style="color: #6E7681"> </span><span style="color: #E6EDF3">|</span><span style="color: #6E7681"> </span>openssl<span style="color: #6E7681"> </span>x509<span style="color: #6E7681"> </span>-noout<span style="color: #6E7681"> </span>-subject<span style="color: #6E7681"> </span>-issuer<span style="color: #6E7681"> </span>-dates
+</code></pre></div>
+
+<p><strong>A1.</strong> Paste the error line from <code>curl</code> and the four lines from <code>openssl x509</code>. Then list everything that is wrong with this certificate, and how each line shows it.</p>
+<div class="field" data-field="A1" data-type="code" data-label="A1 Certificate: curl error, openssl x509 lines, and what is wrong"><label class="lbl" for="f-A1">A1 Certificate: curl error, openssl x509 lines, and what is wrong</label><textarea id="f-A1" rows="10" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<p><strong>Step 2: protocol versions.</strong> Try TLS 1.0 and TLS 1.3. With OpenSSL 3 you must lower your own client's security level to even try TLS 1.0, hence the <code>-cipher</code> option:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>openssl<span style="color: #6E7681"> </span>s_client<span style="color: #6E7681"> </span>-connect<span style="color: #6E7681"> </span><span style="color: #79C0FF">$T</span><span style="color: #6E7681"> </span>-tls1<span style="color: #6E7681"> </span>-cipher<span style="color: #6E7681"> </span><span style="color: #A5D6FF">'DEFAULT:@SECLEVEL=0'</span><span style="color: #6E7681"> </span>&lt;<span style="color: #6E7681"> </span>/dev/null
+openssl<span style="color: #6E7681"> </span>s_client<span style="color: #6E7681"> </span>-connect<span style="color: #6E7681"> </span><span style="color: #79C0FF">$T</span><span style="color: #6E7681"> </span>-tls1_3<span style="color: #6E7681"> </span>&lt;<span style="color: #6E7681"> </span>/dev/null
+</code></pre></div>
+
+<p><strong>A2.</strong> For each command, paste the lines that show the result, and say whether the server accepted that version.</p>
+<div class="field" data-field="A2" data-type="code" data-label="A2 TLS 1.0 and TLS 1.3: key output lines, accepted or refused"><label class="lbl" for="f-A2">A2 TLS 1.0 and TLS 1.3: key output lines, accepted or refused</label><textarea id="f-A2" rows="8" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<p><strong>Step 3: the cipher suite a modern client gets.</strong> Connect with your <code>openssl</code> as it is. It offers the server dozens of suites, the modern ECDHE ones first:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>openssl<span style="color: #6E7681"> </span>s_client<span style="color: #6E7681"> </span>-connect<span style="color: #6E7681"> </span><span style="color: #79C0FF">$T</span><span style="color: #6E7681"> </span>-tls1_2<span style="color: #6E7681"> </span>&lt;<span style="color: #6E7681"> </span>/dev/null
+</code></pre></div>
+
+<p><strong>A3.</strong> Paste the <code>New, ...</code> line and the <code>Protocol</code> and <code>Cipher</code> lines.</p>
+<div class="field" data-field="A3" data-type="code" data-label="A3 TLS 1.2 with a modern client: New, Protocol and Cipher lines"><label class="lbl" for="f-A3">A3 TLS 1.2 with a modern client: New, Protocol and Cipher lines</label><textarea id="f-A3" rows="4" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<p><strong>Step 4: HTTP headers.</strong> Read the response headers over HTTPS. <code>-k</code> turns off certificate checks: using it to <strong>inspect</strong> a server you are testing is fine; using it in application code or scripts is the bug from the theory page.</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code>curl<span style="color: #6E7681"> </span>-k<span style="color: #6E7681"> </span>-I<span style="color: #6E7681"> </span>https://<span style="color: #79C0FF">$T</span>/
+</code></pre></div>
+
+<p><strong>A4.</strong> Paste the headers, and say which two problems they show.</p>
+<div class="field" data-field="A4" data-type="code" data-label="A4 curl -k -I headers, and the two problems they show"><label class="lbl" for="f-A4">A4 curl -k -I headers, and the two problems they show</label><textarea id="f-A4" rows="8" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<h2 id="part-b-findings">Part B: Findings</h2>
+<p><strong>B1.</strong> List five findings, most severe first. For each, write one line: what is wrong and your evidence from Part A. Then pick a severity with this scale: <strong>Critical</strong> = an attacker can read or change traffic right now, from anywhere; <strong>High</strong> = a serious weakness that every client or every recorded session is exposed to; <strong>Medium</strong> = needs extra conditions (an old client, a network position, many requests); <strong>Low</strong> = small help to an attacker; <strong>Info</strong> = good to know, no direct risk.</p>
+<div class="field" data-field="B1.1" data-type="text" data-label="B1 Finding 1"><label class="lbl" for="f-B1-1">B1 Finding 1</label><input type="text" id="f-B1-1" autocomplete="off"></div>
+<div class="field" data-field="B1.1s" data-type="select" data-label="B1 Finding 1 severity"><label class="lbl" for="f-B1-1s">B1 Finding 1 severity</label><select id="f-B1-1s"><option value="">Choose...</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option></select></div>
+<div class="field" data-field="B1.2" data-type="text" data-label="B1 Finding 2"><label class="lbl" for="f-B1-2">B1 Finding 2</label><input type="text" id="f-B1-2" autocomplete="off"></div>
+<div class="field" data-field="B1.2s" data-type="select" data-label="B1 Finding 2 severity"><label class="lbl" for="f-B1-2s">B1 Finding 2 severity</label><select id="f-B1-2s"><option value="">Choose...</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option></select></div>
+<div class="field" data-field="B1.3" data-type="text" data-label="B1 Finding 3"><label class="lbl" for="f-B1-3">B1 Finding 3</label><input type="text" id="f-B1-3" autocomplete="off"></div>
+<div class="field" data-field="B1.3s" data-type="select" data-label="B1 Finding 3 severity"><label class="lbl" for="f-B1-3s">B1 Finding 3 severity</label><select id="f-B1-3s"><option value="">Choose...</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option></select></div>
+<div class="field" data-field="B1.4" data-type="text" data-label="B1 Finding 4"><label class="lbl" for="f-B1-4">B1 Finding 4</label><input type="text" id="f-B1-4" autocomplete="off"></div>
+<div class="field" data-field="B1.4s" data-type="select" data-label="B1 Finding 4 severity"><label class="lbl" for="f-B1-4s">B1 Finding 4 severity</label><select id="f-B1-4s"><option value="">Choose...</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option></select></div>
+<div class="field" data-field="B1.5" data-type="text" data-label="B1 Finding 5"><label class="lbl" for="f-B1-5">B1 Finding 5</label><input type="text" id="f-B1-5" autocomplete="off"></div>
+<div class="field" data-field="B1.5s" data-type="select" data-label="B1 Finding 5 severity"><label class="lbl" for="f-B1-5s">B1 Finding 5 severity</label><select id="f-B1-5s"><option value="">Choose...</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option></select></div>
+<p><strong>B2.</strong> In Step 3, your <code>openssl</code> offered modern ECDHE suites first, and the server supports at least one of them. Which suite did you get, why did the server choose it, and what does that mean for someone who recorded the traffic? (Every current browser gets the same result here.)</p>
+<div class="field" data-field="B2" data-type="area" data-label="B2 Why every client gets the same suite, and the consequence"><label class="lbl" for="f-B2">B2 Why every client gets the same suite, and the consequence</label><textarea id="f-B2" rows="4" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>B3.</strong> A scanner run against this server marks BEAST as "VULNERABLE" and LUCKY13 as "potentially VULNERABLE". Pick one: is it a real risk here? Use your Part A results and the "Old attacks, by name" table in the theory page.</p>
+<div class="field" data-field="B3" data-type="area" data-label="B3 Is the BEAST or LUCKY13 result a real risk here?"><label class="lbl" for="f-B3">B3 Is the BEAST or LUCKY13 result a real risk here?</label><textarea id="f-B3" rows="3" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<h2 id="part-c-fix-it">Part C: Fix it</h2>
+<p><strong>C1.</strong> Here is a baseline nginx configuration for DocShare, written in the style of the intermediate profile. Download it as <a href="files/docshare-tls-baseline.conf">files/docshare-tls-baseline.conf</a>:</p>
+<div class="codehilite" style="background: #0d1117"><pre style="line-height: 125%;"><span></span><code><span style="color: #8B949E; font-style: italic"># DocShare HTTPS baseline in the style of the intermediate profile.</span>
+<span style="color: #8B949E; font-style: italic"># The assignment page lists the four changes you must make.</span>
+<span style="color: #FF7B72">server</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">listen</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">443</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">ssl</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">http2</span><span style="color: #6E7681"> </span><span style="color: #79C0FF; font-weight: bold">on</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">server_name</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">docshare.example.com</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_certificate</span><span style="color: #6E7681">     </span><span style="color: #A5D6FF">/path/to/fullchain.pem</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_certificate_key</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">/path/to/privkey.pem</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_protocols</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">TLSv1.2</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">TLSv1.3</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_ecdh_curve</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">X25519MLKEM768:X25519:prime256v1:secp384r1</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_ciphers</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_prefer_server_ciphers</span><span style="color: #6E7681"> </span><span style="color: #79C0FF; font-weight: bold">off</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_session_timeout</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">1d</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_session_cache</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">shared:DocShareTLS:10m</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_session_tickets</span><span style="color: #6E7681"> </span><span style="color: #79C0FF; font-weight: bold">off</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_stapling</span><span style="color: #6E7681"> </span><span style="color: #79C0FF; font-weight: bold">on</span><span style="color: #E6EDF3">;</span>
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">ssl_stapling_verify</span><span style="color: #6E7681"> </span><span style="color: #79C0FF; font-weight: bold">on</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">add_header</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">Strict-Transport-Security</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">"max-age=63072000"</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">always</span><span style="color: #E6EDF3">;</span>
+
+<span style="color: #6E7681">    </span><span style="color: #FF7B72">location</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">/</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">{</span><span style="color: #6E7681"> </span><span style="color: #FF7B72">root</span><span style="color: #6E7681"> </span><span style="color: #A5D6FF">/usr/share/nginx/html</span><span style="color: #E6EDF3">;</span><span style="color: #6E7681"> </span><span style="color: #E6EDF3">}</span>
+<span style="color: #E6EDF3">}</span>
+</code></pre></div>
+
+<p>Make these four changes and paste your whole file:</p>
+<ol>
+<li>The lab server runs nginx 1.27 with OpenSSL 3.0. One line of the baseline needs OpenSSL 3.5 or newer and makes nginx refuse to start. Fix it.</li>
+<li>Stop nginx from showing its version number in any response.</li>
+<li>Redirect plain HTTP (port 80) to HTTPS.</li>
+<li>Use the lab's certificate paths: <code>/etc/nginx/tls/fullchain.pem</code> and <code>/etc/nginx/tls/privkey.pem</code>.</li>
+</ol>
+<p>You may compare with the <a href="https://configurator.tlsref.org/">TLSRef (formerly Mozilla) configuration generator</a> (server: nginx, config: Intermediate). The generator still offers an <strong>Old</strong> profile: do not use it.</p>
+<div class="field" data-field="C1" data-type="code" data-label="C1 Your fixed nginx configuration (whole file)"><label class="lbl" for="f-C1">C1 Your fixed nginx configuration (whole file)</label><textarea id="f-C1" rows="26" class="mono" spellcheck="false"></textarea><p class="hint">Paste code, commands or output as plain text.</p></div>
+<details>
+<summary>Hint</summary>
+<p>Change 1: read the key exchange groups paragraph under the intermediate table in the theory page. Change 2: a directive inside a <code>server { }</code> block applies only to that block. Which responses would still show the version?</p>
+</details>
+<p><strong>C2.</strong> Compare your final configuration with what your checks showed on the lab server. Explain the differences in a table: setting, old value (from your checks), new value, and which finding it fixes.</p>
+<div class="field" data-field="C2" data-type="area" data-label="C2 Each difference explained (setting, old, new, finding fixed)"><label class="lbl" for="f-C2">C2 Each difference explained (setting, old, new, finding fixed)</label><textarea id="f-C2" rows="10" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<p><strong>C3.</strong> Some findings cannot be fixed by editing <code>nginx.conf</code>. Which ones, and what must happen instead (and who does it)?</p>
+<div class="field" data-field="C3" data-type="area" data-label="C3 Findings that need more than a config change"><label class="lbl" for="f-C3">C3 Findings that need more than a config change</label><textarea id="f-C3" rows="4" spellcheck="true"></textarea><p class="hint">Markdown is fine: lists, `code`, ``` blocks.</p></div>
+<section class="submit" id="submit"><h2>Submit your answers</h2><p>Your answers are saved in this browser as you type. When you finish, export them to a Markdown file and submit that file to your trainer.</p><label for="learner">Your full name</label><input type="text" id="learner" autocomplete="name"><div class="actions"><button class="btn go" type="button" id="dl">Download .md</button><button class="btn" type="button" id="cp">Copy Markdown</button><button class="btn" type="button" id="clr">Clear all answers</button></div><p class="msg" id="msg" role="status"></p><textarea id="md-out" readonly hidden aria-label="Exported Markdown"></textarea></section><script>{
+  const body = document.body;
+  const KEY = 'appsec-pack:' + body.dataset.module + ':v1';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const $ = (id) => document.getElementById(id);
+  const learner = $('learner');
+  const out = $('md-out');
+  const msg = $('msg');
+
+  const read = (f) => {
+    const t = f.dataset.type;
+    if (t === 'choice') { const c = f.querySelector('input:checked'); return c ? c.value : ''; }
+    if (t === 'multi') return [...f.querySelectorAll('input:checked')].map((c) => c.value);
+    return f.querySelector('input,textarea,select').value;
+  };
+  const write = (f, v) => {
+    const t = f.dataset.type;
+    if (t === 'choice') f.querySelectorAll('input').forEach((c) => { c.checked = c.value === v; });
+    else if (t === 'multi') f.querySelectorAll('input').forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
+    else f.querySelector('input,textarea,select').value = v ?? '';
+  };
+  const filled = (v) => Array.isArray(v) ? v.length > 0 : String(v).trim() !== '';
+
+  const refresh = () => {
+    let n = 0;
+    fields.forEach((f) => { const ok = filled(read(f)); f.classList.toggle('done', ok); if (ok) n++; });
+    $('count').textContent = n + ' of ' + fields.length + ' answered';
+    return n;
+  };
+
+  const save = () => {
+    const data = { learner: learner.value, fields: {} };
+    fields.forEach((f) => { data.fields[f.dataset.field] = read(f); });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage off: answers stay on the page only */ }
+  };
+  const load = () => {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      learner.value = data.learner || '';
+      fields.forEach((f) => { if (f.dataset.field in data.fields) write(f, data.fields[f.dataset.field]); });
+    } catch (e) { /* ignore broken or missing storage */ }
+  };
+
+  const stamp = () => {
+    const d = new Date(), p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  };
+
+  // keep the learner's line breaks when the Markdown is rendered (two trailing spaces), but not inside code fences
+  const hardBreaks = (t) => {
+    let fence = false;
+    return t.split('\n').map((l, i, a) => {
+      if (/^\s*```/.test(l)) { fence = !fence; return l; }
+      const next = a[i + 1];
+      return (!fence && l.trim() && next !== undefined && next.trim() && !/^\s*```/.test(next)) ? l + '  ' : l;
+    }).join('\n');
+  };
+
+  const toMarkdown = () => {
+    const lines = [];
+    lines.push('# ' + body.dataset.title, '');
+    lines.push('| | |', '|---|---|');
+    lines.push('| Learner | ' + (learner.value.trim() || '(name missing)') + ' |');
+    lines.push('| Session | ' + body.dataset.session + ' |');
+    lines.push('| Module | ' + body.dataset.moduleTitle + ' |');
+    lines.push('| Exported | ' + stamp() + ' |');
+    lines.push('| Answered | ' + refresh() + ' of ' + fields.length + ' |', '');
+    const nodes = document.querySelectorAll('main h2, main [data-field]');
+    let pending = null;
+    nodes.forEach((el) => {
+      if (el.tagName === 'H2') { pending = el.textContent.trim(); return; }
+      if (pending) { lines.push('## ' + pending, ''); pending = null; }
+      const v = read(el);
+      lines.push('**' + el.dataset.label + '**', '');
+      if (!filled(v)) lines.push('_No answer_');
+      else if (Array.isArray(v)) lines.push(v.map((x) => '- ' + x).join('\n'));
+      else if (el.dataset.type === 'code' && !v.includes('```')) lines.push('```', v.replace(/\s+$/, ''), '```');
+      else if (el.dataset.type === 'area') lines.push(hardBreaks(v.replace(/\s+$/, '')));
+      else lines.push(v.replace(/\s+$/, ''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+
+  const fileName = () => {
+    const who = learner.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'learner';
+    return body.dataset.module + '_' + who + '.md';
+  };
+
+  const prepare = () => {
+    const md = toMarkdown();
+    out.value = md;
+    out.hidden = false;
+    if (!learner.value.trim()) { msg.textContent = 'Add your name first, so the trainer knows whose answers these are.'; learner.focus(); return null; }
+    return md;
+  };
+
+  document.addEventListener('input', () => { refresh(); save(); });
+  document.addEventListener('change', () => { refresh(); save(); });
+
+  $('dl').addEventListener('click', () => {
+    const md = prepare(); if (md === null) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg.textContent = 'Saved as ' + fileName() + '. Submit this file to your trainer.';
+  });
+
+  $('cp').addEventListener('click', async () => {
+    const md = prepare(); if (md === null) return;
+    try { await navigator.clipboard.writeText(md); msg.textContent = 'Copied. Paste it into a .md file and submit it.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Copy was blocked. The text is selected below: press Ctrl+C or Cmd+C.'; }
+  });
+
+  let armed = 0;
+  $('clr').addEventListener('click', (e) => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear'; setTimeout(() => { e.target.textContent = 'Clear all answers'; }, 4000); return; }
+    fields.forEach((f) => write(f, f.dataset.type === 'multi' ? [] : ''));
+    out.value = ''; out.hidden = true; armed = 0; e.target.textContent = 'Clear all answers';
+    refresh(); save(); msg.textContent = 'All answers cleared.';
+  });
+
+  load();
+  refresh();
+}
+</script>
+</article>
+<aside class="toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li class="l2"><a href="#goal">Goal</a></li><li class="l2"><a href="#the-target">The target</a></li><li class="l2"><a href="#part-a-check-it-by-hand">Part A: Check it by hand</a></li><li class="l2"><a href="#part-b-findings">Part B: Findings</a></li><li class="l2"><a href="#part-c-fix-it">Part C: Fix it</a></li><li class="l2"><a href="#submit">Submit your answers</a></li></ol></aside>
+</div></main>
+<script>(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  if (!links.length) return;
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) cur = t; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
+    links.forEach((a) => {
+      const on = cur && a.getAttribute('href') === '#' + cur.id;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const act = document.querySelector('.toc a[aria-current]');
+    const box = document.querySelector('.toc');
+    if (act && box && box.scrollHeight > box.clientHeight) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 40 || r.bottom > b.bottom - 40) box.scrollTop += r.top - b.top - b.height / 3;
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  document.querySelectorAll('.toc-m a').forEach((a) => a.addEventListener('click', () => { a.closest('details').open = false; }));
+  update();
+})();
+</script>
+</body>
+</html>
